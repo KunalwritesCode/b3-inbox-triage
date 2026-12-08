@@ -63,14 +63,14 @@ Copy one block per member. Each member fills and commits their own block.
 | The one number I will defend, and its file | |
 | My chapter in the main video (start time) | |
 
-### <Name> (<GitHub handle>)
+### Kunal Pidiha (KunalwritesCode)
 
 | Field | Entry |
 |---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | |
-| Pull requests I reviewed | |
-| Decisions I own | |
-| The one number I will defend, and its file | |
-| My chapter in the main video (start time) | |
+| Role | Product and Field Owner |
+| Files I own | `docs/PRD.md`, `src/predict.py` (Thu 10 Dec), `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007 |
+| Pull requests I authored | <#n, filled in after I open them> |
+| Pull requests I reviewed | <#n, filled in as I review them> |
+| Decisions I own | DEC-007 (the baseline's operating point, with the Baseline and Operating-Point Owner); the ship or do not ship call in the client's money |
+| The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (draft value Rs 2,448 on validation with out-of-scope messages; update after the rerun) |
+| My chapter in the main video (start time) | <mm:ss, filled in after recording> |
