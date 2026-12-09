@@ -7,6 +7,8 @@ set -e
 python -m pip install --upgrade pip
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
+# NLTK data used by src/grid.py for WordNet lemmatization
+python -c "import nltk; [nltk.download(p, quiet=True) for p in ('wordnet', 'omw-1.4', 'averaged_perceptron_tagger_eng')]"
 python - <<'PY'
 import sys
 import numpy, pandas, sklearn, matplotlib, torch
