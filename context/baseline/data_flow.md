@@ -108,7 +108,7 @@ Built by `src/data.py` from `data/raw/banking77_train.csv` (10,003 messages).
 
 ## 3. What happens to the out-of-scope messages
 
-The bank supplies three separate CLINC150 out-of-scope sets. They never overlap with each other or with the Banking77 data (checked after normalisation; see `context/grid_run_1.md` section 2.2).
+The bank supplies three separate CLINC150 out-of-scope sets. They never overlap with each other or with the Banking77 data (checked after normalisation; see `context/baseline/grid_run_1.md` section 2.2).
 
 | OOS set | Size | Where it goes | Why |
 |---|---|---|---|
@@ -209,13 +209,13 @@ Intent accuracy is reported because the vendor's 93% claim is about intents. The
 | **Field sample A** (360 msgs, 90 fraud, no OOS) | **Reject** only | At the model's best validation point, a model that misses more than 5 of 90 fraud messages (the current baseline's result) is dropped. Nothing is tuned on it. Full explanation in section 8. |
 | **Frozen test** (3,380 msgs, 300 OOS) | The bank's verdict | Run once per system at the `v1-freeze` tag with `client/accept.py test`. Every run is logged to `results/test_runs.log`. Not touched so far. |
 
-Every model, including the pick, fails the bank's terms on field A (pick: 3 of 90 fraud missed, 53.9% auto-routed, Rs 23,644 per 1,000). The validation passes therefore hold only for Banking77-style wording. See `context/grid_run_1.md` section 2.1. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+Every model, including the pick, fails the bank's terms on field A (pick: 3 of 90 fraud missed, 53.9% auto-routed, Rs 23,644 per 1,000). The validation passes therefore hold only for Banking77-style wording. See `context/baseline/grid_run_1.md` section 2.1. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ---
 
 ## 7. Gaps worth knowing
 
-1. **No training-side accuracy or cross-validation.** Every choice rests on one 2,000 + 100 validation split. A different fold could move cost by a few hundred rupees (see the Rs 200 tie band in `context/grid_run_1.md`, P6).
+1. **No training-side accuracy or cross-validation.** Every choice rests on one 2,000 + 100 validation split. A different fold could move cost by a few hundred rupees (see the Rs 200 tie band in `context/baseline/grid_run_1.md`, P6).
 2. **The OOS term rests on 100 messages.** 4 of 100 on validation is consistent with 5 to 30 of 300 on the frozen test, so the margin is thin.
 3. **`oos_train` is unused in the chosen setup.** It is the only OOS data that could go into training; the 12 runs that used it were not picked.
 4. **`src/settings.py` still holds the original baseline**, not the grid pick. Adopting the pick needs a `docs/DECISIONS.md` entry first, as the header of `settings.py` requires.
@@ -321,7 +321,7 @@ Without field A, the project would have chosen the Rs 1,659 model. It looks best
 
 **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
-**Why the cheap models fail.** Every field A fraud miss, in every model inspected, is a **"freeze my account"** message, for example *"i want my account locked out"* → ACCOUNT. Banking77 has no such intent, so the model has never seen this meaning. In training, words like "block" and "lock" mostly appear in `pin_blocked`, a CARDS intent. The models that survive are the ones whose confidence **drops** on unfamiliar text (the pick: 0.81 on validation, 0.57 on field A), so they hand these messages to a person instead of routing them confidently and wrongly. See `context/grid_run_1.md`, findings 2 and 3.
+**Why the cheap models fail.** Every field A fraud miss, in every model inspected, is a **"freeze my account"** message, for example *"i want my account locked out"* → ACCOUNT. Banking77 has no such intent, so the model has never seen this meaning. In training, words like "block" and "lock" mostly appear in `pin_blocked`, a CARDS intent. The models that survive are the ones whose confidence **drops** on unfamiliar text (the pick: 0.81 on validation, 0.57 on field A), so they hand these messages to a person instead of routing them confidently and wrongly. See `context/baseline/grid_run_1.md`, findings 2 and 3.
 
 ### 8.5 What field A does not tell us
 

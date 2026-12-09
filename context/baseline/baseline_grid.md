@@ -2,7 +2,7 @@
 
 **Status: finished Wed 9 Dec 2026 (94 models, 17.5 minutes). Results in section 9.** The result sections at the end will be filled in from the grid's output files after it runs.
 
-This page sets out a systematic search over the choices listed in `context/baseline_choice.md`. It covers what is searched, why the search is staged instead of exhaustive, how the winner is picked, how the run survives interruption, and where every number is written.
+This page sets out a systematic search over the choices listed in `context/baseline/baseline_choice.md`. It covers what is searched, why the search is staged instead of exhaustive, how the winner is picked, how the run survives interruption, and where every number is written.
 
 ---
 
@@ -74,7 +74,7 @@ The three cheapest passing setups from stage 1 (distinct preprocessing and featu
 
 3 × 2 × 2 × 2 = **24 setups**. In each set of 8, one (77 intents, no class weight, `min_df=1`) is the stage 1 run itself and is reused, so **21 new models** are trained.
 
-**Training directly on the 7 queues is not searched.** Every training message carries one of 77 intents, and the bank's map turns intents into queues. Training on the intents keeps that finer information: the model learns 77 sharp boundaries, and the queue probabilities are added up afterwards. Training on 7 queues would collapse, for example, 21 different CARDS intents into one label and throw that information away. The earlier one-off measurement agrees: on 7 queues the baseline needed threshold 0.80, sat exactly on the out-of-scope limit and cost Rs 3,876 per 1,000, against Rs 2,448 on 77 intents (`context/baseline_choice.md`, section 3).
+**Training directly on the 7 queues is not searched.** Every training message carries one of 77 intents, and the bank's map turns intents into queues. Training on the intents keeps that finer information: the model learns 77 sharp boundaries, and the queue probabilities are added up afterwards. Training on 7 queues would collapse, for example, 21 different CARDS intents into one label and throw that information away. The earlier one-off measurement agrees: on 7 queues the baseline needed threshold 0.80, sat exactly on the out-of-scope limit and cost Rs 3,876 per 1,000, against Rs 2,448 on 77 intents (`context/baseline/baseline_choice.md`, section 3).
 
 With the out-of-scope class, a message goes to HUMAN whenever P(OUT_OF_SCOPE) is higher than every queue's probability.
 
@@ -189,7 +189,7 @@ Run on Wed 9 Dec 2026, 3 models at a time: **94 models in 17.5 minutes**, with n
 
 - **Every one of the 94 models passes all five terms on validation.** On validation alone, the choice barely matters.
 - **Only 23 of 94 survive the field A check** (at most 5 of 90 fraud missed). Field sample A, not validation, is what separates the setups.
-- The pick saves **Rs 402 per 1,000 on validation** and **a third of the field A cost** against the current baseline, and misses 3 fraud messages on field A instead of 5. **Field A still fails the 70% automation term** for every setup that passes the field A fraud check (best 64.7%, the pick 53.9%). The 15 setups that reach 70% on field A all miss 10 to 20 of 90 fraud messages. **On field A no model passes the fraud term (limit 1 of 90; best 2), the misroute term (best 5.9%) or the cost term (best Rs 18,822)**; out of scope cannot be measured there. See `context/grid_run_1.md`, section 2.1.
+- The pick saves **Rs 402 per 1,000 on validation** and **a third of the field A cost** against the current baseline, and misses 3 fraud messages on field A instead of 5. **Field A still fails the 70% automation term** for every setup that passes the field A fraud check (best 64.7%, the pick 53.9%). The 15 setups that reach 70% on field A all miss 10 to 20 of 90 fraud messages. **On field A no model passes the fraud term (limit 1 of 90; best 2), the misroute term (best 5.9%) or the cost term (best Rs 18,822)**; out of scope cannot be measured there. See `context/baseline/grid_run_1.md`, section 2.1.
 - **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ### 9.2 Stage 1: preprocessing × features × C (72 models)

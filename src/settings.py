@@ -18,7 +18,7 @@ QUEUES = ['FRAUD', 'CARDS', 'CHARGES', 'TRANSFERS', 'TOPUPS', 'ACCOUNT', 'CASH']
 # Keyword router: the bank's rules are lower case, so they are matched ignoring case
 KEYWORD_IGNORE_CASE = True
 
-# TF-IDF plus logistic regression. The choices are the ones the grid tried (src/grid.py, context/baseline_grid.md).
+# TF-IDF plus logistic regression. The choices are the ones the grid tried (src/grid.py, context/baseline/baseline_grid.md).
 # Feature sets: (word n-gram range or None, character n-gram range or None)
 FEATURE_SETS = {
     'word11': ((1, 1), None),
