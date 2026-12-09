@@ -1,6 +1,6 @@
 # Grid run 1: the principles behind the pick, and what we found
 
-Run 1 of the staged baseline grid (`src/grid.py`, plan in `context/baseline_grid.md`), Wed 9 Dec 2026. **94 models** of TF-IDF plus logistic regression, trained in 17.5 minutes, 3 at a time, with no interruptions. Each model was scored at 126 operating points with the client's own scorer and checked on field sample A.
+Run 1 of the staged baseline grid (`src/grid.py`, plan in `context/baseline/baseline_grid.md`), Wed 9 Dec 2026. **94 models** of TF-IDF plus logistic regression, trained in 17.5 minutes, 3 at a time, with no interruptions. Each model was scored at 126 operating points with the client's own scorer and checked on field sample A.
 
 This page has three parts:
 
@@ -60,7 +60,7 @@ The order of preference: no lemmatization (no extra dependency), then fewer feat
 
 Stage 1 searched features and C, stage 2 refined the best 3, and stage 3 tried calibration on the best 1.
 
-*Why:* all 77,760 combinations would take weeks, and with that many tries on one validation set the winner would partly be luck (see `context/baseline_grid.md`, section 10).
+*Why:* all 77,760 combinations would take weeks, and with that many tries on one validation set the winner would partly be luck (see `context/baseline/baseline_grid.md`, section 10).
 
 ### What the principles do *not* yet cover
 
@@ -77,7 +77,7 @@ Stage 1 searched features and C, stage 2 refined the best 3, and stage 3 tried c
 | Misroutes among auto-routed messages (at most 3%) | Bank's term 3 | **Hard limit** on validation; reported for field A, where **no model passes** (best 5.9%) |
 | Messages auto-routed (at least 70%) | Bank's term 4 | **Hard limit** on validation; reported for field A, where **no setup reaches it without missing 10 or more fraud messages** (finding 12) |
 | Cost per 1,000 messages (below Rs 12,000) | Bank's term 5 and the cost formula | **Hard limit and the ranking measure** (P4) on validation; reported for field A, where **no model passes** (best Rs 18,822), mainly because of fraud misses |
-| "About one message in five lands in the wrong queue" | Client's claim 1 | Not a grid question: answered by the keyword router, 22.5% misroutes (`context/keyword_router.md`) |
+| "About one message in five lands in the wrong queue" | Client's claim 1 | Not a grid question: answered by the keyword router, 22.5% misroutes (`context/baseline/keyword_router.md`) |
 | "A vendor quoted 93% accuracy on the 77 intents" | Client's claim 2 | **Not used for ranking** (finding 11 explains why). Measured for four setups: 88.2% to 90.1%; none reaches 93%. |
 | "Our customers write the same way as the messages in your data" | Client's claim 3 | **Field A automation**, about 54% for the best setups against 83–87% on validation: evidence against the claim (finding 12) |
 | Field sample B: labeller agreement (%) and kappa | Requirement R6 | **Not available yet.** `data/field_b.csv` is still empty. |
@@ -114,6 +114,7 @@ Field A has 360 messages and 90 fraud, so the bank's fraud limit scales to **at 
 - **Misroutes:** field A's wording is unfamiliar, so even the confident answers are wrong more often: 5.9% to 18% of auto-routed messages, against 0.8% to 2.4% on validation.
 - **Cost: the fraud misses drive it.** For the pick, 3 fraud misses cost Rs 6,000 of a Rs 8,512 total (70%). The 13 misroutes cost Rs 520 and the 166 hand-overs Rs 1,992. **Without the 3 fraud misses, its field A cost would be about Rs 6,978, under the limit.** Field A is also 25% fraud, against 7% in the frozen test, so each miss weighs about three times more there.
 - **Automation:** see finding 12. No setup reaches 70% without missing 10 or more fraud messages.
+- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 **What this means for the principles:**
 
@@ -175,7 +176,7 @@ The out-of-scope term (at most 30 of 300 on the frozen test) is the one term fie
 | 8 | 4.1% to 15.0% | 12 to 45 | likely to fail at the upper end |
 | 10 | 5.5% to 17.4% | 17 to 52 | often fails |
 
-- A setup with **10 of 100** on validation (two of the top 10 in section 3 of `context/baseline_grid.md`) passes the validation term, but could easily reach 50 of 300 on the frozen test.
+- A setup with **10 of 100** on validation (two of the top 10 in section 3 of `context/baseline/baseline_grid.md`) passes the validation term, but could easily reach 50 of 300 on the frozen test.
 
 **What this means:**
 
@@ -203,11 +204,12 @@ The out-of-scope term (at most 30 of 300 on the frozen test) is the one term fie
 | Features | 20,754 | 18,966 | 21,095 | 39,720 |
 
 - **94 of 94** models pass all five terms on validation. **23** also pass the field A check.
+- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 - **Stage 1** (72 models): the pick and the alternative both come from here.
 - **Stage 2** (21 models): only 4 of 21 pass the field A check, and none beats stage 1 by more than the tie band.
 - **Stage 3** (sigmoid calibration on the pick): worse on every count, and rejected.
 
-Full tables: `context/baseline_grid.md`, section 9.
+Full tables: `context/baseline/baseline_grid.md`, section 9.
 
 ---
 
@@ -372,13 +374,13 @@ The pick's confidence drops sharply on unfamiliar text (0.81 → 0.57), so it ha
 
 **Closest alternative:** word (1,1) + character (2,5), C = 3. It is Rs 103 cheaper on validation (inside the noise), has the same 3 fraud misses on field A, has lower misroutes (0.8%) and the highest intent accuracy among qualifying setups (90.0%). It costs a second vectorizer. Either is defensible: the simplicity rule picks the first, and a preference for the lowest misroute rate would pick the second. **This choice is the Baseline Owner's to make and record.**
 
-**Against today's baseline:** Rs 402 per 1,000 cheaper on validation, about a third cheaper on field A (Rs 23,644 against Rs 35,911), and 2 fewer fraud misses on other people's wording.
+**Against today's baseline:** Rs 402 per 1,000 cheaper on validation, about a third cheaper on field A (Rs 23,644 against Rs 35,911), and 2 fewer fraud misses on other people's wording. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ---
 
 ## 6. What to do next
 
-1. **Choose between the pick and the alternative,** and record it in `docs/DECISIONS.md`. A draft entry is in `context/baseline_grid.md`, section 9.8. Review it with Kunal, since it replaces draft DEC-007.
+1. **Choose between the pick and the alternative,** and record it in `docs/DECISIONS.md`. A draft entry is in `context/baseline/baseline_grid.md`, section 9.8. Review it with Kunal, since it replaces draft DEC-007.
 2. **Switch `src/settings.py`** to the chosen features and the `to_human` fraud rule. Rerun `baseline.py`, `sweep.py` and `chart.py`.
 3. **Address the freeze-account gap (finding 2).** Raise a change request with three example messages and the cost effect. Add a "freeze, lock or block my account" guard to `src/predict.py`.
 4. **Commit `src/grid.py` with `results/val/grid/`.** The commit that adds them is their record; no rerun is needed. For run 2: skip the duplicate lemma-plus-character-only runs, require at most 4 of 100 out of scope on validation (section 2.2), and search C below 3.
@@ -390,7 +392,7 @@ The pick's confidence drops sharply on unfamiliar text (0.81 → 0.57), so it ha
 ## 7. Caveats
 
 - **One split, no error bars.** The top setups are within the noise of each other on validation.
-- **Field A has been used to reject 71 models,** so it is no longer a fully independent test. The pick's field A numbers are somewhat optimistic, and field B is the next honest check.
+- **Field A has been used to reject 71 models and to filter the stage 2 seeds,** so it is no longer a fully independent test. The pick's field A numbers are somewhat optimistic, and field B is the next honest check.
 - **Field A's fraud misses are almost all one intent** (`freeze_account`). Its fraud measure is narrow, not a general test of fraud safety.
 - **Some reasons are inferred, not proven:** findings 5, 7, 8 and 10 are marked "likely" or "partly understood", and finding 4 holds only for setups with character features. Findings 2, 3, 6, 9, 11 and 12 rest on direct measurements.
 - **Not yet committed:** `src/grid.py` and `results/val/grid/` are not on GitHub yet. Commit them together.
