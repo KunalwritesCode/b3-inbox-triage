@@ -1,0 +1,265 @@
+# Metrics: every measure in the project, in one place
+
+Every metric used to judge the triage system, gathered for review:
+
+- what the **bank** sets, in `client/accept.py`;
+- what the **PRD** proposes, in `docs/PRD.md`;
+- what the **code actually checks**, in `src/sweep.py` and `src/grid.py`;
+- **everything else** we measure or are required to report.
+
+State as of Wed 9 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/issues.md` has the fixes.
+
+---
+
+## 1. The basic counts
+
+Every term is built from a handful of counts that the client's `metrics()` function (`client/accept.py`) computes for one labelled file and one predictions file. A prediction is one of the seven queues or **HUMAN**.
+
+| Count | Definition in `metrics()` | Notes |
+|---|---|---|
+| `n` | All messages in the file | 2,100 on validation, 360 on field A, 3,380 on the frozen test |
+| `auto` | Messages **not** sent to HUMAN | The system made a routing decision |
+| `mis` | Auto-routed messages whose queue ≠ the true label | An out-of-scope message sent to any queue counts here, because its true label is `OUT_OF_SCOPE`. A fraud message sent to a wrong queue also counts here |
+| `fraud` | Messages whose true queue is FRAUD | 160 on validation, 90 on field A, 240 on the frozen test |
+| `fraud_missed` | Fraud messages sent to a queue other than FRAUD **or HUMAN** | Sending fraud to a person is safe and does not count |
+| `oos` | Messages whose true label is `OUT_OF_SCOPE` | 100 on validation, 0 on field A, 300 on the frozen test |
+| `oos_auto` | Out-of-scope messages **not** sent to HUMAN | Any queue counts, FRAUD included |
+| `humans` | `n − auto` | Messages a person reads |
+
+---
+
+## 2. The bank's cost model
+
+Set in `client/accept.py`. The figures are illustrative ("agreed with the bank's operations lead").
+
+| Event | Cost | Constant |
+|---|---|---|
+| Correct auto-route | Rs 0 | — |
+| Message handed to a person | Rs 12 | `COST_HUMAN` |
+| Misroute (an agent re-routes it) | Rs 40 | `COST_MISROUTE` |
+| Fraud message in a non-fraud queue | Rs 2,000 **extra** (so Rs 2,040 in total, because it is also a misroute) | `COST_FRAUD_MISSED` |
+
+**Formula:**
+
+```
+cost per 1,000 = (mis × 40 + humans × 12 + fraud_missed × 2,000) ÷ n × 1,000
+```
+
+**Today's cost:** a person reads everything, so Rs 12 × 1,000 = **Rs 12,000 per 1,000**. This is the `MAX_COST_PER_1000` limit.
+
+**What one extra error moves the cost by** (derived from the formula):
+
+| One more… | Validation (n = 2,100) | Field A (n = 360) | Frozen test (n = 3,380) |
+|---|---|---|---|
+| hand-over | + Rs 5.7 | + Rs 33 | + Rs 3.6 |
+| misroute | + Rs 19 | + Rs 111 | + Rs 11.8 |
+| fraud message in a wrong queue | **+ Rs 971** | **+ Rs 5,667** | **+ Rs 604** |
+
+**Break-even points** (the PRD's arithmetic from these constants):
+
+- Hand over rather than auto-route whenever the system is more than **30%** likely to be wrong (12 ÷ 40).
+- If the wrong answer could be fraud, hand over unless the system is more than about **99.4%** sure: the break-even risk is 0.6% (12 ÷ 2,040). This is why the fraud rule exists.
+
+---
+
+## 3. The bank's five acceptance terms
+
+Set in `client/accept.py` (`verdicts()`). **They are judged on the frozen test.** On any other file, the scorer prints that they "are a guide". A system is accepted only if **all five** pass.
+
+| # | Term | Measured as | Limit (constant) | Frozen test (n = 3,380) |
+|---|---|---|---|---|
+| T1 | Fraud messages auto-routed to a wrong queue | `fraud_missed ÷ fraud` | ≤ 4/240 = 1.67% (`MAX_FRAUD_MISSED_RATE`) | at most **4 of 240** |
+| T2 | Out-of-scope messages auto-routed | `oos_auto ÷ oos` | ≤ 30/300 = 10% (`MAX_OOS_AUTO_RATE`) | at most **30 of 300** |
+| T3 | Misroutes among auto-routed messages | `mis ÷ auto` | ≤ 3% (`MAX_MISROUTE_AMONG_AUTO`) | ≤ 3% |
+| T4 | Messages auto-routed | `auto ÷ n` | ≥ 70% (`MIN_AUTO_SHARE`) | ≥ 70% |
+| T5 | Cost per 1,000 messages | formula in section 2 | **below** Rs 12,000 (`MAX_COST_PER_1000`) | < Rs 12,000 |
+
+**How the scorer applies the limits to other files.** T1 and T2 are rates, so the scorer scales them to the file's own counts and rounds **down**. Where a file has no fraud or no out-of-scope messages, that term is shown as `n/a` and left out of the overall pass.
+
+| Term | Validation (2,100) | Field A (360) | Field B (about 40) |
+|---|---|---|---|
+| T1 fraud | at most **2 of 160** | at most **1 of 90** | depends on how many fraud messages are collected |
+| T2 out-of-scope | at most **10 of 100** | **n/a** (no out-of-scope messages) | depends on how many are collected |
+| T3 misroutes | ≤ 3% | ≤ 3% | ≤ 3% |
+| T4 auto-routed | ≥ 70% | ≥ 70% | ≥ 70% |
+| T5 cost | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 |
+
+**Things to know about the terms:**
+
+- **T2 counts twice.** An out-of-scope message sent to a queue raises T2 and also counts as a misroute in T3 and T5.
+- **T1 counts in three places.** A fraud miss raises T1 and is also a misroute in T3, and costs Rs 2,040 in T5.
+- **"Send everything to a person" fails T4 and T5.** Its cost is exactly Rs 12,000, and the term says *below*.
+- **The frozen test's mix differs from validation:** 8.9% out-of-scope against 4.8%, and 7.1% fraud against 7.6%.
+
+---
+
+## 4. The PRD's metrics
+
+From `docs/PRD.md`. These are the team's own proposals, not client requirements.
+
+### 4.1 Success targets on validation: stricter than the bank's limits
+
+`docs/PRD.md`, "Success measures". The reason given: the limits are judged once on a frozen test with a different mix, and a pass by a hair could be luck.
+
+| Term | Bank's limit, scaled to validation | **PRD target on validation** |
+|---|---|---|
+| T1 fraud | ≤ 2 of 160 | **≤ 1 of 160** (0.6%) |
+| T2 out-of-scope | ≤ 10 of 100 | **≤ 7 of 100** |
+| T3 misroutes | ≤ 3% | **≤ 2%** |
+| T4 auto-routed | ≥ 70% | **≥ 75%** |
+| T5 cost | < Rs 12,000 | **≤ Rs 6,000** |
+
+### 4.2 "Evidence that would change the decision": the PRD's refusal rules
+
+`docs/PRD.md:88–92`. These are **looser** than the PRD's own targets in 4.1.
+
+| # | Rule | Set |
+|---|---|---|
+| E1 | Refuse to ship if **more than 2 of 160** validation fraud messages go to a non-fraud queue, **or more than 3%** of field A's 90 (that is, more than 2) | Validation and field A |
+| E2 | Refuse to ship if **more than 10%** of out-of-scope messages are auto-routed on validation | Validation |
+| E3 | Don't claim the client's third claim if misroutes among auto-routed on field B are **more than double** the validation rate ("a warning, not proof" with 40 messages) | Field B |
+
+### 4.3 Guardrails: behaviour, not numbers
+
+`docs/PRD.md`, "Guardrails".
+
+| Condition | Required behaviour | Status |
+|---|---|---|
+| Empty or whitespace-only message | HUMAN | Done in `src/keyword_router.py`; `predict.py` not written |
+| Not about banking | HUMAN, because the top queue falls below the threshold | Measured through T2 |
+| Top queue probability below the threshold | HUMAN | Implemented in `route_row` and `route()` |
+| P(FRAUD) at or above the fraud rule's level | FRAUD, never a non-fraud queue | Implemented (`to_fraud`); the grid's pick uses `to_human` instead, which sends to HUMAN |
+| Nonsense such as `asdfgh` | HUMAN | Not yet tested (`src/test_predict.py` not written) |
+| Saved model missing | Stop with a message; never guess | Not yet written |
+
+---
+
+## 5. What the code actually checks
+
+### 5.1 The scorer: `client/accept.py`
+
+| Command | Measures | Output |
+|---|---|---|
+| `score` | Counts, cost and the five verdicts on any labelled file | `results/val/*.json`, `results/field/*.json` |
+| `test` | The same on the frozen test, after checking its SHA-256. Logs every run with the commit and whether the tree was clean | `results/final/*.json`, `results/test_runs.log` |
+| `leaks` | Validation texts found in training (must be 0); field A and field B texts in training (must be 0); repeated texts in training (reported); training texts also in the frozen test (reported) | Console; saved in `results/leak_check_output.txt` |
+| `agree` | Field B agreement between the two labellers: percent agreement and **Cohen's kappa** | Console |
+
+### 5.2 Choosing an operating point: `src/sweep.py` and `src/grid.py`
+
+Both route validation at every combination of threshold and fraud rule, score each with the client's `metrics()`, and mark it as passing only if it meets **the bank's five limits scaled to validation** (not the PRD's stricter targets).
+
+| | `src/sweep.py` (baseline) | `src/grid.py` (94 models) |
+|---|---|---|
+| Thresholds | 0.30 to 0.95, step 0.05 (14) | 0.10 to 0.95, step 0.05 (18) |
+| Fraud rules | `none`; `to_fraud` 0.2, 0.3, 0.4; `to_human` 0.1, 0.2, 0.3 (7) | Same 7 |
+| Points per model | 98 | 126 |
+| Pass rule | All five bank limits on validation | Same (`passes()`). Cross-checked against the client's `verdicts()` on all 11,844 points: 0 disagreements |
+| Picks | The cheapest passing point | The cheapest passing point per model |
+| Out-of-scope class | — | In the 12 `intent_oos` runs: HUMAN whenever P(`OUT_OF_SCOPE`) beats the top queue |
+
+### 5.3 Choosing a model: `src/grid.py`
+
+| Rule | Value | Where |
+|---|---|---|
+| Must pass all five terms on validation | at its own cheapest point | `score_model`, `passes()` |
+| **Field A reject rule:** fraud messages sent to a wrong queue on field A, at the model's validation point | **at most 5 of 90** (the current baseline's result) | `FIELD_A_MAX_FRAUD_MISSED`, `src/grid.py:57` |
+| Ranking | Validation cost per 1,000 | `pick_best` |
+| Tie band | Within **Rs 200** per 1,000 of the cheapest counts as tied | `TIE_BAND` |
+| Tie-break | Simplest: no lemma, fewer feature types, smaller C, no out-of-scope class, no class weights, no calibration | `simplicity()` |
+
+### 5.4 Data checks: `src/data.py` and `client/build_data.py`
+
+| Check | Must be |
+|---|---|
+| Intents with no queue, or duplicated in the map | 0 |
+| Train and validation text overlap after normalising | 0 |
+| `oos_val.csv` | exactly 100 rows, all `OUT_OF_SCOPE`, none empty |
+| `oos_val` overlap with Banking77 validation | 0 |
+| Raw downloads, `frozen_test.csv` and `field_a.csv` | match the client's SHA-256 |
+
+---
+
+## 6. Every other metric we measure or must report
+
+| Metric | What it is | Where it comes from | Why it is there | Current value |
+|---|---|---|---|---|
+| **Intent accuracy** | Predicted intent = true intent, on the 2,000 Banking77 validation rows (out-of-scope excluded) | Step 6 of `src/baseline.py`; refits in `context/grid_run_1.md` | **Client's claim 2:** "a vendor quoted 93% on the 77 intents". Not the bank's metric and not used for ranking | Baseline 88.2%, pick 89.2%, best 90.1%. **None reaches 93%** |
+| **Keyword router misroute rate** | T3 for the bank's own router | `results/val/keyword.json` | **Client's claim 1:** "about one message in five lands in the wrong queue" | 22.5% on validation: **supports the claim** |
+| **Field A automation against validation** | T4 on field A compared with T4 on validation | `results/field/a_*.json`, `results/val/grid/models.csv` | **Client's claim 3:** "our customers write the same way as your data" | About 54% on field A against 83–87% on validation: **evidence against the claim** |
+| **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | Not measured: `field_b.csv` is empty |
+| **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | Not measured |
+| **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` (not written) | Requirement R3, with a stopping rule written before training | Not measured |
+| **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 0 |
+| **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the baseline sweep: 38 of 98 |
+| **Margin to each limit** | Distance between a result and its limit | `context/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
+| **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
+| **Proposed out-of-scope margin rule** | At most 4 of 100 on validation (3 for real margin) | `context/grid_run_1.md` | Keeps the frozen-test risk at or under the limit | A proposal; not in code |
+| **Mean confidence** | Average top-queue probability on each set | `context/grid_run_1.md` finding 3 | A model that becomes unsure on unfamiliar text hands over instead of misrouting | Pick: 0.81 on validation, 0.57 on field A, 0.31 on out-of-scope |
+| **Cost breakdown** | Cost split into misroutes, hand-overs and fraud misses | Formula in section 2 | Shows what drives the cost | Pick on field A: fraud misses Rs 6,000 of Rs 8,512 (70%) |
+| **Features, training time** | `n_features`, `seconds` per model | `results/val/grid/models.csv` | Simplicity and practicality | Pick: 18,966 features |
+| **Repeated texts and frozen overlap** | Duplicates inside training; training texts also in the frozen test | `accept.py leaks` | Data audit; reported as a limitation (DEC-001) | 19 training texts also appear in the frozen test |
+
+---
+
+## 7. Every system against every bar
+
+On **validation** (2,100 messages):
+
+| System | T1 fraud (of 160) | T2 out-of-scope (of 100) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's 5 terms | PRD targets |
+|---|---|---|---|---|---|---|---|
+| Everything to a person | 0 | 0 | — | 0% | Rs 12,000 | **Fail** (T4, T5) | Fail |
+| Keyword router | **64** | 2 | **22.5%** | 74.9% | **Rs 70,693** | **Fail** (T1, T3, T5) | Fail |
+| Current baseline (word 1–2, C = 10, 0.55, `to_fraud` 0.3) | 0 | 5 | 1.3% | 83.1% | Rs 2,448 | Pass | Pass |
+| **Grid pick** (char 2–5, C = 5, 0.50, `to_human` 0.1) | 0 | 4 | 1.3% | 86.8% | Rs 2,046 | Pass | Pass |
+| Closest alternative (word 1 + char 2–5, C = 3) | 0 | 4 | 0.8% | 86.2% | Rs 1,943 | Pass | Pass |
+| Validation-cheapest (word 1–2 + char 2–5, C = 80) | 0 | **10** | 1.8% | 91.6% | Rs 1,659 | Pass, at the T2 limit | **Fail** (T2 above 7) |
+
+On **field sample A** (360 messages, 90 fraud, no out-of-scope):
+
+| System | T1 fraud (of 90) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms | PRD E1 (≤ 2) | Grid rule (≤ 5) |
+|---|---|---|---|---|---|---|---|
+| Keyword router | **26** | 11.5% | 72.5% | Rs 151,078 | Fail (T1, T3, T5) | Fail | Fail |
+| Current baseline | **5** | 9.0% | 46.1% | Rs 35,911 | **Fail** (T1, T3, T4, T5) | **Fail** | Pass (it sets the rule) |
+| **Grid pick** | **3** | 6.7% | 53.9% | Rs 23,644 | **Fail** (T1, T3, T4, T5) | **Fail** | Pass |
+| Closest alternative | 3 | 5.9% | 52.2% | Rs 23,622 | Fail (all four) | Fail | Pass |
+| Validation-cheapest | **16** | 14.1% | 68.9% | Rs 96,511 | Fail (all four) | Fail | **Rejected** |
+
+**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+
+**Best any of the 94 grid models reaches on field A:** 2 fraud misses (bank limit 1), 5.9% misroutes (limit 3%), Rs 18,822 (limit Rs 12,000). 15 models reach 70% auto-routed, and every one of them misses 10 to 20 fraud messages.
+
+On the **frozen test**: not run, by design. It runs once per system at the `v1-freeze` tag.
+
+---
+
+## 8. Where the sources disagree
+
+| # | Conflict | Sources | See |
+|---|---|---|---|
+| 1 | **Field A fraud limit:** 1 (the bank's rate), 2 (PRD and DEC-007's 3%), 5 (the grid) | `accept.py`, `docs/PRD.md:90`, `docs/DECISIONS.md:77`, `src/grid.py:57` | `issues.md` A1 |
+| 2 | **The PRD's targets and its refusal rules differ.** The targets say at most 1 of 160 fraud and 7 of 100 out-of-scope; the refusal rules allow 2 of 160 and 10 of 100. It is not stated which one decides | `docs/PRD.md` "Success measures" against "Evidence that would change the decision" | New; decide which one governs |
+| 3 | **The code passes a point on the bank's limits, not the PRD's targets.** A setup at 10 of 100 out-of-scope passes the grid but misses the PRD target of 7 | `src/sweep.py`, `src/grid.py` `passes()` against `docs/PRD.md` | Decide whether the grid should enforce the PRD targets, or the proposed at-most-4 rule (`issues.md` C5) |
+| 4 | **The grid ranks on cost but does not check the PRD's cost target.** All candidates are far below Rs 6,000 on validation, so it does not matter today | `src/grid.py` against `docs/PRD.md` | No action needed now |
+| 5 | **The fraud guardrail's wording assumes `to_fraud`.** The PRD says "FRAUD queue, never a non-fraud queue"; the grid's pick uses `to_human`, which sends fraud-looking messages to HUMAN | `docs/PRD.md` guardrails against the pick | Update the PRD when A2 and C1 are done |
+| 6 | **Intent accuracy is reported but measures something different.** It is out of 2,000 intents, while every bank term is out of 2,100 routing decisions. Not a bug, but easy to misread | `src/baseline.py` step 6 | State it beside every intent-accuracy figure |
+
+---
+
+## 9. Change log
+
+Every change anywhere in the repo that affects a metric is appended here, newest last. That covers a limit, a target, a definition, how a metric is computed, which data it is measured on, or a reported value. Each entry gives:
+
+- the date;
+- what changed, with the old and new value;
+- the file and line where it changed;
+- which sections of this page were updated to match.
+
+Entries are never edited or deleted; a correction is a new entry.
+
+| Date | What changed (old → new) | Where | Sections of this page updated |
+|---|---|---|---|
+| Wed 9 Dec 2026 | Page created from `client/accept.py`, `docs/PRD.md`, `src/sweep.py`, `src/grid.py`, `src/data.py` and the result files | — | All |
+| Wed 9 Dec 2026 | Baseline result files re-scored from a checkout of `bd643c3`. Commit stamp `69757fe` → `bd643c3`; **every metric value unchanged** | `results/val/baseline.json`, `results/field/a_baseline.json` | None needed (values unchanged) |
+| Wed 9 Dec 2026 | DEC-007's evidence references corrected: commit `544836c` → `2525b4a`; result file `results/val/sweep/baseline_t0.55_to_fraud0.30.json` (missing) → `results/val/baseline.json` and `results/val/baseline_sweep.csv`. No values changed | `docs/DECISIONS.md:65`, `:67` | None needed |
+| Wed 9 Dec 2026 | Field A's role restated wherever the pick's field A numbers are reported: it rejected 71 of 94 models and filtered the stage 2 seeds, so it is not an independent test of the pick | `context/data_flow.md`, `context/grid_run_1.md`, `context/baseline_grid.md`, `private/baseline_summary.md` | 7 (note under the field A table) |

@@ -209,7 +209,7 @@ Intent accuracy is reported because the vendor's 93% claim is about intents. The
 | **Field sample A** (360 msgs, 90 fraud, no OOS) | **Reject** only | At the model's best validation point, a model that misses more than 5 of 90 fraud messages (the current baseline's result) is dropped. Nothing is tuned on it. Full explanation in section 8. |
 | **Frozen test** (3,380 msgs, 300 OOS) | The bank's verdict | Run once per system at the `v1-freeze` tag with `client/accept.py test`. Every run is logged to `results/test_runs.log`. Not touched so far. |
 
-Every model, including the pick, fails the bank's terms on field A (pick: 3 of 90 fraud missed, 53.9% auto-routed, Rs 23,644 per 1,000). The validation passes therefore hold only for Banking77-style wording. See `context/grid_run_1.md` section 2.1.
+Every model, including the pick, fails the bank's terms on field A (pick: 3 of 90 fraud missed, 53.9% auto-routed, Rs 23,644 per 1,000). The validation passes therefore hold only for Banking77-style wording. See `context/grid_run_1.md` section 2.1. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ---
 
@@ -269,7 +269,7 @@ Examples: *"can you freeze my bank account"* (FRAUD), *"how long does it take fo
 |---|---|---|---|
 | **Training** | The model's **weights** (which words point to which intent) | `train.csv` only | The model learns from these messages |
 | **Tuning** (choosing) | The **settings**: features, C, threshold, fraud rule. The cheapest setting that passes all five terms wins | `val.csv` only | Picks *which* model and *which* operating point |
-| **Rejecting** | **Nothing about the model.** A candidate is either kept on the list or removed from it | `field_a.csv` | A yes/no filter; it never decides which of the survivors wins |
+| **Rejecting** | **Nothing about the model.** A candidate is either kept on the list or removed from it | `field_a.csv` | A yes/no filter. It never ranks the survivors, but it does narrow the search (see below) |
 
 Field A is **not** used for training: the model never sees its messages or labels while fitting.
 
@@ -278,8 +278,11 @@ Field A is **not** used for tuning either:
 - The operating point (threshold and fraud rule) is chosen on validation **before** field A is looked at. Field A is then scored **at that same point**. We never search for the threshold that does best on field A.
 - Among the models that survive, the winner is the **cheapest on validation**, not the best on field A.
 - The rejection bar is fixed in advance: **the current baseline's own field A result**, not a number picked after seeing the grid.
+- **One exception, and it matters.** The same filter runs *before* stage 2 of the grid: the 3 stage 1 setups that seed stage 2 are the cheapest on validation **among those that passed the field A check** (`qualifying()` in `src/grid.py`). So field A also steered which part of the design space was searched further. It never ranked anything, but it did shape the search.
 
 **Why this distinction matters.** If field A were used to choose, for example "pick the model with the fewest field A fraud misses", it would become a second validation set. Its numbers would then be biased upwards, because we would have picked whatever happened to suit those 360 messages, and we would have **no honest check left** on other people's wording. Using it only to throw out clearly worse models keeps most of its value as an independent check. It is not perfectly clean: any set you look at repeatedly leaks a little into your decisions. That is why it is used for one coarse yes/no rule and nothing more.
+
+**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ### 8.3 Exactly how a model is rejected
 
@@ -316,11 +319,14 @@ The rejection changed the answer. **The cheapest models on validation were all r
 
 Without field A, the project would have chosen the Rs 1,659 model. It looks best on validation but sends 16 of 90 fraud messages to the wrong queue when someone else writes them.
 
+**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+
 **Why the cheap models fail.** Every field A fraud miss, in every model inspected, is a **"freeze my account"** message, for example *"i want my account locked out"* → ACCOUNT. Banking77 has no such intent, so the model has never seen this meaning. In training, words like "block" and "lock" mostly appear in `pin_blocked`, a CARDS intent. The models that survive are the ones whose confidence **drops** on unfamiliar text (the pick: 0.81 on validation, 0.57 on field A), so they hand these messages to a person instead of routing them confidently and wrongly. See `context/grid_run_1.md`, findings 2 and 3.
 
 ### 8.5 What field A does not tell us
 
 - **Every model, including the pick, still fails the bank's terms on field A.** The pick misses 3 of 90 fraud messages (the limit is 1), auto-routes only 53.9% (the limit is at least 70%) and costs Rs 23,644 per 1,000 (the limit is below Rs 12,000). The five terms are met **only on Banking77-style wording**.
+- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 - **Fixing the "freeze" gap needs new data or a guard rule**, not a different setting. No combination of features and C in the grid gets below 2 misses.
 - **360 messages from 12 intents is narrow.** It covers only part of the 7 queues: no TOPUPS or CASH, and only one intent each for CHARGES, TRANSFERS and ACCOUNT. Field sample B, written by people outside the team, is meant to widen this check.
 
@@ -414,7 +420,7 @@ flowchart TD
     FA --> FR{"Fraud sent to a wrong queue<br/>more than 5 of 90?"}
     FR -->|"yes"| OUT2["Rejected<br/>(less safe than the current baseline)"]
     FR -->|"no"| POOL["Survivor"]
-    POOL --> RANK["Rank survivors by VALIDATION cost<br/>ties within Rs 200 → simplest wins<br/>(field A numbers play no part here)"]
+    POOL --> RANK["Rank survivors by VALIDATION cost<br/>ties within Rs 200 → simplest wins<br/>(field A plays no part in the ranking;<br/>it already filtered the stage 2 seeds)"]
     RANK --> WIN["Chosen model"]
     WIN -.->|"once, at v1-freeze"| FT["4. VERDICT on frozen test (3,380)<br/>accept.py test, logged"]
 
@@ -442,5 +448,7 @@ flowchart LR
     class X reject
     class D choose
 ```
+
+**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 **Colour key:** blue = training, green = choosing on validation, amber = rejecting on field A, red = the bank's verdict on the frozen test.
