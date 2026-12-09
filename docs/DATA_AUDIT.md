@@ -255,9 +255,44 @@ The official check output is saved in `results/leak_check_output.txt`. The lates
 
 ## 6. A 50-message read for label quality
 
-- Draw 50 training messages at random with a fixed seed (record the seed). Two members each mark every message as agree, disagree or unsure with its label, using `client/queues.md` and the map.
-- What share do you disagree with? Where do the disagreements cluster?
-- If some labels are wrong, what is the most accuracy any model could honestly show, and what does that tell you about a vendor quoting a single accuracy figure?
+### Sample and review method
+
+Reviewed on 9 December 2026. Selected 50 rows without replacement from the 8,003 rows in `data/splits/train.csv`, using Python `random.Random(42).sample` in CSV row order. The source SHA-256 and sampling method are saved in `results/audit/label_review_50_metadata.json`. All 50 sampled IDs were reproduced successfully against the unchanged training file.
+
+The user selected a queue or UNSURE before the assistant revealed each official label. The user then discussed the label and could retain or revise the choice. Initial answers, final answers, reasons and ambiguity notes are preserved separately in `results/audit/label_review_50.csv`. Counts are saved in `results/audit/label_review_50_summary.json`. Use `client/queues.md` and `client/intent_to_queue.csv` as the official references. No training labels or client files were changed.
+
+**Status: both human reviews completed; second review completion confirmed by the user.** The first review is recorded in the evidence files below. The second reviewer's identity, per-message answers and any adjudication results have not been supplied in this workspace; completion is recorded from the user's confirmation. The assistant saw the official labels and is not an independent human reviewer. The counts below describe the first human review only and must not be presented as combined results or inter-rater agreement.
+
+### Agreement with the official queue labels
+
+| Verdict | Initial choice, before that message's label reveal | Final choice, after discussion |
+|---|---:|---:|
+| Agree | 31/50 (62%) | 41/50 (82%) |
+| Disagree | 13/50 (26%) | 4/50 (8%) |
+| Unsure | 6/50 (12%) | 5/50 (10%) |
+
+Eleven choices changed during discussion. These are queue-level judgements, not a validation of all 77 fine-grained intent labels. Final agreement is influenced by the revealed labels and discussion; it is not independent inter-rater agreement, model accuracy or an estimate of the true label-error rate.
+
+### Where the disagreements and uncertainty cluster
+
+Numbers below refer to `review_order` in the review CSV.
+
+| Message | Official queue | User's final choice | Finding |
+|---|---|---|---|
+| 11: suspected compromised PIN | CARDS | FRAUD | Potential safety mismatch: the bank prioritises possible fraud, while the official intent is routine `change_pin`. Requires team review. |
+| 15: "multiple currencies is okay?" | CHARGES | CARDS | User interprets this as card use across countries; holding or exchanging currencies is also possible. Missing context, not a proven wrong label. |
+| 34: supported ATMs | CASH | CARDS | User retains CARDS; the official queue definitions explicitly assign ATM support to CASH. This is a taxonomy disagreement, not established label corruption. |
+| 40: card verification | TOPUPS | CARDS | Official intent is `verify_top_up`, but the message never mentions a top-up. Missing context or possible intent mismatch. |
+
+Final UNSURE responses: messages 8, 10, 19, 28 and 43. These concern currency exchange/support, an unspecified delivery, an unspecified way to receive money, and cryptocurrency purchase without the beneficiary context assumed by its official intent. For 28, the user acknowledges TRANSFERS as the logical operational route while retaining uncertainty.
+
+Other recurring boundaries are fees versus the underlying service (13, 20, 23, 30 and 50), cash/cheque loading versus transfers (45), and vague transaction/reversal requests (21, 36 and 41). On 50, the user changed CHARGES to CARDS because the request concerns getting additional cards; the fee-focused interpretation remains in the notes. Several messages support the queue more clearly than the precise intent, for example 37 and 46. All assistant concerns remain in the evidence even where the user accepts the queue.
+
+### Implications for learning and reported accuracy
+
+There is no defensible numerical accuracy ceiling from this review. Four retained disagreements do not establish four incorrect labels, and uncertainty does not establish an error. Do not infer a 92% maximum accuracy from the final 8% disagreement rate. A model may reproduce questionable dataset labels and score well against those same labels without satisfying the bank's operational intent.
+
+The vendor's 93% intent-accuracy claim therefore needs its dataset, split, label definitions and evaluation conditions. This 50-message queue review cannot directly confirm or refute that claim. Evaluate routing with the client's five acceptance terms as well as intent accuracy. Escalate the PIN-compromise example and suspected context/intent mismatches for human adjudication; continue scoring against the unchanged official map. A formal mapping change request still needs the required supporting examples and cost analysis.
 
 ## 7. What the data lacks for an Indian bank
 
