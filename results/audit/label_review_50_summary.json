@@ -1,0 +1,37 @@
+{
+  "n": 50,
+  "seed": 42,
+  "initial": {
+    "agree": 31,
+    "disagree": 13,
+    "unsure": 6
+  },
+  "final": {
+    "agree": 41,
+    "unsure": 5,
+    "disagree": 4
+  },
+  "final_disagreement_messages": [
+    11,
+    15,
+    34,
+    40
+  ],
+  "final_unsure_messages": [
+    8,
+    10,
+    19,
+    28,
+    43
+  ],
+  "revised_choices": 11,
+  "sample_integrity": "50 sample IDs reproduced from current training file using seed 42",
+  "status": "both human reviews completed; second review completion confirmed by user; second-review answers not supplied in workspace",
+  "second_review": {
+    "completion": "confirmed by user",
+    "reviewer_identity": null,
+    "per_message_results_supplied": false,
+    "adjudication_results_supplied": false
+  },
+  "counts_scope": "first human review only"
+}
