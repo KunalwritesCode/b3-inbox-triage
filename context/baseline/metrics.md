@@ -7,7 +7,7 @@ Every metric used to judge the triage system, gathered for review:
 - what the **code actually checks**, in `src/sweep.py` and `src/grid.py`;
 - **everything else** we measure or are required to report.
 
-State as of Wed 9 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/issues.md` has the fixes.
+State as of Wed 9 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/baseline/issues.md` has the fixes.
 
 ---
 
@@ -184,7 +184,7 @@ Both route validation at every combination of threshold and fraud rule, score ea
 
 | Metric | What it is | Where it comes from | Why it is there | Current value |
 |---|---|---|---|---|
-| **Intent accuracy** | Predicted intent = true intent, on the 2,000 Banking77 validation rows (out-of-scope excluded) | Step 6 of `src/baseline.py`; refits in `context/grid_run_1.md` | **Client's claim 2:** "a vendor quoted 93% on the 77 intents". Not the bank's metric and not used for ranking | Baseline 88.2%, pick 89.2%, best 90.1%. **None reaches 93%** |
+| **Intent accuracy** | Predicted intent = true intent, on the 2,000 Banking77 validation rows (out-of-scope excluded) | Step 6 of `src/baseline.py`; refits in `context/baseline/grid_run_1.md` | **Client's claim 2:** "a vendor quoted 93% on the 77 intents". Not the bank's metric and not used for ranking | Baseline 88.2%, pick 89.2%, best 90.1%. **None reaches 93%** |
 | **Keyword router misroute rate** | T3 for the bank's own router | `results/val/keyword.json` | **Client's claim 1:** "about one message in five lands in the wrong queue" | 22.5% on validation: **supports the claim** |
 | **Field A automation against validation** | T4 on field A compared with T4 on validation | `results/field/a_*.json`, `results/val/grid/models.csv` | **Client's claim 3:** "our customers write the same way as your data" | About 54% on field A against 83–87% on validation: **evidence against the claim** |
 | **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | Not measured: `field_b.csv` is empty |
@@ -192,10 +192,10 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` (not written) | Requirement R3, with a stopping rule written before training | Not measured |
 | **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 0 |
 | **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the baseline sweep: 38 of 98 |
-| **Margin to each limit** | Distance between a result and its limit | `context/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
-| **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
-| **Proposed out-of-scope margin rule** | At most 4 of 100 on validation (3 for real margin) | `context/grid_run_1.md` | Keeps the frozen-test risk at or under the limit | A proposal; not in code |
-| **Mean confidence** | Average top-queue probability on each set | `context/grid_run_1.md` finding 3 | A model that becomes unsure on unfamiliar text hands over instead of misrouting | Pick: 0.81 on validation, 0.57 on field A, 0.31 on out-of-scope |
+| **Margin to each limit** | Distance between a result and its limit | `context/baseline/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
+| **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/baseline/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
+| **Proposed out-of-scope margin rule** | At most 4 of 100 on validation (3 for real margin) | `context/baseline/grid_run_1.md` | Keeps the frozen-test risk at or under the limit | A proposal; not in code |
+| **Mean confidence** | Average top-queue probability on each set | `context/baseline/grid_run_1.md` finding 3 | A model that becomes unsure on unfamiliar text hands over instead of misrouting | Pick: 0.81 on validation, 0.57 on field A, 0.31 on out-of-scope |
 | **Cost breakdown** | Cost split into misroutes, hand-overs and fraud misses | Formula in section 2 | Shows what drives the cost | Pick on field A: fraud misses Rs 6,000 of Rs 8,512 (70%) |
 | **Features, training time** | `n_features`, `seconds` per model | `results/val/grid/models.csv` | Simplicity and practicality | Pick: 18,966 features |
 | **Repeated texts and frozen overlap** | Duplicates inside training; training texts also in the frozen test | `accept.py leaks` | Data audit; reported as a limitation (DEC-001) | 19 training texts also appear in the frozen test |
@@ -262,4 +262,4 @@ Entries are never edited or deleted; a correction is a new entry.
 | Wed 9 Dec 2026 | Page created from `client/accept.py`, `docs/PRD.md`, `src/sweep.py`, `src/grid.py`, `src/data.py` and the result files | — | All |
 | Wed 9 Dec 2026 | Baseline result files re-scored from a checkout of `bd643c3`. Commit stamp `69757fe` → `bd643c3`; **every metric value unchanged** | `results/val/baseline.json`, `results/field/a_baseline.json` | None needed (values unchanged) |
 | Wed 9 Dec 2026 | DEC-007's evidence references corrected: commit `544836c` → `2525b4a`; result file `results/val/sweep/baseline_t0.55_to_fraud0.30.json` (missing) → `results/val/baseline.json` and `results/val/baseline_sweep.csv`. No values changed | `docs/DECISIONS.md:65`, `:67` | None needed |
-| Wed 9 Dec 2026 | Field A's role restated wherever the pick's field A numbers are reported: it rejected 71 of 94 models and filtered the stage 2 seeds, so it is not an independent test of the pick | `context/data_flow.md`, `context/grid_run_1.md`, `context/baseline_grid.md`, `private/baseline_summary.md` | 7 (note under the field A table) |
+| Wed 9 Dec 2026 | Field A's role restated wherever the pick's field A numbers are reported: it rejected 71 of 94 models and filtered the stage 2 seeds, so it is not an independent test of the pick | `context/baseline/data_flow.md`, `context/baseline/grid_run_1.md`, `context/baseline/baseline_grid.md`, `private/baseline_summary.md` | 7 (note under the field A table) |

@@ -1,4 +1,4 @@
-# Staged grid over the TF-IDF plus logistic regression choices (plan: context/baseline_grid.md)
+# Staged grid over the TF-IDF plus logistic regression choices (plan: context/baseline/baseline_grid.md)
 # Stage 1: preprocessing x features x C; stage 2: the best 3 x out-of-scope class x class weight x min_df;
 # stage 3: the best 1 with sigmoid calibration. Every model is scored at 126 operating points on validation
 # with the client's own metrics(), and checked on field sample A at its best point.

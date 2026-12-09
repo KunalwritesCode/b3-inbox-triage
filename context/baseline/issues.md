@@ -28,7 +28,7 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 | B9 | PRD neural row reads like a decision taken | Kunal | One line |
 | B10 | Baseline summary calls the grid uncommitted | Rohit | Two lines |
 | B11 | `results/README.md` overstates who writes the numbers | Low priority | One line |
-| C1 | Code still runs the original baseline | Rohit | Code + rerun |
+| C1 | Code still runs the original baseline (code part done; settings switch waits on A2) | Rohit | Settings + rerun |
 | C2 | Confidence column wrong after a fraud override | Rohit | Small code |
 | C3 | "Freeze my account" messages missed | Rohit, Kunal | Design + change request |
 | C4 | Variant comparison not tied to a commit | Rohit | Commit a script |
@@ -121,7 +121,7 @@ Write this once, in a new decision entry, and point the PRD and DEC-007's replac
 
 - The grid found a cheaper setting with the `to_human` rule.
 - Field A was scored, and 5 of 90 fraud missed triggers DEC-007's own condition for reopening it (see A1).
-- A replacement entry is drafted in `context/baseline_grid.md` section 9.8 but not in the log.
+- A replacement entry is drafted in `context/baseline/baseline_grid.md` section 9.8 but not in the log.
 
 **Why it matters.** The decision log is a graded requirement (R4: at least three alternatives with numbers). Today it records a setting nobody intends to ship.
 
@@ -184,7 +184,7 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 **Options.** (a) Nitya writes DEC-008 with its numbers: before and after row counts, the out-of-scope share against the frozen test, and the overlap check. (b) Remove the reference from DEC-007's replacement.
 
-**Recommendation.** (a). The facts are already in `src/data.py` and `context/data_flow.md` section 3. It also fixes B2.
+**Recommendation.** (a). The facts are already in `src/data.py` and `context/baseline/data_flow.md` section 3. It also fixes B2.
 
 ### B5. DEC-007's numbering note is wrong
 
@@ -264,6 +264,27 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 **Recommendation.** Option 1 after A2, with a test that the rerun reproduces the grid's numbers for the chosen setup (Rs 2,046 or Rs 1,943). That proves the two scripts agree.
 
+**Progress (9 Dec 2026, uncommitted).** The code part is done; only the settings switch is left.
+
+- `src/baseline.py` now trains any of the grid's 94 setups: preprocessing, features, C, labels, class weight, `min_df` and calibration. Choose with `--preset original|grid_pick|grid_alt` (`settings.PRESETS`) or `--key "<grid key>"`, which uses that model's best point from `results/val/grid/models.csv`. `--threshold`, `--fraud-rule` and `--fraud-rule-p` override the point. `--tag` and `--out` keep the outputs away from the committed `baseline.*` files.
+- `settings.py` still defaults to the original baseline, so `python src/baseline.py` writes the same files as before.
+- `tests/test_baseline.py`: 198 smoke tests pass.
+  - All 94 grid setups build, predict and route.
+  - The decision layer matches `grid.route` at all 126 points, with and without an out-of-scope class.
+  - Keys convert to setups and back unchanged.
+  - The presets match their grid rows.
+- Full runs, written to the scratchpad and not committed:
+  - **Original:** prediction and probability files identical byte for byte to the committed ones. Validation Rs 2,447.62; field A 5 of 90 fraud missed.
+  - **Pick:** Rs 2,045.71, 1.32% misroutes, 4 of 100 out-of-scope leaked; field A 3 fraud missed, Rs 23,644. Intent accuracy 89.2%. Matches `models.csv` in every column.
+  - **Alternative:** Rs 1,942.86, 0.83% misroutes; field A 3 fraud missed, Rs 23,622. Intent accuracy 90.0%. Matches `models.csv` in every column.
+- `models/baseline.pkl` now stores `config`, `vectorizers` and `model`. `predict.py` (D2) should read this format.
+
+**Still to do.**
+
+- After A2, set the chosen values in `settings.py` (with the decision entry from A3), then rerun `baseline.py`, `sweep.py` and `chart.py`.
+- `sweep.py` reads only the default probability file and ignores the `OOS` column that setups with an out-of-scope class write. This doesn't matter for either candidate, since both use intent labels only.
+- C2 (confidence) was left unchanged on purpose, so the original's files would reproduce byte for byte.
+
 ### C2. The confidence column is wrong after a fraud override
 
 **What is wrong.** `src/baseline.py:80` and `:83` write `confidence = max(queue probabilities)` for every message. When the fraud rule sends a message to FRAUD or HUMAN, the confidence still belongs to the top queue. For example, a message routed to FRAUD can carry 0.7, which is its CARDS probability.
@@ -304,7 +325,7 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### C4. The variant comparison is not tied to a commit
 
-**What is wrong.** The 10 measured variants in `context/baseline_choice.md` came from a script run in the scratchpad, which isn't in the repo. The numbers can't be traced to code.
+**What is wrong.** The 10 measured variants in `context/baseline/baseline_choice.md` came from a script run in the scratchpad, which isn't in the repo. The numbers can't be traced to code.
 
 **Why it matters.** Requirement: every number names its source. These numbers are cited in decision drafts.
 
@@ -402,7 +423,7 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### E1. The follow-up fixes are uncommitted
 
-**What is wrong.** `context/baseline_grid.md`, `context/data_flow.md`, `context/grid_run_1.md`, `context/issues.md`, `docs/DECISIONS.md`, `results/val/baseline.json` and `results/field/a_baseline.json` are changed but not committed.
+**What is wrong.** `context/baseline/baseline_grid.md`, `context/baseline/data_flow.md`, `context/baseline/grid_run_1.md`, `context/baseline/issues.md`, `docs/DECISIONS.md`, `results/val/baseline.json` and `results/field/a_baseline.json` are changed but not committed.
 
 **Why it matters.** Until committed, nobody else sees them, and the JSONs' `bd643c3` stamp isn't explained by any commit.
 
