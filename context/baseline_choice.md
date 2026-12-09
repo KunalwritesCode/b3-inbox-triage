@@ -99,7 +99,11 @@ For each choice: the options, what the current code does, the trade-off, and the
 | Training messages | the train split only; train + the 100 OOS training messages | train split only | Measured: OOS as a class is roughly neutral (section 3). The **100 OOS validation messages must stay in validation** (brief, page 6). |
 | Repeated messages | keep; drop; merge | keep, grouped on one side of the split (DEC-001) | Owned by the Data Owner. Changing it changes the split, so every number must be rerun. |
 | Text cleaning before TF-IDF | none; normalise amounts ("£50", "Rs 5,000" → a token); normalise currency names; spelling correction | none (TF-IDF lower-cases on its own) | Amounts and currencies are common in this bank's messages. A spelling corrector can turn rare fraud words into common ones; test it on field A. |
+| Stemming | none; Porter stemmer; Snowball (English) stemmer; Lancaster stemmer | **none** | Cuts each word to a crude root by rules, so "charged", "charges" and "charging" become one feature. Fewer, denser features help a small training set (8,003 messages) and wordings never seen in training. Risks: over-stemming merges unrelated words (Lancaster is the most aggressive), and British and American spellings ("recognise" and "recognize") may still end up as different stems. Negations ("not", "didn't") are left alone, so the fraud signals survive. **Not yet measured.** |
+| Lemmatization | none; WordNet lemmatizer (NLTK); spaCy lemmatizer | **none** | Maps each word to its dictionary form, so irregular forms merge correctly: "stole", "stolen" and "stealing" become "steal", which matters for fraud messages. It is more accurate than stemming but needs the part of speech: the WordNet lemmatizer treats every word as a noun unless told otherwise, so "stolen" stays "stolen". spaCy tags parts of speech itself but is much slower and needs a language model downloaded in `setup.sh`. **Not yet measured.** |
 | Data augmentation | none; paraphrases; field-B-style rewrites | none | Must never use validation, field or frozen messages. |
+
+**How stemming or lemmatization would plug in, and what it costs.** Either goes into `TfidfVectorizer` through its `tokenizer=` (or `preprocessor=`) argument, so the same step runs in training, in the sweep and in `src/predict.py`. The custom function must be importable when `models/baseline.pkl` is loaded, or loading fails; this matters for demo step D1 at the tag. Both need a new dependency (`nltk`, or `spacy` plus a model) in `requirements.txt` and `setup.sh`, which affects the README's "clone and run in under five minutes". They overlap with **character n-grams**, which already make "recognised" and "unrecognised" share most of their pieces. Measure them against the word plus character variant, not only against the current setup.
 
 ### B. What the model predicts (label granularity)
 
@@ -177,10 +181,11 @@ For each choice: the options, what the current code does, the trade-off, and the
 ## 5. What to try next, in order
 
 1. **Combine word 1–2-grams and character 2–5-grams.** This was the best measured change on both validation and field A. Rerun it as a committed script, record it as a decision with the alternatives above, and check it against the 30-error reading for requirement R5. If the errors point at misspellings and word variants, it is a natural "one change".
-2. **Locate C between 3 and 30** with the new features, watching field A fraud misses so as not to repeat the C = 100 trap.
-3. **Add the empty-input and out-of-vocabulary guard** in `src/predict.py` (R7, D3). It is required whatever the features are.
-4. **Report the chosen queue's probability** as the confidence.
-5. **Consider calibration** if the helpdesk will read the confidence as a probability.
+2. **Measure stemming (Snowball) and lemmatization (spaCy, or WordNet with part-of-speech tags)** on word features, alone and combined with character n-grams, on the same footing as section 3. If they match the character variant, prefer whichever adds no new dependency.
+3. **Locate C between 3 and 30** with the new features, watching field A fraud misses so as not to repeat the C = 100 trap.
+4. **Add the empty-input and out-of-vocabulary guard** in `src/predict.py` (R7, D3). It is required whatever the features are.
+5. **Report the chosen queue's probability** as the confidence.
+6. **Consider calibration** if the helpdesk will read the confidence as a probability.
 
 Whatever is chosen, the neural model (`src/neural.py`) is compared against the baseline at **each model's own** operating point, on validation, with the same scorer.
 
@@ -191,4 +196,5 @@ Whatever is chosen, the neural model (`src/neural.py`) is compared against the b
 - **One split, no error bars.** Differences under about Rs 200 per 1,000 on validation (10 misroutes) are within what a different split could produce. One fraud miss is Rs 971.
 - **Best point chosen per variant on validation** means each validation number is slightly optimistic. Field A is the honest check, and every variant fails it.
 - **Field sample A has no out-of-scope messages** and only 12 intents, so it says nothing about the out-of-scope term and little about CASH or TOPUPS.
+- **Not measured at all:** stemming, lemmatization, `min_df`, l1 penalty, custom fraud class weights, calibration, per-queue thresholds and the margin rule. They are listed in section 4 as options only.
 - **The exploratory script is not committed.** Rerun as committed code before quoting in the decision log or the README.
