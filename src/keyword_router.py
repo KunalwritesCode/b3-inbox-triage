@@ -19,17 +19,41 @@ flags = 0
 if settings.KEYWORD_IGNORE_CASE:
     flags = re.IGNORECASE
 
+# Compile each rule once; skip rules with a missing value or a broken regex
+compiled_rules = []
+for i in range(len(rules)):
+    pattern = rules['pattern'].iloc[i]
+    queue = rules['queue'].iloc[i]
+    if pd.isna(pattern) or pd.isna(queue):
+        print('Skipping rule', rules['order'].iloc[i], ': missing pattern or queue')
+        continue
+    try:
+        compiled_rules.append((re.compile(str(pattern), flags), queue))
+    except re.error as e:
+        print('Skipping rule', rules['order'].iloc[i], ': bad regex -', e)
+print('Rules in use:', len(compiled_rules), 'of', len(rules))
+
 
 # 2. Route one message: the queue of the first rule that matches, else HUMAN
 def route_message(text):
-    for i in range(len(rules)):
-        if re.search(rules['pattern'].iloc[i], text, flags):
-            return rules['queue'].iloc[i]
+    # Missing text goes to HUMAN; numbers and other values are read as text
+    if pd.isna(text):
+        return 'HUMAN'
+    text = str(text)
+    # Empty or blank text goes to HUMAN
+    if text.strip() == '':
+        return 'HUMAN'
+    for pattern, queue in compiled_rules:
+        if pattern.search(text):
+            return queue
     return 'HUMAN'
 
 
 print(route_message("There's a payment on my card I don't recognise."))
 print(route_message("Will it rain in Goa this weekend?"))
+print(route_message(float('nan')))
+print(route_message('   '))
+print(route_message(12345))
 
 # 3. Route validation and field sample A
 val = pd.read_csv(settings.VAL)
