@@ -17,15 +17,6 @@ __pycache__/
 snapshot.md
 
 # Local course files: do not commit
-repo_review_observations.md
-repo_review_comments.md
-C2_W10_Build3_Project_Brief.pdf
-README_FIRST.md
-repo_context.md
-conversation_history.md
+private/
 .claude/settings.local.json
 .claude/hooks/
-task_list.md
-val_first_result.md
-baseline_owner_code_change.md
-context/baseline_summary.md
