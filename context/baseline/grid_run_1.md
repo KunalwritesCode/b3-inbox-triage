@@ -198,6 +198,7 @@ The out-of-scope term (at most 30 of 300 on the frozen test) is the one term fie
 | Validation: out of scope auto-routed (of 100) | 5 | 4 | 4 | **10 (at the limit)** |
 | **Validation: cost per 1,000** | Rs 2,448 | **Rs 2,046** | Rs 1,943 | **Rs 1,659** |
 | Intent accuracy (Banking77 part of validation) | 88.2% | 89.2% | 90.0% | 90.1% |
+| Training intent accuracy (rows the model was fitted on) | 99.91% | 98.4% | 98.94% | 100% |
 | Field A: auto-routed | 46.1% | 53.9% | 52.2% | 68.9% |
 | **Field A: fraud missed (of 90)** | 5 | **3** | **3** | **16** (rejected) |
 | Field A: cost per 1,000 | Rs 35,911 | **Rs 23,644** | Rs 23,622 | Rs 96,511 |
@@ -345,7 +346,9 @@ The pick's confidence drops sharply on unfamiliar text (0.81 → 0.57), so it ha
 
 **Why:** intent accuracy scores every confusion the same, including harmless ones between two intents of the same queue, and it ignores confidence, so it cannot see the decision to hand over. The bank pays for wrong *queues*, wrong *fraud* routing and *hand-overs*, which is exactly what the five terms and the cost measure capture.
 
-**Means:** answer claim 2 honestly. We do not beat 93% intent accuracy, and intent accuracy is the wrong yardstick for the bank. Judge on the five terms.
+**Training accuracy adds the same lesson.** On the rows each model was fitted on, intent accuracy runs from 96.6% to 100% (median 99.75%), about 10 points above validation for every setup. Raising C pushes it from 98.8% (C = 3) to 99.95% (C = 80) on average while validation accuracy stays at 89.4% to 89.8%. The validation-cheapest setup fits training perfectly (100%) and is the least safe on field A; the pick fits it less closely (98.4%). Source: `train_intent_acc` in `results/val/grid/models.csv`, reported only.
+
+**Means:** answer claim 2 honestly. We do not beat 93% intent accuracy, and intent accuracy is the wrong yardstick for the bank. Judge on the five terms. A near-perfect training score is not evidence of a better router either.
 
 ### Finding 12. On other people's wording, automation falls below the bank's floor
 

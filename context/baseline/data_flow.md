@@ -126,7 +126,7 @@ The bank supplies three separate CLINC150 out-of-scope sets. They never overlap 
 
 ## 4. What is checked during training
 
-**There is no accuracy check on the training data itself.** Neither `src/baseline.py` nor `src/grid.py` computes training accuracy or runs cross-validation inside the training set. The model is fitted once on `train.csv` and every number comes from the held-out sets.
+**Training intent accuracy is recorded, but only reported.** Since 11 Dec 2026, `fit_one` in `src/grid.py` scores each grid model on the rows it was fitted on (`train_intent_acc` in `results/val/grid/models.csv`, beside `val_intent_acc` for the Banking77 part of validation). Across all 94 models it runs from 96.6% to 100% (median 99.75%), against 87.1% to 90.85% on validation: a gap of about 10 points everywhere. It never ranks or rejects a model. `src/baseline.py` does not compute it, and nothing runs cross-validation inside the training set. The model is fitted once on `train.csv`, and every number used for a choice comes from the held-out sets.
 
 The checks that run on the way to training are about the data, not the model:
 
@@ -190,6 +190,7 @@ The **cheapest passing point** is the model's operating point. Each model gets i
 | Measure | How | Current baseline | Grid pick |
 |---|---|---|---|
 | **Intent accuracy** | Predicted intent vs true intent on the 2,000 Banking77 rows only (OOS excluded, since the model has no OOS intent). Step 6 of `src/baseline.py` | 88.2% | 89.2% |
+| Training intent accuracy | Same measure on the rows the model was fitted on. `train_intent_acc` in `results/val/grid/models.csv` (the current baseline's figure is the grid refit of the same setup). Reported only | 99.91% | 98.4% |
 | Auto-routed | `auto / n` | 83.1% | 86.8% |
 | Misroutes among auto-routed | `mis / auto` | 1.3% | 1.3% |
 | Fraud missed (of 160) | Fraud sent to a non-fraud queue | 0 | 0 |
@@ -198,7 +199,7 @@ The **cheapest passing point** is the model's operating point. Each model gets i
 
 Results are written to `results/val/baseline.csv` and `.json`, `results/val/baseline_sweep.csv`, and `results/val/grid/models.csv` and `points.csv`.
 
-Intent accuracy is reported because the vendor's 93% claim is about intents. The bank does not judge on it; it judges on the five terms.
+Intent accuracy is reported because the vendor's 93% claim is about intents. The bank does not judge on it; it judges on the five terms. Training intent accuracy sits about 10 points above validation for every setup: the models nearly memorise `train.csv`, so a training score says little about held-out wording.
 
 ---
 
@@ -215,7 +216,7 @@ Every model, including the pick, fails the bank's terms on field A (pick: 3 of 9
 
 ## 7. Gaps worth knowing
 
-1. **No training-side accuracy or cross-validation.** Every choice rests on one 2,000 + 100 validation split. A different fold could move cost by a few hundred rupees (see the Rs 200 tie band in `context/baseline/grid_run_1.md`, P6).
+1. **No cross-validation.** Training intent accuracy is now recorded (96.6% to 100%), but it is close to 100% for every setup and cannot separate them. Every choice rests on one 2,000 + 100 validation split. A different fold could move cost by a few hundred rupees (see the Rs 200 tie band in `context/baseline/grid_run_1.md`, P6).
 2. **The OOS term rests on 100 messages.** 4 of 100 on validation is consistent with 5 to 30 of 300 on the frozen test, so the margin is thin.
 3. **`oos_train` is unused in the chosen setup.** It is the only OOS data that could go into training; the 12 runs that used it were not picked.
 4. **`src/settings.py` still holds the original baseline**, not the grid pick. Adopting the pick needs a `docs/DECISIONS.md` entry first, as the header of `settings.py` requires.

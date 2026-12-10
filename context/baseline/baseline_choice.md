@@ -74,6 +74,8 @@ Current setup: word 1–2-grams, sublinear TF, C = 10, trained on 77 intents, no
 | Add 100 OOS as a class | 88.4% | 0.55 + fraud rule | 82.9% | 1.2% | 0 | 4 | Rs 2,457 | 45.0% | 4 | Rs 30,489 |
 | `class_weight='balanced'` | 88.0% | 0.50 + fraud rule | 85.0% | 1.4% | 0 | 6 | Rs 2,270 | 53.1% | 7 | Rs 47,078 |
 
+Intent accuracy in this table is on validation. The exploratory script did not record training accuracy. The grid's refit of the current setup (`s1|none|word12|C=10`) scores **99.91%** on training against 88.25% on validation; see `train_intent_acc` in `results/val/grid/models.csv` and `context/baseline/metrics.md` section 6.
+
 **What the table says:**
 
 1. **Every variant passes on validation except C = 1, and every variant fails field sample A.** No variant reaches 70% auto-routed on field A. The gap between validation and other people's wording is bigger than any choice inside the baseline.

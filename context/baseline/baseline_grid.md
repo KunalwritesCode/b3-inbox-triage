@@ -130,7 +130,7 @@ The grid can run for up to an hour, so every finished model is saved before the 
 | File | What it is |
 |---|---|
 | `src/grid.py` | The grid: stages, decision layer, checkpoints. Committed, so every result carries a commit hash. |
-| `results/val/grid/models.csv` | One row per model: settings, best validation point and its five terms, field A at that point, time taken |
+| `results/val/grid/models.csv` | One row per model: settings, best validation point and its five terms, field A at that point, time taken, and intent accuracy on training (`train_intent_acc`) and on the Banking77 part of validation (`val_intent_acc`), reported only |
 | `results/val/grid/points.csv` | All 126 operating points of every model |
 | `results/val/grid/cache_*.csv` | Preprocessed texts (can be deleted and rebuilt) |
 | `requirements.txt` | Gains `nltk` |
@@ -300,6 +300,15 @@ All the top 10 are within Rs 200 of each other on validation: about 10 misroutes
 - **The closest alternative** is word (1,1) + char (2,5), C = 3: Rs 103 cheaper on validation (about 5 misroutes, inside the noise) with the same field A result, but with a second vectorizer. Either is defensible. The simplicity rule picks character n-grams alone.
 
 **What the pick does not fix:** field A auto-routing stays at about 54%, against the 70% term. On other people's wording the model is still unsure about almost half the messages. This is the main finding for the client's third claim, and the most important lead for the one change after reading 30 errors.
+
+**Training intent accuracy (added 11 Dec 2026, reported only).** The 94 models were refitted to fill in `train_intent_acc`; every other column is unchanged (log: `results/val/grid/run_acc.log`).
+
+| | Pick | Closest alternative | Original baseline setup | Validation-cheapest |
+|---|---|---|---|---|
+| Training intent accuracy | 98.4% | 98.94% | 99.91% | 100% |
+| Validation intent accuracy | 89.25% | 90.0% | 88.25% | 90.1% |
+
+Across all 94: training 96.6% to 100% (median 99.75%; 29 models at 99.9% or above), validation 87.1% to 90.85%. Mean training accuracy by C: 98.8% (3), 99.3% (5), 99.7% (10), 99.8% (20), 99.9% (40), 99.95% (80), while validation stays at 89.4% to 89.8%. Higher C fits training more closely without helping held-out accuracy, which matches finding 4 (small C is safer).
 
 ### 9.7 Lessons for the decision log
 

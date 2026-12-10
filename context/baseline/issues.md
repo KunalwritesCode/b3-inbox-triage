@@ -100,6 +100,7 @@ Write this once, in a new decision entry, and point the PRD and DEC-007's replac
 | Validation cost per 1,000 | Rs 2,046 | Rs 1,943 |
 | Validation misroutes | 1.3% | 0.8% |
 | Intent accuracy | 89.2% | 90.0% |
+| Training intent accuracy | 98.4% | 98.94% |
 | Out-of-scope leaked (of 100) | 4 | 4 |
 | Field A fraud missed (of 90) | 3 | 3 |
 | Field A cost per 1,000 | Rs 23,644 | Rs 23,622 |
