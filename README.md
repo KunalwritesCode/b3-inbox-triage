@@ -21,12 +21,12 @@ Frozen-test runs at tag `<v1-freeze>`, commit `<hash>`, written by `client/accep
 ```
 bash setup.sh                     # CPU-only PyTorch and the libraries
 python client/build_data.py       # downloads and checks the data; builds the frozen test
-<command>                         # route one message with the saved model, no training
-<command>                         # reproduce every result file from scratch
-<command>                         # regenerate the threshold trade-off chart
+python src/predict.py "my card was stolen"   # route one message with the saved model, no training
+python src/keyword_router.py && python src/baseline.py && python src/sweep.py   # reproduce the keyword and baseline result files
+python src/chart.py               # regenerate the threshold trade-off chart
 ```
 
-<State how long each command takes on a 2-core Codespace. A stranger should be able to clone and run this in under five minutes.>
+Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 9 seconds, `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
 
 ## Architecture
 
@@ -46,23 +46,30 @@ python client/build_data.py       # downloads and checks the data; builds the fr
 
 | Sample | What it is | Result | Evidence |
 |---|---|---|---|
-| A | 360 banking and card messages written for another dataset | | `results/field/` |
-| B | <n> messages written by people outside the team; labeller agreement <x>% (kappa <y>) | | `results/field/` |
+| A | 360 banking and card messages written for another dataset | Both systems fail. Keyword router: 26 of 90 fraud missed, 11.5% misroutes, Rs 151,078 per 1,000. Baseline (original setup): 5 of 90 fraud missed, 46.1% auto-routed, 9.0% misroutes, Rs 35,911 per 1,000 | `results/field/a_keyword.json`, `results/field/a_baseline.json` |
+| B | Not collected yet: 0 of 40 messages on Thu 10 Dec (brief in `docs/FIELD_B_BRIEF.md`) | Pending | `results/field/` |
 
-<Two sentences: what the field samples say about the client's third claim.>
+Field sample A says the baseline's validation passes do not carry over to other people's wording: it fails four of the five terms, and every fraud miss is a "freeze my account" message. Field sample B is the only check left that no model was tuned on.
 
 ## Known limitations
 
-- <Each limitation in one line, with the evidence or the reason you could not test it.>
+- Fails on other wording: field sample A fails four of five terms (`results/field/a_baseline.json`).
+- Every field A fraud miss is a "freeze my account" message; Banking77 has no such intent (`context/baseline/issues.md` C3).
+- Out-of-scope is measured on only 100 validation messages; 4 or 5 of 100 is weak evidence for the frozen test's 300.
+- One split and one seed, no error bars: setups within about Rs 100 per 1,000 of each other are tied.
+- Field A was used to filter models in the grid (`src/grid.py`), so it is not an independent test of the grid's pick.
+- No Indian context in training: 0 of 8,003 messages mention UPI, KYC, rupees, NEFT or IMPS; Hinglish is absent (`docs/PRD.md`).
+- 19 training texts also appear in the frozen test, one with a conflicting label (`docs/DECISIONS.md` DEC-001).
+- `models/baseline.pkl` predates saving its setup, so `src/predict.py` reads it as the original baseline until it is regenerated.
 
 ## Team and roles
 
 | Member | GitHub | Role | Main video chapter |
 |---|---|---|---|
-| | | Data and Evaluation Owner | |
-| | | Baseline and Operating-Point Owner | |
-| | | Neural Model Owner | |
-| | | Product and Field Owner | |
+| Nitya | nitya-555 | Data and Evaluation Owner | |
+| Rohit | rohitpandeyecon-del | Baseline and Operating-Point Owner | |
+| Mohit | MohitPasupuleti | Neural Model Owner | |
+| Kunal Pidiha | KunalwritesCode | Product and Field Owner | |
 
 Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`.
 
