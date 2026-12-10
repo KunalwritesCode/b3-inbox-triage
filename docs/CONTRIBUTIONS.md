@@ -68,9 +68,9 @@ Copy one block per member. Each member fills and commits their own block.
 | Field | Entry |
 |---|---|
 | Role | Product and Field Owner |
-| Files I own | `docs/PRD.md`, `src/predict.py` (Thu 10 Dec), `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007 |
-| Pull requests I authored | <#n, filled in after I open them> |
-| Pull requests I reviewed | <#n, filled in as I review them> |
+| Files I own | `docs/PRD.md`, `src/predict.py` and `tests/test_predict.py`, `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007, `context/context.md` |
+| Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), and the pull request adding `src/predict.py` |
+| Pull requests I reviewed | None yet |
 | Decisions I own | DEC-007 (the baseline's operating point, with the Baseline and Operating-Point Owner); the ship or do not ship call in the client's money |
-| The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (draft value Rs 2,448 on validation with out-of-scope messages; update after the rerun) |
+| The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (Rs 2,448 on validation with out-of-scope messages for the original setup; update once the team chooses the baseline setup, issue A2) |
 | My chapter in the main video (start time) | <mm:ss, filled in after recording> |

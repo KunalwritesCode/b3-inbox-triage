@@ -4,7 +4,7 @@ One page when filled. Cut words, never sections. Each section follows a letter o
 
 | Owner | Reviewed by | Version and date | Pull request |
 |---|---|---|---|
-| Product and Field Owner | <two teammates, filled in the pull request> | v1, Tue 8 Dec | <#n> |
+| Product and Field Owner | v1: merged by Rohit in #4, no written review. v2: two teammates, in its pull request | v1, Tue 8 Dec; v2, Thu 10 Dec (stale lines fixed) | #4 (v1); v2 in its own pull request |
 
 Figures marked (invented) come from the bank's teaching scenario, not from a real bank. Every validation number below is written by `client/accept.py`; the files named are produced by `src/keyword_router.py`, `src/baseline.py` and `src/sweep.py` and must be committed before this PRD is merged.
 
@@ -44,7 +44,7 @@ Reading the cost model: handing over (Rs 12) beats auto-routing (Rs 40 if wrong)
 - **What the data is.** Banking77 (10,003 customer messages, 77 intents, mapped to the seven queues; CC BY 4.0) for training and validation, CLINC150 for out-of-scope messages, and a frozen test of 3,380 messages (240 fraud, 300 out-of-scope). Source: `docs/DATA_AUDIT.md`.
 - **Its biggest weakness for an Indian bank.** The training split has no Indian context: 0 of 8,003 messages mention UPI, KYC, rupees, INR, Aadhaar, Paytm, NEFT or IMPS, and 153 mention pounds, euros or dollars (counted from `data/splits/train.csv`). Hinglish is absent.
 - **How field sample B tests it.** 40 messages written by people outside the team in their own words, labelled twice, with the labeller agreement reported by `client/accept.py agree`. A result that would worry us: misroutes among auto-routed messages on B more than double the validation rate.
-- **A gap in our own validation.** `data/splits/val.csv` has 2,000 messages and none are out-of-scope, so the out-of-scope term cannot be measured and the threshold is tuned without it. The frozen test is 8.9% out-of-scope (300 of 3,380); a validation set with the 100 messages in `data/oos_val.csv` is 4.8%. See the risk table.
+- **A gap in our own validation.** `data/splits/val.csv` has 2,100 messages: 2,000 from Banking77 and the 100 out-of-scope messages of `data/oos_val.csv` (4.8%, against 8.9% in the frozen test, 300 of 3,380). The out-of-scope term is therefore measured on only 100 messages, so a small count on validation is weak evidence for the frozen test. See the risk table.
 
 ## Scope and non-goals
 
@@ -65,25 +65,25 @@ Why stricter than the limits: the limits are judged once on a frozen test with a
 
 ## A: Alternatives. Eliminated one at a time, with a number
 
-All numbers are on validation including the 100 out-of-scope messages (2,100 messages), at the operating point named. They reproduce from commit 544836c of the baseline branch with `python src/keyword_router.py`, `python src/baseline.py run` and `python src/sweep.py`.
+All numbers are on validation including the 100 out-of-scope messages (2,100 messages), at the operating point named. They reproduce on `dev` with `python src/keyword_router.py`, `python src/baseline.py` and `python src/sweep.py` (rerun on Thu 10 Dec at `c4852a4`: predictions and sweep identical to the committed files).
 
 | Option | What it is | Evidence for | Evidence against | The deciding number | Verdict and date |
 |---|---|---|---|---|---|
 | Send everything to a person | Today's process | No wrong calls | Nothing is automated | 0% auto-routed; cost is exactly Rs 12,000 per 1,000, and the term says below | Eliminated, 8 Dec |
 | The bank's keyword router | `client/keyword_rules.csv`, first match wins | 74.9% auto-routed; 2 of 100 out-of-scope auto-routed | It fails the fraud and misroute terms | 64 of 160 fraud messages auto-routed to a wrong queue; Rs 70,693 per 1,000 (`results/val/keyword.json`) | Eliminated, 8 Dec |
-| TF-IDF plus logistic regression | `src/baseline.py` | At threshold 0.55 with the fraud rule `to_fraud` at 0.3: 0 of 160 fraud missed, 5 of 100 out-of-scope auto-routed, 1.3% misroutes, 83.1% auto-routed | Needs a threshold; 33 of 84 swept operating points pass all five terms | Rs 2,448 per 1,000 (`results/val/baseline_sweep.csv`) | Kept as candidate, 8 Dec |
-| PyTorch classifier | `src/neural.py`, Wed 9 Dec | Not yet measured | Not yet measured | Decided against the baseline on Wed at its own threshold | Open |
+| TF-IDF plus logistic regression | `src/baseline.py` | At threshold 0.55 with the fraud rule `to_fraud` at 0.3: 0 of 160 fraud missed, 5 of 100 out-of-scope auto-routed, 1.3% misroutes, 83.1% auto-routed | Needs a threshold; 38 of 98 swept operating points pass all five terms. The grid (`results/val/grid/models.csv`) found cheaper setups: Rs 2,046 (character 2–5-grams) and Rs 1,943 (word 1-grams plus character 2–5-grams) | Rs 2,448 per 1,000 (`results/val/baseline_sweep.csv`) | Kept as candidate, 8 Dec; which setup ships is open (issue A2 in `context/baseline/issues.md`) |
+| PyTorch classifier | `src/neural.py`, in pull request #19 (not yet merged) | #19 reports Rs 3,474 per 1,000 on validation; not yet reviewed | Its numbers compare against the original baseline (Rs 2,448), not the setup still to be chosen | To be compared with the baseline, each at its own operating point, once #19 is reviewed and merged | Open |
 
 ## G: Guardrails. When the system refuses and hands over
 
 | Condition | What happens | The test that proves it |
 |---|---|---|
-| Empty or whitespace-only message | HUMAN | `route()` in `src/keyword_router.py` already does this; `src/test_predict.py` (Thu) covers the saved-model command |
+| Empty or whitespace-only message | HUMAN | `route_message()` in `src/keyword_router.py` already does this; `tests/test_predict.py` covers the saved-model command in `src/predict.py` |
 | A message that is not about banking | HUMAN, because the top queue falls below the threshold | out-of-scope rows in `data/oos_val.csv`: 5 of 100 slip through at the candidate point, so this guardrail is not yet strong enough to promise |
 | Top queue probability below the threshold | HUMAN | `src/sweep.py` rows: every threshold is scored by the client's scorer |
 | Fraud probability at or above the fraud rule's minimum | FRAUD queue, never a non-fraud queue | `fraud_missed` in the sweep table; 0 of 160 at the candidate point |
-| Nonsense such as `asdfgh` | HUMAN | `src/test_predict.py` (Thu); not yet written |
-| Saved model missing | The command stops with a message and never guesses | `src/test_predict.py` (Thu); not yet written |
+| Nonsense such as `asdfgh` | HUMAN | `tests/test_predict.py` |
+| Saved model missing | The command stops with a message and never guesses | `tests/test_predict.py` |
 
 ## E: Evidence that would change the decision
 
@@ -95,9 +95,10 @@ All numbers are on validation including the 100 out-of-scope messages (2,100 mes
 
 | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|
-| Validation has no out-of-scope messages and the split is meant to freeze after Tue 8 Dec, 23:59 IST | High | High: the threshold is tuned without the out-of-scope term | Add `data/oos_val.csv` to `data/splits/val.csv` tonight, record it in `docs/DECISIONS.md`, rerun `src/baseline.py` and `src/sweep.py` | Data and Evaluation Owner |
-| `main` still holds the starter, and the daily PM check reads `main` | High | Medium: the PM reports nothing done | Reviewed pull request from `dev` into `main` | Whole team |
-| No commits yet on the neural branch with the Wed 9 Dec gate near | High | High | Neural owner pushes the tokenizer and a first loss log tomorrow morning | Neural Model Owner |
-| Field sample B not collected, and labelling needs two people | Medium | High: it feeds the third client claim | Brief writers tonight, 40 messages by Wed noon, `label_1` and `label_2` by Wed evening | Product and Field Owner |
+| Closed 9 Dec: validation had no out-of-scope messages | Done | Done | `data/oos_val.csv` added to `data/splits/val.csv` (2,100 messages) and every result rerun. DEC-008, which records it, is still to be written | Data and Evaluation Owner |
+| Out-of-scope is measured on only 100 validation messages | Medium | High: 4 or 5 of 100 on validation is consistent with anywhere from about 5 to 30 of 300 on the frozen test | Prefer setups with the fewest out-of-scope auto-routed; report the count with this caveat | Baseline and Operating-Point Owner |
+| `main` still holds the starter, and the daily PM check reads `main` (still true on Thu 10 Dec) | High | Medium: the PM reports nothing done | Reviewed pull request from `dev` into `main` | Whole team |
+| The neural model is in pull request #19, not yet reviewed or merged, and compares against the original baseline | High | High: the three-system table needs it | Settle the baseline setup first, then review and merge #19 with the comparison redone | Neural Model Owner |
+| Field sample B not collected, and labelling needs two people | Medium | High: it feeds the third client claim | Overdue: 0 of 40 collected on Thu 10 Dec. Each member gathers 10 messages; 40 messages by Fri 11 Dec, 12:00 IST, then `label_1` and `label_2` the same day | Product and Field Owner |
 | Commits are uneven, so some members may have no merged reviewed pull request | Medium | Medium: marks are individual | Every member opens and reviews at least one pull request before the gate | Whole team |
 | 19 training texts also appear in the frozen test | Known | Low: it can flatter the frozen result | Report it as a limitation, as `docs/DECISIONS.md` DEC-001 does | Data and Evaluation Owner |
