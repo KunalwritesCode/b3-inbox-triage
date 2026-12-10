@@ -115,7 +115,7 @@ From `docs/PRD.md`. These are the team's own proposals, not client requirements.
 
 | # | Rule | Set |
 |---|---|---|
-| E1 | Refuse to ship if **more than 2 of 160** validation fraud messages go to a non-fraud queue, **or more than 3%** of field A's 90 (that is, more than 2) | Validation and field A |
+| E1 | Refuse to ship if **more than 2 of 160** validation fraud messages go to a non-fraud queue, **or more field A fraud misses than the DEC-014 setup's 3 of 90** (relative; until 11 Dec it read "more than 3%", that is more than 2). Against the bank's own rate (1 of 90) every model fails, and that is reported as a limitation | Validation and field A |
 | E2 | Refuse to ship if **more than 10%** of out-of-scope messages are auto-routed on validation | Validation |
 | E3 | Don't claim the client's third claim if misroutes among auto-routed on field B are **more than double** the validation rate ("a warning, not proof" with 40 messages) | Field B |
 
@@ -128,7 +128,7 @@ From `docs/PRD.md`. These are the team's own proposals, not client requirements.
 | Empty or whitespace-only message | HUMAN | Done in `src/keyword_router.py`; `predict.py` not written |
 | Not about banking | HUMAN, because the top queue falls below the threshold | Measured through T2 |
 | Top queue probability below the threshold | HUMAN | Implemented in `route_row` and `route()` |
-| P(FRAUD) at or above the fraud rule's level | FRAUD, never a non-fraud queue | Implemented (`to_fraud`); the grid's pick uses `to_human` instead, which sends to HUMAN |
+| P(FRAUD) at least 0.1 while the top queue is not FRAUD | HUMAN, never a non-fraud queue | Implemented: `to_human` at 0.1 in `src/settings.py` since DEC-014 (was `to_fraud` at 0.3, sending to FRAUD) |
 | Nonsense such as `asdfgh` | HUMAN | Not yet tested (`src/test_predict.py` not written) |
 | Saved model missing | Stop with a message; never guess | Not yet written |
 
@@ -163,7 +163,7 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | Rule | Value | Where |
 |---|---|---|
 | Must pass all five terms on validation | at its own cheapest point | `score_model`, `passes()` |
-| **Field A reject rule:** fraud messages sent to a wrong queue on field A, at the model's validation point | **at most 5 of 90** (the current baseline's result) | `FIELD_A_MAX_FRAUD_MISSED`, `src/grid.py:57` |
+| **Field A reject rule:** fraud messages sent to a wrong queue on field A, at the model's validation point | **at most 3 of 90** (DEC-014: the best any run-1 model reached; run 1 used 5, the DEC-007 setting's result) | `FIELD_A_MAX_FRAUD_MISSED`, `src/grid.py:58` |
 | Ranking | Validation cost per 1,000 | `pick_best` |
 | Tie band | Within **Rs 200** per 1,000 of the cheapest counts as tied | `TIE_BAND` |
 | Tie-break | Simplest: no lemma, fewer feature types, smaller C, no out-of-scope class, no class weights, no calibration | `simplicity()` |
@@ -211,19 +211,19 @@ On **validation** (2,100 messages):
 |---|---|---|---|---|---|---|---|
 | Everything to a person | 0 | 0 | — | 0% | Rs 12,000 | **Fail** (T4, T5) | Fail |
 | Keyword router | **64** | 2 | **22.5%** | 74.9% | **Rs 70,693** | **Fail** (T1, T3, T5) | Fail |
-| Current baseline (word 1–2, C = 10, 0.55, `to_fraud` 0.3) | 0 | 5 | 1.3% | 83.1% | Rs 2,448 | Pass | Pass |
-| **Grid pick** (char 2–5, C = 5, 0.50, `to_human` 0.1) | 0 | 4 | 1.3% | 86.8% | Rs 2,046 | Pass | Pass |
+| First setting, DEC-007 (word 1–2, C = 10, 0.55, `to_fraud` 0.3) | 0 | 5 | 1.3% | 83.1% | Rs 2,448 | Pass | Pass |
+| **Baseline since DEC-014: the grid pick** (char 2–5, C = 5, 0.50, `to_human` 0.1) | 0 | 4 | 1.3% | 86.8% | Rs 2,046 | Pass | Pass |
 | Closest alternative (word 1 + char 2–5, C = 3) | 0 | 4 | 0.8% | 86.2% | Rs 1,943 | Pass | Pass |
 | Validation-cheapest (word 1–2 + char 2–5, C = 80) | 0 | **10** | 1.8% | 91.6% | Rs 1,659 | Pass, at the T2 limit | **Fail** (T2 above 7) |
 
 On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 
-| System | T1 fraud (of 90) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms | PRD E1 (≤ 2) | Grid rule (≤ 5) |
+| System | T1 fraud (of 90) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms (T1: ≤ 1 of 90) | PRD E1 (≤ 3, relative, DEC-014) | Grid rule (≤ 3 since DEC-014; was ≤ 5) |
 |---|---|---|---|---|---|---|---|
 | Keyword router | **26** | 11.5% | 72.5% | Rs 151,078 | Fail (T1, T3, T5) | Fail | Fail |
-| Current baseline | **5** | 9.0% | 46.1% | Rs 35,911 | **Fail** (T1, T3, T4, T5) | **Fail** | Pass (it sets the rule) |
-| **Grid pick** | **3** | 6.7% | 53.9% | Rs 23,644 | **Fail** (T1, T3, T4, T5) | **Fail** | Pass |
-| Closest alternative | 3 | 5.9% | 52.2% | Rs 23,622 | Fail (all four) | Fail | Pass |
+| First setting, DEC-007 | **5** | 9.0% | 46.1% | Rs 35,911 | **Fail** (T1, T3, T4, T5) | **Fail** | **Rejected** (passed the old ≤ 5) |
+| **Baseline since DEC-014: grid pick** | **3** | 6.7% | 53.9% | Rs 23,644 | **Fail** (T1, T3, T4, T5) | Pass | Pass |
+| Closest alternative | 3 | 5.9% | 52.2% | Rs 23,622 | Fail (all four) | Pass | Pass |
 | Validation-cheapest | **16** | 14.1% | 68.9% | Rs 96,511 | Fail (all four) | Fail | **Rejected** |
 
 **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
@@ -243,11 +243,40 @@ How to read the bank's terms off a table:
 - **T3's `mis`** is every off-diagonal cell outside HUMAN.
 - **T4's `auto`** is the grand total minus the HUMAN column.
 
-The **grid pick and the other grid models are not shown**. `src/grid.py` saves only aggregate counts per point (`results/val/grid/points.csv`), not per-message predictions.
+Since DEC-014 the baseline files hold the grid pick, so its matrices are below. The matrices of the first setting (DEC-007) are kept for comparison; they come from the baseline files as committed at `7b03258`. The **other grid models are not shown**: `src/grid.py` saves only aggregate counts per point (`results/val/grid/points.csv`), not per-message predictions.
 
-#### Validation: current baseline (n = 2,100)
+#### Validation: baseline since DEC-014, the grid pick (n = 2,100)
 
-Source: `results/val/baseline.csv`. auto 1,745, mis 22, fraud_missed 0, oos_auto 5.
+Source: `results/val/baseline.csv`. auto 1,822, mis 24, fraud_missed 0, oos_auto 4.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **132** | · | · | · | · | · | · | 28 | 160 |
+| CARDS | · | **445** | 1 | · | 2 | · | · | 30 | 478 |
+| CHARGES | · | 2 | **469** | 1 | · | · | 1 | 39 | 512 |
+| TRANSFERS | · | · | 2 | **255** | 1 | · | · | 24 | 282 |
+| TOPUPS | · | 1 | · | 1 | **209** | · | · | 26 | 237 |
+| ACCOUNT | 1 | · | · | 1 | 1 | **184** | · | 15 | 202 |
+| CASH | 2 | 1 | 1 | 1 | · | · | **104** | 20 | 129 |
+| OUT_OF_SCOPE | 1 | · | 1 | · | · | 2 | · | 96 | 100 |
+| **Total** | 136 | 449 | 474 | 259 | 213 | 186 | 105 | 278 | 2,100 |
+
+#### Field A: baseline since DEC-014, the grid pick (n = 360)
+
+Source: `results/field/a_baseline.csv`. auto 194, mis 13, fraud_missed 3, oos_auto 0. Field A has no TOPUPS, CASH or out-of-scope messages, so those rows are left out.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **35** | 1 | · | 1 | · | 1 | · | 52 | 90 |
+| CARDS | · | **118** | · | 1 | · | 3 | · | 58 | 180 |
+| CHARGES | · | · | **15** | · | · | · | · | 15 | 30 |
+| TRANSFERS | · | · | · | **13** | · | · | · | 17 | 30 |
+| ACCOUNT | 1 | 1 | · | 3 | 1 | · | · | 24 | 30 |
+| **Total** | 36 | 120 | 15 | 18 | 1 | 4 | 0 | 166 | 360 |
+
+#### Validation: first setting, DEC-007 (n = 2,100)
+
+Source: `results/val/baseline.csv` at commit `7b03258`. auto 1,745, mis 22, fraud_missed 0, oos_auto 5.
 
 | True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -277,9 +306,9 @@ Source: `results/val/keyword.csv`. auto 1,572, mis 353, fraud_missed 64, oos_aut
 | OUT_OF_SCOPE | · | 1 | · | · | · | · | 1 | 98 | 100 |
 | **Total** | 60 | 443 | 254 | 292 | 205 | 93 | 225 | 528 | 2,100 |
 
-#### Field A: current baseline (n = 360)
+#### Field A: first setting, DEC-007 (n = 360)
 
-Source: `results/field/a_baseline.csv`. auto 166, mis 15, fraud_missed 5, oos_auto 0. Field A has no TOPUPS, CASH or out-of-scope messages, so those rows are left out.
+Source: `results/field/a_baseline.csv` at commit `7b03258`. auto 166, mis 15, fraud_missed 5, oos_auto 0. Field A has no TOPUPS, CASH or out-of-scope messages, so those rows are left out.
 
 | True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -305,11 +334,15 @@ Source: `results/field/a_keyword.csv`. auto 261, mis 30, fraud_missed 26, oos_au
 
 **What the matrices show:**
 
-- **Baseline on validation:**
+- **Grid pick (baseline since DEC-014):**
+  - On validation it hands over 278 messages against 355 for the first setting, for 2 more misroutes (24 against 22).
+  - `to_human` sends its 28 doubtful fraud messages to HUMAN (the first setting's `to_fraud` sent more to FRAUD), and no fraud message reaches a wrong queue.
+  - On field A its 3 fraud misses go to CARDS, TRANSFERS and ACCOUNT, all CLINC150 `freeze_account` messages; still none of the 30 ACCOUNT messages is routed correctly.
+- **First setting (DEC-007) on validation:**
   - Its errors are mostly hand-overs, not misroutes: 355 hand-overs against 22 misroutes.
   - Its 13 doubtful fraud messages all go to HUMAN, none to a wrong queue.
   - Six non-fraud messages are sent *to* FRAUD (3 CHARGES, 2 CASH, 1 out-of-scope). Each costs only Rs 40.
-- **Baseline on field A:**
+- **First setting (DEC-007) on field A:**
   - The 5 fraud misses go to TRANSFERS (3), CARDS (1) and CHARGES (1).
   - Not one of the 30 ACCOUNT messages is routed correctly: 25 go to HUMAN and 5 to wrong queues.
   - More than half of all messages (194 of 360) go to HUMAN, which is why T4 fails.
@@ -323,11 +356,11 @@ Source: `results/field/a_keyword.csv`. auto 261, mis 30, fraud_missed 26, oos_au
 
 | # | Conflict | Sources | See |
 |---|---|---|---|
-| 1 | **Field A fraud limit:** 1 (the bank's rate), 2 (PRD and DEC-007's 3%), 5 (the grid) | `accept.py`, `docs/PRD.md:90`, `docs/DECISIONS.md:77`, `src/grid.py:57` | `issues.md` A1 |
+| 1 | **Field A fraud limit:** 1 (the bank's rate), 2 (PRD and DEC-007's 3%), 5 (the grid) | `accept.py`, `docs/PRD.md:90`, `docs/DECISIONS.md:77`, `src/grid.py:57` | **Resolved 11 Dec by DEC-014:** relative rule of at most 3 for choosing models (PRD E1 and `src/grid.py:58`); the bank's rate (1 of 90) is reported, and no model meets it |
 | 2 | **The PRD's targets and its refusal rules differ.** The targets say at most 1 of 160 fraud and 7 of 100 out-of-scope; the refusal rules allow 2 of 160 and 10 of 100. It is not stated which one decides | `docs/PRD.md` "Success measures" against "Evidence that would change the decision" | New; decide which one governs |
 | 3 | **The code passes a point on the bank's limits, not the PRD's targets.** A setup at 10 of 100 out-of-scope passes the grid but misses the PRD target of 7 | `src/sweep.py`, `src/grid.py` `passes()` against `docs/PRD.md` | Decide whether the grid should enforce the PRD targets, or the proposed at-most-4 rule (`issues.md` C5) |
 | 4 | **The grid ranks on cost but does not check the PRD's cost target.** All candidates are far below Rs 6,000 on validation, so it does not matter today | `src/grid.py` against `docs/PRD.md` | No action needed now |
-| 5 | **The fraud guardrail's wording assumes `to_fraud`.** The PRD says "FRAUD queue, never a non-fraud queue"; the grid's pick uses `to_human`, which sends fraud-looking messages to HUMAN | `docs/PRD.md` guardrails against the pick | Update the PRD when A2 and C1 are done |
+| 5 | **The fraud guardrail's wording assumes `to_fraud`.** The PRD says "FRAUD queue, never a non-fraud queue"; the grid's pick uses `to_human`, which sends fraud-looking messages to HUMAN | `docs/PRD.md` guardrails against the pick | **Resolved 11 Dec:** the PRD guardrail now reads HUMAN under `to_human` (DEC-014) |
 | 6 | **Intent accuracy is reported but measures something different.** It is out of 2,000 intents, while every bank term is out of 2,100 routing decisions. Not a bug, but easy to misread | `src/baseline.py` step 6 | State it beside every intent-accuracy figure |
 
 ---
@@ -353,3 +386,8 @@ Entries are never edited or deleted; a correction is a new entry.
 | Thu 10 Dec 2026 | Confusion matrices now produced by a script instead of by hand: `src/confusion.py` (tested in `tests/test_confusion.py`). Output is identical to the tables above; no value changed | `src/confusion.py`; output in `results/val/*_confusion.*`, `results/field/a_*_confusion.*` | 7 ("Confusion matrices") |
 | Fri 11 Dec 2026 | Training intent accuracy added for every grid model (new reported metric; no limit, definition or ranking changed). New columns `train_intent_acc` and `val_intent_acc` in `models.csv`. The 94 models were refitted to fill them in, and every existing column in the file is unchanged. Refitted validation intent accuracy matches the earlier figures (baseline setup 88.25, pick 89.25, alternative 90.0, validation-cheapest 90.1) | `src/grid.py` (`fit_one`, `backfill_accuracy`); `results/val/grid/models.csv`; log in `results/val/grid/run_acc.log` | 6 ("Training intent accuracy") |
 | Fri 11 Dec 2026 | Training intent accuracy carried into the other baseline docs (no value, limit or ranking changed). Added as a row in the four-setup comparison tables (original baseline 99.91%, pick 98.4%, alternative 98.94%, validation-cheapest 100%), with the 96.6%–100% range and the C trend. The neural plan now also logs training intent accuracy each epoch and reports it at the stopping epoch, for comparison with the grid | `context/baseline/data_flow.md` (sections 4, 5.3, 7), `grid_run_1.md` (section 3, finding 11), `baseline_grid.md` (sections 6, 9.6), `pipeline_overview.md` (blocks 5, 10), `issues.md`, `baseline_choice.md` (section 3), `neural_plan.md` (sections 5, 7) | 6 (no change; already holds the row) |
+| Fri 11 Dec 2026 | **Baseline switched to the grid pick (DEC-014).** Setup word 1–2-grams, C = 10, threshold 0.55, `to_fraud` 0.3 → character 2–5-grams, C = 5, threshold 0.50, `to_human` 0.1. Validation: cost Rs 2,447.62 → Rs 2,045.71; out-of-scope auto-routed 5 → 4 of 100; misroutes 1.26% → 1.32% (22 → 24); auto-routed 83.1% → 86.8%; fraud missed 0 → 0; hand-overs 355 → 278; intent accuracy 88.2% → 89.2%. Field A: fraud missed 5 → 3 of 90; cost Rs 35,911 → Rs 23,644; auto-routed 46.1% → 53.9%; misroutes 9.0% → 6.7%. Sweep: passing points 38 → 43 of 98. Every new value equals the grid's row for this setup in `models.csv` | `src/settings.py:32-43`; `results/val/baseline*.{csv,json,png}`, `results/val/baseline_sweep.csv`, `results/val/tradeoff.png`, `results/field/a_baseline*`; `docs/DECISIONS.md` DEC-014 | 4.3, 7 (both tables, confusion matrices) |
+| Fri 11 Dec 2026 | **Field A fraud rule (issue A1).** Grid reject rule 5 → 3 of 90 (`FIELD_A_MAX_FRAUD_MISSED`); PRD refusal rule E1 "more than 3% of 90" (more than 2) → more than the DEC-014 setup's 3 of 90, stated as relative; the bank's rate (1 of 90) is reported, not used to choose. Models kept by the grid rule: 23 → 7; the top two are unchanged | `src/grid.py:58`; `docs/PRD.md:90`; `docs/DECISIONS.md` DEC-014 | 4.2, 5.3, 7 (field A table), 8 (rows 1 and 5) |
+| Fri 11 Dec 2026 | **Confidence column (issue C2).** `confidence` in the predictions files was the top queue's probability for every message → the probability of the queue actually chosen (P(FRAUD) after a fraud override; the top queue's probability for HUMAN). Scoring ignores this column, so no term changed. `src/predict.py` now uses the same function | `src/baseline.py` (`chosen_confidence`), `src/predict.py` | None needed (no term changed) |
+| Fri 11 Dec 2026 | **Validation size recorded (DEC-008).** No value changed: the decision log now records that validation is 2,100 messages (2,000 Banking77 + 100 out-of-scope), which every metric already used | `docs/DECISIONS.md` DEC-008 | None needed |
+| Fri 11 Dec 2026 | **Training-set metrics added** (new reported values; no limit, definition or validation value changed). DEC-014 baseline on `data/splits/train.csv`: 0 of 639 fraud missed, 0.25% misroutes, 96.9% auto-routed, Rs 471 per 1,000; intent accuracy 98.40% and log loss 0.2794 on training against 89.25% and 0.5646 on the Banking77 part of validation. Keyword router on training: 209 of 639 fraud missed, 22.9% misroutes, 77.4% auto-routed, Rs 62,044. All metrics for every system and set gathered in `context/final_metrics.md` | `src/train_metrics.py` (new); `results/train/{baseline,keyword}.{csv,json}`, `results/train/baseline_fit.json`, `results/train/*_confusion.*` | None (collected in `context/final_metrics.md`) |

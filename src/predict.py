@@ -16,7 +16,7 @@ import pandas as pd
 from sklearn.exceptions import InconsistentVersionWarning
 
 import settings
-from baseline import QUEUES, get_queue_probs, route
+from baseline import chosen_confidence, get_queue_probs, route
 
 
 def load_bundle(path):
@@ -29,10 +29,7 @@ def load_bundle(path):
         with open(path, 'rb') as f:
             bundle = pickle.load(f)
     if 'config' not in bundle:
-        # shortcut: the committed model predates src/baseline.py saving its setup, and only ever held the original
-        # baseline; drop this branch once models/baseline.pkl is regenerated with python src/baseline.py
-        bundle = {'config': settings.PRESETS['original'], 'vectorizers': [('text', bundle['vectorizer'])],
-                  'model': bundle['model']}
+        sys.exit(f"{path} predates src/baseline.py saving its setup. Retrain it with: python src/baseline.py")
     return bundle
 
 
@@ -46,14 +43,10 @@ def predict(text, bundle, intent_to_queue):
         from grid import lemmatize_texts
         df['text_lemma'] = lemmatize_texts(df['text'])
     probs = get_queue_probs(bundle['vectorizers'], bundle['model'], df, intent_to_queue)
-    queue = route(probs, cfg['threshold'], cfg['fraud_rule'], cfg['fraud_rule_p']).iloc[0]
-    # Report the probability of the queue actually chosen (FRAUD when the fraud rule sends it there);
-    # for HUMAN, the top queue's probability, which fell short of the threshold
-    if queue in QUEUES:
-        confidence = float(probs[queue].iloc[0])
-    else:
-        confidence = float(probs[QUEUES].max(axis=1).iloc[0])
-    return queue, round(confidence, 4)
+    queue = route(probs, cfg['threshold'], cfg['fraud_rule'], cfg['fraud_rule_p'])
+    # The same confidence src/baseline.py writes to the scored files
+    confidence = float(chosen_confidence(probs, queue).iloc[0])
+    return queue.iloc[0], round(confidence, 4)
 
 
 def main(argv=None):

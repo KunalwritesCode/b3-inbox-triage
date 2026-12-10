@@ -55,7 +55,8 @@ FEATURE_ORDER = list(FEATURES.keys())
 STAGE1_PREP = ['none', 'lemma']
 STAGE1_C = [3, 5, 10, 20, 40, 80]
 
-FIELD_A_MAX_FRAUD_MISSED = 5     # the current baseline's field A result: a model must not do worse
+FIELD_A_MAX_FRAUD_MISSED = 3     # DEC-014: a relative check, the best any of the 94 run-1 models reached (run 1 used 5);
+                                 # not the bank's limit, which is 1 of 90 at its frozen-test rate and no model meets
 TIE_BAND = 200                   # Rs per 1,000: setups this close to the cheapest count as tied
 
 

@@ -176,6 +176,15 @@ def route(probs, threshold, fraud_rule, fraud_rule_p):
     return pd.Series(pred, index=probs.index)
 
 
+def chosen_confidence(probs, queue):
+    # The probability of the queue actually chosen, so FRAUD after a fraud override shows P(FRAUD);
+    # for HUMAN, the top queue's probability, which fell short of the threshold or lost to the fraud rule
+    top = probs[QUEUES].max(axis=1)
+    chosen = pd.Series([probs.at[i, q] if q in QUEUES else np.nan for i, q in zip(probs.index, queue)],
+                       index=probs.index, dtype=float)
+    return chosen.fillna(top)
+
+
 # 6. Output files
 
 def output_paths(tag='', out_dir=None):
@@ -192,8 +201,8 @@ def output_paths(tag='', out_dir=None):
 
 def score(gold, pred, out):
     # The client's script, unchanged, produces the numbers
-    subprocess.run([sys.executable, "client/accept.py", "score", "--gold", gold, "--pred", str(pred),
-                    "--out", str(out)], check=True)
+    subprocess.run([sys.executable, "client/accept.py", "score", "--gold", gold, "--pred", Path(pred).as_posix(),
+                    "--out", Path(out).as_posix()], check=True)
 
 
 # 7. The whole run
@@ -231,7 +240,7 @@ def run(cfg, tag='', out_dir=None):
     point = (cfg['threshold'], cfg['fraud_rule'], cfg['fraud_rule_p'])
     for probs in (val_probs, field_a_probs):
         probs['queue'] = route(probs, *point)
-        probs['confidence'] = probs[QUEUES].max(axis=1)
+        probs['confidence'] = chosen_confidence(probs, probs['queue'])
 
     print('Validation routing:')
     print(val_probs['queue'].value_counts())
