@@ -60,3 +60,41 @@ PRESETS = {
 GRID_MODELS = "results/val/grid/models.csv"
 LEMMA_CACHE = "results/val/grid/cache_lemma.csv"
 OOS_TRAIN = "data/oos_train.csv"
+
+# Mean-embedding network; architecture and command consolidation (DEC-012).
+NEURAL_SEED = 42
+NEURAL_EMBED_DIM = 100
+NEURAL_HIDDEN_DIM = 64
+NEURAL_DROPOUT = 0.3
+NEURAL_LR = 0.001
+NEURAL_WEIGHT_DECAY = 0.00001
+NEURAL_BATCH_SIZE = 64
+NEURAL_MAX_LENGTH = 96
+NEURAL_MAX_EPOCHS = 60          # maximum, not a target: keep the best validation checkpoint
+NEURAL_PATIENCE = 3
+NEURAL_MIN_DELTA = 0.001
+NEURAL_NUM_THREADS = 1
+NEURAL_PAD_ID = 0
+NEURAL_UNK_ID = 1
+NEURAL_MODEL = "models/neural/mean.pt"
+NEURAL_VOCAB = "models/neural/vocab.json"
+NEURAL_RESULTS = "results/neural/mean"
+NEURAL_VAL_RESULTS = "results/val/neural/mean"
+
+# Separate experiment using only the 100 designated OOS training examples (DEC-013).
+# OOS mode passed the documented safety/cost comparison; the 77-class control is preserved.
+NEURAL_USE_OOS = True
+NEURAL_OOS_MODEL = "models/neural/mean_oos.pt"
+NEURAL_OOS_VOCAB = "models/neural/vocab_oos.json"
+NEURAL_OOS_RESULTS = "results/neural/mean_oos"
+NEURAL_OOS_VAL_RESULTS = "results/val/neural/mean_oos"
+
+# Search ranges, not a forced routing point. The chosen point is saved with the weights.
+# Current best-loss checkpoint: threshold 0.95, no fraud override; see DEC-011/012.
+NEURAL_THRESHOLDS = tuple(round(0.10 + 0.05 * i, 2) for i in range(18))
+NEURAL_FRAUD_RULES = (('none', 0.0), ('to_fraud', 0.2), ('to_fraud', 0.3), ('to_fraud', 0.4),
+                     ('to_human', 0.1), ('to_human', 0.2), ('to_human', 0.3))
+NEURAL_SANITY_N = 100
+NEURAL_SANITY_EPOCHS = 200
+NEURAL_SANITY_LR = 0.01
+NEURAL_SANITY_TARGET = 0.98

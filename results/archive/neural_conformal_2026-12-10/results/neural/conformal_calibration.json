@@ -1,0 +1,53 @@
+{
+  "n": 1000,
+  "k": 951,
+  "alpha": 0.05,
+  "policy_status": "diagnostic_fallback",
+  "qhat": 0.6755051490484433,
+  "qhat_is_infinite": false,
+  "score_definition": "1 - p(true queue); queue prob = sum of softmax intent probs over the official map; set = {q : 1 - p(q) <= qhat}",
+  "score_mean": 0.151408,
+  "score_quantiles": {
+    "0.0": 0.0,
+    "0.25": 0.008061,
+    "0.5": 0.045242,
+    "0.75": 0.198024,
+    "0.9": 0.490245,
+    "0.95": 0.675464,
+    "0.99": 0.912107,
+    "1.0": 0.996644
+  },
+  "per_queue_counts": {
+    "FRAUD": 81,
+    "CARDS": 241,
+    "CHARGES": 255,
+    "TRANSFERS": 140,
+    "TOPUPS": 117,
+    "ACCOUNT": 102,
+    "CASH": 64
+  },
+  "calibration_self_coverage": 0.951,
+  "calibration_avg_set_size": 1.022,
+  "calibration_set_size_distribution": {
+    "0": 12,
+    "1": 954,
+    "2": 34,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "calibration_text_stats": {
+    "n": 1000,
+    "tokens_mean": 13.124,
+    "tokens_median": 11.0,
+    "tokens_p95": 32.0,
+    "tokens_max": 69,
+    "unknown_token_rate": 0.011887,
+    "messages_with_unknown": 121,
+    "all_unknown_count": 0
+  },
+  "model_sha256": "64bf547d49176e165ebe8dcd8abaeb435f8aa40971881f440e89e6dfce6222dc",
+  "calib_ids_sha256": "a2afec94e1d92b4a18a2916a9373c944759c5f991bbc8768b0ca62cf745198bf"
+}

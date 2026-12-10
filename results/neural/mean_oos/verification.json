@@ -1,0 +1,16 @@
+{
+  "banking": {
+    "checkpoint_reproduces_all_2100_decisions": true,
+    "probabilities_sum_to_one": true,
+    "input_guards_pass": true,
+    "classes": 77
+  },
+  "oos": {
+    "checkpoint_reproduces_all_2100_decisions": true,
+    "probabilities_sum_to_one": true,
+    "input_guards_pass": true,
+    "classes": 78
+  },
+  "original_splits_and_client_map_unchanged": true,
+  "tests_passed": 211
+}

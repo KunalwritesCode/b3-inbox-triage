@@ -1,0 +1,109 @@
+"""Focused checks for the shared pipeline and both encoders. No real training artifacts are changed."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+import neural
+
+torch.set_num_threads(1)
+
+
+def model(kind):
+    torch.manual_seed(42)
+    return neural.InboxNetwork(kind, 12, 8, 6, 3, 0.0)
+
+
+def test_tokenizer_vocabulary_and_unknowns():
+    vocab = neural.build_vocab(["I don't recognise this card", 'my card'])
+    assert neural.tokenize("Don't") == ['do', "n't"]
+    assert 'zebra' not in vocab and vocab['<UNK>'] == 1
+    x, lengths, usable = neural.encode_texts(['card zebra', '', '?'], vocab, 5)
+    assert x[0, :2].tolist() == [vocab['card'], 1]
+    assert lengths.tolist() == [2, 1, 1]
+    assert usable.tolist() == [True, False, False]
+
+
+@pytest.mark.parametrize('kind', ['mean', 'lstm'])
+def test_shapes_gradients_and_padding_invariance(kind):
+    net = model(kind)
+    x = torch.tensor([[2, 3, 0], [4, 0, 0]])
+    lengths = torch.tensor([2, 1])
+    logits = net(x, lengths)
+    assert logits.shape == (2, 3)
+    loss = torch.nn.functional.cross_entropy(logits, torch.tensor([0, 1]))
+    loss.backward()
+    assert torch.isfinite(loss) and net.output.weight.grad.abs().sum() > 0
+    assert net.embedding.weight.grad[0].abs().sum() == 0
+    net.eval()
+    with torch.no_grad():
+        padded = torch.cat([x, torch.zeros(2, 4, dtype=torch.long)], dim=1)
+        assert torch.allclose(net(x, lengths), net(padded, lengths), atol=1e-6)
+        # Packing must restore original order even when message lengths are unsorted.
+        assert torch.allclose(net(x, lengths).flip(0), net(x.flip(0), lengths.flip(0)), atol=1e-6)
+
+
+def test_mean_keeps_unknown_in_denominator():
+    net = model('mean')
+    with torch.no_grad():
+        net.encoder.bias.zero_()
+        net.encoder.weight.fill_(1)
+        net.embedding.weight[2].fill_(1)
+        a = net.encoder(net.embedding(torch.tensor([[2]])).mean(dim=1))
+        b = net.encoder(net.embedding(torch.tensor([[2, 1]])).mean(dim=1))
+        assert torch.allclose(a, 2 * b)
+
+
+def test_actual_data_boundaries():
+    data = neural.prepare_data()
+    assert len(data['train_loader'].dataset) == 8003
+    assert len(data['val_loader'].dataset) == 2000
+    assert len(data['x_val']) == 2100
+    assert set(data['vocab']) == {t for text in data['train'].text for t in neural.tokenize(text)} | {'<PAD>', '<UNK>'}
+
+
+def test_route_and_sweep_use_client_metrics():
+    p = np.zeros((3, 7))
+    p[0, 1], p[0, 0] = 0.8, 0.2
+    p[1, 0], p[1, 1] = 0.8, 0.2
+    p[2, 1] = 1
+    usable = np.array([True, True, False])
+    assert neural.route(p, usable, 0.5, 'to_human', 0.1).tolist() == ['HUMAN', 'FRAUD', 'HUMAN']
+    gold = {'a': 'CARDS', 'b': 'FRAUD', 'c': 'OUT_OF_SCOPE'}
+    policy, sweep = neural.choose_policy(p, usable, gold)
+    assert len(sweep) == 126
+    pred = neural.route(p, usable, policy['threshold'], policy['fraud_rule'], policy['fraud_rule_p'])
+    official = neural.summary(neural.metrics(gold, dict(zip(gold, pred))))
+    assert bool(sweep.iloc[0].all_terms_pass) == official['all_terms_pass']
+
+
+@pytest.mark.parametrize('kind', ['mean', 'lstm'])
+def test_checkpoint_roundtrip(tmp_path, kind):
+    net = model(kind)
+    net.eval()
+    x, lengths = torch.tensor([[2, 3]]), torch.tensor([2])
+    torch.save(net.state_dict(), tmp_path / 'weights.pt')
+    loaded = model(kind)
+    loaded.load_state_dict(torch.load(tmp_path / 'weights.pt', weights_only=True))
+    loaded.eval()
+    with torch.no_grad():
+        assert torch.equal(net(x, lengths), loaded(x, lengths))
+
+
+def test_best_checkpoint_is_restored(monkeypatch):
+    net = model('mean')
+    values = iter([(1.0, 0.1), (0.5, 0.2), (0.8, 0.1)])
+    def fake_train(model, loader, optimizer):
+        with torch.no_grad():
+            model.output.bias.add_(1)
+        return 1.0
+    monkeypatch.setattr(neural, 'train_one_epoch', fake_train)
+    monkeypatch.setattr(neural, 'evaluate', lambda model, loader: next(values))
+    original = net.output.bias.detach().clone()
+    history, epoch = neural.fit(net, None, None, 0.001, 0, 3, 1)
+    assert epoch == 2 and len(history) == 3
+    assert torch.allclose(net.output.bias, original + 2)

@@ -1,0 +1,125 @@
+{
+  "sizes": {
+    "fit": 7003,
+    "calib": 1000,
+    "val_b77": 2000,
+    "val_oos": 100,
+    "vocab": 2415,
+    "intents": 77
+  },
+  "text_stats": {
+    "fit": {
+      "messages": 7003,
+      "tokens": 92962,
+      "len_mean": 13.27,
+      "len_median": 11.0,
+      "len_p95": 32.0,
+      "len_max": 88,
+      "unk_tokens": 0,
+      "unk_rate": 0.0,
+      "all_unknown_messages": 0
+    },
+    "val_b77": {
+      "messages": 2000,
+      "tokens": 27215,
+      "len_mean": 13.61,
+      "len_median": 11.0,
+      "len_p95": 33.0,
+      "len_max": 82,
+      "unk_tokens": 286,
+      "unk_rate": 0.01051,
+      "all_unknown_messages": 0
+    },
+    "val_oos": {
+      "messages": 100,
+      "tokens": 725,
+      "len_mean": 7.25,
+      "len_median": 7.0,
+      "len_p95": 11.0,
+      "len_max": 23,
+      "unk_tokens": 200,
+      "unk_rate": 0.27586,
+      "all_unknown_messages": 1
+    }
+  },
+  "text_stats_note": "validation statistics use the frozen vocabulary (reporting only); none on calibration texts",
+  "model_config": {
+    "vocab_size": 2415,
+    "embed_dim": 100,
+    "n_classes": 77,
+    "dropout": 0.3
+  },
+  "tokenizer": "nltk.tokenize.TreebankWordTokenizer",
+  "training": {
+    "lr": 0.001,
+    "weight_decay": 1e-05,
+    "batch_size": 64,
+    "max_epochs": 30,
+    "patience": 3,
+    "min_delta": 0.001,
+    "seed": 42,
+    "val_loss_rows": 2000
+  },
+  "outcome": {
+    "best_epoch": 30,
+    "stop_epoch": 30,
+    "stop_reason": "max_epochs",
+    "best_val_loss": 0.687613
+  },
+  "val_ids_in_fit": 0,
+  "runtime_seconds": {
+    "total": 3.55,
+    "per_epoch": [
+      0.068,
+      0.053,
+      0.052,
+      0.052,
+      0.052,
+      0.052,
+      0.053,
+      0.054,
+      0.053,
+      0.054,
+      0.053,
+      0.053,
+      0.053,
+      0.056,
+      0.06,
+      0.058,
+      0.058,
+      0.057,
+      0.058,
+      0.058,
+      0.058,
+      0.058,
+      0.058,
+      0.058,
+      0.058,
+      0.06,
+      0.06,
+      0.06,
+      0.06,
+      0.06
+    ],
+    "mean_epoch": 0.057
+  },
+  "device": "cpu",
+  "threads": 1,
+  "versions": {
+    "python": "3.13.9",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "nltk": "3.10.4",
+    "sklearn": "1.10.0"
+  },
+  "hashes": {
+    "train_sha256": "a92c167c0f57f4d1d92bc1ab0559a503eb42df8f499c6ab3db7c361befd94752",
+    "val_sha256": "f3039ebbdcf84a8ea351dcb94982fa282a4418b074f76fb5471d4c8cb8ca218e",
+    "partition_sha256": "fa7946cf0c2f5fbdfe617f7c0f979f323887a0eb73ca178a411465496f55fc84",
+    "calib_ids_sha256": "a2afec94e1d92b4a18a2916a9373c944759c5f991bbc8768b0ca62cf745198bf",
+    "vocab_sha256": "7ebdebeabf577776660d3ff6a161fbe42de5cd0a6390abdf29bdd271070d3940",
+    "map_sha256": "19726de3ca2c6b3b02868ceee2436e4d97b488409ff673e042d2a5e7ac1d8ca8",
+    "model_sha256": "64bf547d49176e165ebe8dcd8abaeb435f8aa40971881f440e89e6dfce6222dc"
+  }
+}

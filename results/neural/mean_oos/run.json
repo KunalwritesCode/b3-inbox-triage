@@ -1,0 +1,90 @@
+{
+  "model": "mean_oos",
+  "use_oos": true,
+  "best_epoch": 34,
+  "stop_epoch": 37,
+  "best_val_loss": 0.6458715506962367,
+  "intent_accuracy": 0.8645,
+  "train_rows": 8103,
+  "val_loss_rows": 2100,
+  "banking_train_rows": 8003,
+  "oos_train_rows": 100,
+  "intent_accuracy_rows": 2000,
+  "oos_renormalised": false,
+  "max_length": 96,
+  "truncated_train": 0,
+  "parameter_count": 286234,
+  "sanity": {
+    "accuracy": 1.0,
+    "epochs": 15,
+    "n": 100,
+    "classes": 53,
+    "dropout": 0.0,
+    "learning_rate": 0.01
+  },
+  "config": {
+    "vocab_size": 2747,
+    "embed_dim": 100,
+    "hidden_dim": 64,
+    "n_classes": 78,
+    "dropout": 0.3
+  },
+  "learning_rate": 0.001,
+  "batch_size": 64,
+  "weight_decay": 1e-05,
+  "seed": 42,
+  "max_epochs": 60,
+  "patience": 3,
+  "stop_reason": "early_stopping",
+  "seconds": 5.66,
+  "policy": {
+    "threshold": 0.95,
+    "fraud_rule": "none",
+    "fraud_rule_p": 0.0,
+    "status": "qualifying",
+    "selection": "oos_improvement_within_reference_cost"
+  },
+  "passing_points": 13,
+  "score": {
+    "n": 2100,
+    "auto": 1532,
+    "mis": 12,
+    "fraud": 160,
+    "fraud_missed": 0,
+    "oos": 100,
+    "oos_auto": 6,
+    "humans": 568,
+    "cost": 3474.29,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "reference_score": {
+    "gold": "data/splits/val.csv",
+    "pred": "results/val/neural/mean/predictions.csv",
+    "commit": "3819914",
+    "n": 2100,
+    "auto": 1590,
+    "mis": 16,
+    "fraud": 160,
+    "fraud_missed": 1,
+    "oos": 100,
+    "oos_auto": 10,
+    "humans": 510,
+    "cost": 4171.43,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "validation_loss_scope": "all banking and OOS"
+}

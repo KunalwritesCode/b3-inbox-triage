@@ -1,0 +1,131 @@
+{
+  "n_rows": 360,
+  "n_in_scope": 360,
+  "n_out_of_scope": 0,
+  "coverage_in_scope": 0.758333,
+  "n_covered_in_scope": 273,
+  "per_queue": {
+    "FRAUD": {
+      "n": 90,
+      "covered": 51,
+      "coverage": 0.566667,
+      "avg_set_size": 1.188889,
+      "auto_routed": 37,
+      "auto_correct": 18
+    },
+    "CARDS": {
+      "n": 180,
+      "covered": 170,
+      "coverage": 0.944444,
+      "avg_set_size": 1.044444,
+      "auto_routed": 127,
+      "auto_correct": 126
+    },
+    "CHARGES": {
+      "n": 30,
+      "covered": 24,
+      "coverage": 0.8,
+      "avg_set_size": 1.166667,
+      "auto_routed": 11,
+      "auto_correct": 10
+    },
+    "TRANSFERS": {
+      "n": 30,
+      "covered": 25,
+      "coverage": 0.833333,
+      "avg_set_size": 1.066667,
+      "auto_routed": 15,
+      "auto_correct": 15
+    },
+    "TOPUPS": {
+      "n": 0,
+      "covered": 0,
+      "coverage": null,
+      "avg_set_size": null,
+      "auto_routed": 0,
+      "auto_correct": 0
+    },
+    "ACCOUNT": {
+      "n": 30,
+      "covered": 3,
+      "coverage": 0.1,
+      "avg_set_size": 1.033333,
+      "auto_routed": 8,
+      "auto_correct": 0
+    },
+    "CASH": {
+      "n": 0,
+      "covered": 0,
+      "coverage": null,
+      "avg_set_size": null,
+      "auto_routed": 0,
+      "auto_correct": 0
+    }
+  },
+  "avg_set_size_in_scope": 1.091667,
+  "avg_set_size_all": 1.091667,
+  "singleton_rate": 0.875,
+  "empty_rate": 0.016667,
+  "multi_rate": 0.108333,
+  "set_size_distribution_all": {
+    "0": 6,
+    "1": 315,
+    "2": 39,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "oos_set_size_distribution": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "n_auto_routed": 198,
+  "automation_rate": 0.55,
+  "n_human": 162,
+  "misrouted_in_scope": 29,
+  "oos_auto_routed": 0,
+  "fraud_missed": 19,
+  "gate_changes": {
+    "n_changed": 0,
+    "queue_to_human": 0,
+    "other": 0,
+    "queue_to_human_reasons": {
+      "all_unknown": 0,
+      "empty_set": 0,
+      "multi_set": 0,
+      "singleton_disagrees": 0
+    },
+    "ordinary_auto_routed": 198,
+    "final_auto_routed": 198
+  },
+  "text_stats": {
+    "n": 360,
+    "tokens_mean": 10.1472,
+    "tokens_median": 10.0,
+    "tokens_p95": 16.0,
+    "tokens_max": 23,
+    "unknown_token_rate": 0.057761,
+    "messages_with_unknown": 141,
+    "all_unknown_count": 0
+  },
+  "split": "field_a",
+  "alpha": 0.05,
+  "qhat": 0.6755051490484433,
+  "qhat_is_infinite": false,
+  "policy": {
+    "threshold": 0.7,
+    "fraud_rule": "to_human",
+    "fraud_rule_p": 0.1,
+    "status": "diagnostic_fallback"
+  },
+  "policy_status": "diagnostic_fallback",
+  "model_sha256": "64bf547d49176e165ebe8dcd8abaeb435f8aa40971881f440e89e6dfce6222dc"
+}

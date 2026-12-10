@@ -1,0 +1,44 @@
+{
+  "train_rows": 8003,
+  "train_sha256": "a92c167c0f57f4d1d92bc1ab0559a503eb42df8f499c6ab3db7c361befd94752",
+  "sklearn_version": "1.10.0",
+  "group_key": "client/accept.py norm(text)",
+  "method": "StratifiedGroupKFold(n_splits=8, shuffle=True, random_state=42), fold 0 = calib",
+  "fit": {
+    "rows": 7003,
+    "groups": 6983,
+    "intents": 77,
+    "per_queue": {
+      "FRAUD": 558,
+      "CARDS": 1671,
+      "CHARGES": 1793,
+      "TRANSFERS": 987,
+      "TOPUPS": 834,
+      "ACCOUNT": 709,
+      "CASH": 451
+    },
+    "min_intent_count": 29,
+    "min_intent": "contactless_not_working",
+    "max_intent_count": 135
+  },
+  "calib": {
+    "rows": 1000,
+    "groups": 996,
+    "intents": 77,
+    "per_queue": {
+      "FRAUD": 81,
+      "CARDS": 241,
+      "CHARGES": 255,
+      "TRANSFERS": 140,
+      "TOPUPS": 117,
+      "ACCOUNT": 102,
+      "CASH": 64
+    },
+    "min_intent_count": 4,
+    "min_intent": "contactless_not_working",
+    "max_intent_count": 19
+  },
+  "calib_ids_sha256": "a2afec94e1d92b4a18a2916a9373c944759c5f991bbc8768b0ca62cf745198bf",
+  "calib_ids_sha256_definition": "sha256 of \"\\n\".join(sorted calib ids), UTF-8",
+  "partition_sha256": "fa7946cf0c2f5fbdfe617f7c0f979f323887a0eb73ca178a411465496f55fc84"
+}

@@ -1,0 +1,38 @@
+{
+  "gold": "data/splits/val.csv",
+  "pred": "results/verification/baseline_grid_pick_predictions.csv",
+  "commit": "3819914",
+  "n": 2100,
+  "auto": 1822,
+  "mis": 24,
+  "fraud": 160,
+  "fraud_missed": 0,
+  "oos": 100,
+  "oos_auto": 4,
+  "humans": 278,
+  "cost": 2045.71,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": true,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": true,
+  "config": {
+    "prep": "none",
+    "feat": "char25",
+    "C": 5,
+    "labels": "intent",
+    "cw": "none",
+    "min_df": 1,
+    "cal": "none",
+    "threshold": 0.5,
+    "fraud_rule": "to_human",
+    "fraud_rule_p": 0.1
+  },
+  "train_rows": 8003,
+  "intent_accuracy": 0.8925,
+  "refit_seconds": 5.65,
+  "verification": "Fresh refit on committed training rows; frozen operating point from grid-pick preset; no field or frozen-test scoring"
+}

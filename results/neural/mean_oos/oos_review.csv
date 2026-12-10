@@ -1,0 +1,101 @@
+id,text,old_queue,new_queue,old_confidence,new_confidence,new_oos_probability
+oos_val_0001,set a warning for when my bank account starts running low,HUMAN,HUMAN,0.595314,0.5618694,0.00064718805
+oos_val_0002,a show on broadway,HUMAN,HUMAN,0.6398877,0.69129497,0.0008036783
+oos_val_0003,who has the best record in the nfl,HUMAN,HUMAN,0.91186845,0.022242548,0.9589467
+oos_val_0004,how do i find the area of a circle,HUMAN,HUMAN,0.4805735,0.013722903,0.9765133
+oos_val_0005,how many onions do i have on hand,CHARGES,HUMAN,0.96071005,0.5630678,0.31985578
+oos_val_0006,what is the name of the 13th president,HUMAN,HUMAN,0.57702315,0.006292926,0.98470426
+oos_val_0007,show me recent activity in my backyard,HUMAN,HUMAN,0.5870851,0.5055825,0.015706783
+oos_val_0008,how long will it take me to pay off my card if i pay an extra $50 a month over the minimum,HUMAN,CHARGES,0.93984604,0.9714444,0.0006182352
+oos_val_0009,does our bank have free notary,CHARGES,CHARGES,0.9904469,0.9963802,1.2380385e-06
+oos_val_0010,what were the top stories this week,TOPUPS,HUMAN,0.97303784,0.7706961,8.4410014e-05
+oos_val_0011,can i mix antifreeze with water,HUMAN,HUMAN,0.68256813,0.59059167,0.00020009687
+oos_val_0012,are any earning reports due,HUMAN,HUMAN,0.25868225,0.3241331,0.27344024
+oos_val_0013,show me the channel guide,HUMAN,HUMAN,0.6156676,0.7477514,0.052651607
+oos_val_0014,is the pnc bank open,HUMAN,HUMAN,0.37571746,0.627715,0.009570734
+oos_val_0015,where does the power steering fluid go,HUMAN,HUMAN,0.5843603,0.30509233,0.18197978
+oos_val_0016,when was the last time the president visited floridau,TRANSFERS,TRANSFERS,0.96043384,0.9695351,0.0153464405
+oos_val_0017,how can i keep my windshield from fogging up in winter,HUMAN,HUMAN,0.66604656,0.32055706,0.21881485
+oos_val_0018,how do i compute the median of a set of numbers,HUMAN,HUMAN,0.6396953,0.01418242,0.95864064
+oos_val_0019,what is happening with brexit right nowu,HUMAN,HUMAN,0.5721557,0.48332062,4.712636e-05
+oos_val_0020,are there any new companies to look out for,HUMAN,HUMAN,0.6438676,0.45230478,0.00086244143
+oos_val_0021,can you tell me how to compute price per ounce,HUMAN,HUMAN,0.32008103,0.282483,0.39245063
+oos_val_0022,how to unclog a drain,HUMAN,HUMAN,0.48512006,0.36675408,0.10124248
+oos_val_0023,am kind of busy now,HUMAN,HUMAN,0.38101634,0.2043141,0.5982662
+oos_val_0024,what new reality shows are there for 2019,HUMAN,HUMAN,0.27542132,0.4466083,0.30455568
+oos_val_0025,what is the purpose or benefit of a cash advance,HUMAN,HUMAN,0.4045919,0.38178182,3.4510274e-05
+oos_val_0026,how can i root an android phone,FRAUD,FRAUD,0.97243845,0.9861406,0.004113586
+oos_val_0027,is android better than iphone,HUMAN,HUMAN,0.3863762,0.6895168,0.1342035
+oos_val_0028,are androids expensive,HUMAN,HUMAN,0.5699589,0.03172083,0.9441143
+oos_val_0029,how long does it take to become an architect,HUMAN,HUMAN,0.78306454,0.38337418,0.5710994
+oos_val_0030,who are some famous living architects,HUMAN,HUMAN,0.3945067,0.028213803,0.9304647
+oos_val_0031,find out for me as to why people get autism,HUMAN,HUMAN,0.5874814,0.654301,0.02711832
+oos_val_0032,is autism a genetic disease,HUMAN,HUMAN,0.5389658,0.50074005,0.1467096
+oos_val_0033,is flu contagious,HUMAN,HUMAN,0.32292473,0.18476635,0.524669
+oos_val_0034,is it true that nicotine is harder to kick than heroin,HUMAN,HUMAN,0.7273581,0.2600364,0.39083758
+oos_val_0035,please inform me on bad habits and overcoming them,HUMAN,HUMAN,0.7281804,0.92895,0.04331046
+oos_val_0036,are bad habits closely related with addictions,HUMAN,HUMAN,0.37103117,0.4642768,0.029291086
+oos_val_0037,does hypnosis work to break bad habits,HUMAN,HUMAN,0.6645046,0.44450808,0.00331576
+oos_val_0038,king of acid,HUMAN,HUMAN,0.36224818,0.09234546,0.6647199
+oos_val_0039,suo2,HUMAN,HUMAN,0.23796223,0.24811463,0.063639484
+oos_val_0040,what university in the united states offers the best biomedical engineering program,HUMAN,HUMAN,0.8927445,0.009617059,0.97301847
+oos_val_0041,what's the definition of nuclear engineering,HUMAN,HUMAN,0.750047,0.013853119,0.9697832
+oos_val_0042,when was electrical engineering created,HUMAN,HUMAN,0.7073904,0.029888675,0.9419342
+oos_val_0043,what is naval engineering,HUMAN,HUMAN,0.3150679,0.0076319063,0.9805675
+oos_val_0044,is it possible to survive in a black hole,HUMAN,HUMAN,0.51539844,0.64922416,0.043298382
+oos_val_0045,where do black holes come from,ACCOUNT,HUMAN,0.98542434,0.8317289,0.074015275
+oos_val_0046,what are black holes,HUMAN,HUMAN,0.83305174,0.026551314,0.9360054
+oos_val_0047,what was the final vote count in the brexit referendum,HUMAN,HUMAN,0.41717798,0.08016504,0.7770194
+oos_val_0048,can you tell me the latest georgia news,HUMAN,HUMAN,0.5884243,0.3071114,0.14140902
+oos_val_0049,is the brexit finalized yet,HUMAN,TRANSFERS,0.9274222,0.9581294,0.00011105042
+oos_val_0050,the birds fly with there wings,HUMAN,HUMAN,0.37862837,0.30010155,0.0014526859
+oos_val_0051,how the birds fly,HUMAN,HUMAN,0.88901246,0.023395712,0.924375
+oos_val_0052,where does cannabis originate from,ACCOUNT,HUMAN,0.97668964,0.9473204,0.037496246
+oos_val_0053,how are my cannabis stocks doing,HUMAN,HUMAN,0.36250138,0.16125178,0.6639724
+oos_val_0054,is marijuana addictive,HUMAN,HUMAN,0.32292473,0.18476635,0.524669
+oos_val_0055,should i hit or stay at 17 in blackjack,HUMAN,HUMAN,0.4912635,0.23860559,0.0037321262
+oos_val_0056,what game has the best odds at a casino,HUMAN,HUMAN,0.44269776,0.008294258,0.9838389
+oos_val_0057,what's the best opening gambit for a game of chess,HUMAN,HUMAN,0.41801816,0.0042008525,0.99065536
+oos_val_0058,what side in chess has the general advantage,HUMAN,HUMAN,0.53464025,0.15427664,0.2875546
+oos_val_0059,how do i get better at go,HUMAN,HUMAN,0.30951175,0.3055864,0.111831486
+oos_val_0060,how high does my sat score need to be to get into harvard,HUMAN,HUMAN,0.3911892,0.38529745,0.04953451
+oos_val_0061,what'll an education at boulder state college run,HUMAN,HUMAN,0.46032825,0.035767663,0.91583776
+oos_val_0062,what's the average gpa to get into yale,HUMAN,HUMAN,0.46850407,0.67893046,0.14545585
+oos_val_0063,what act score is considered good,HUMAN,HUMAN,0.4344517,0.2385839,0.6335108
+oos_val_0064,what cryptocurrency gained the most in 2018,HUMAN,HUMAN,0.51781666,0.010747697,0.968218
+oos_val_0065,what's the best crypto to buy in 2019,HUMAN,HUMAN,0.6024409,0.069099866,0.86786395
+oos_val_0066,how is crypto legal,HUMAN,HUMAN,0.77179104,0.029062295,0.9360114
+oos_val_0067,are there any cybersecurity jobs available in pittsburgh,HUMAN,HUMAN,0.83352613,0.7304862,0.22712222
+oos_val_0068,how many firewalls should i have and what type,HUMAN,HUMAN,0.46990818,0.21857965,0.5609537
+oos_val_0069,how can i breach a network,HUMAN,HUMAN,0.90624475,0.4081232,0.058768902
+oos_val_0070,how does cybersecurity work,HUMAN,HUMAN,0.9209395,0.53007203,0.018062815
+oos_val_0071,how many countries in the world are democracies,ACCOUNT,ACCOUNT,0.9989684,0.99384576,0.005633348
+oos_val_0072,is the united states a democracy,HUMAN,HUMAN,0.878161,0.09378899,0.8394225
+oos_val_0073,which nations are not democratic,HUMAN,HUMAN,0.2619405,0.47806123,0.15864302
+oos_val_0074,how does a democracy work,CARDS,HUMAN,0.9505731,0.46707523,0.048469212
+oos_val_0075,please get me my wheelchair,HUMAN,HUMAN,0.36928123,0.43928903,0.058846075
+oos_val_0076,what's the best dog food to feed my puppy,HUMAN,HUMAN,0.35166344,0.06677076,0.8497753
+oos_val_0077,how do you know when your dog is ill,HUMAN,HUMAN,0.35555625,0.11840759,0.64424586
+oos_val_0078,what dog breed sold the most in 2018,HUMAN,HUMAN,0.34506458,0.0064221974,0.9861756
+oos_val_0079,how much food should i feed my cat,HUMAN,HUMAN,0.7754788,0.5634925,0.26956686
+oos_val_0080,what does it mean if i dream of falling off a building,HUMAN,HUMAN,0.35235617,0.14484672,0.69101304
+oos_val_0081,is it bad to not remember your dreams,HUMAN,HUMAN,0.40405267,0.62758815,0.00082858885
+oos_val_0082,why do we dream,HUMAN,HUMAN,0.7268323,0.5211076,0.00034223677
+oos_val_0083,"do ducks eat meat, vegetables, or both",HUMAN,HUMAN,0.5688738,0.58216965,0.00010178265
+oos_val_0084,what is the friendliest breed,HUMAN,HUMAN,0.5137589,0.0031331647,0.9892047
+oos_val_0085,what do geese eat,HUMAN,HUMAN,0.33509547,0.4180439,0.09663032
+oos_val_0086,do ducks sleep,HUMAN,HUMAN,0.48923272,0.3217814,0.06592835
+oos_val_0087,are over the ear headphones better than in ear headphones,HUMAN,HUMAN,0.52459884,0.6615514,0.20943345
+oos_val_0088,what brand of earphones is the best reviewed of 2019,HUMAN,HUMAN,0.25961727,0.0038514393,0.98919386
+oos_val_0089,are white and brown eggs any different,HUMAN,HUMAN,0.72357774,0.7279082,0.045118883
+oos_val_0090,where do eggs come from,ACCOUNT,HUMAN,0.9938948,0.90230834,0.047226906
+oos_val_0091,how can i easily replace a string on my guitar,HUMAN,HUMAN,0.77537346,0.37513494,0.36426488
+oos_val_0092,how do you learn how to play electric violin,HUMAN,HUMAN,0.5287225,0.08398705,0.8229401
+oos_val_0093,can you give me the standard tuning notes,HUMAN,HUMAN,0.5151913,0.74168855,0.005423545
+oos_val_0094,what is the cheapest electric guitar,HUMAN,HUMAN,0.42375925,0.007797577,0.97213405
+oos_val_0095,you want to know about current time now,HUMAN,HUMAN,0.9242157,0.55704194,0.0039363885
+oos_val_0096,what does it mean to have equality,HUMAN,HUMAN,0.6149762,0.27806193,0.37548915
+oos_val_0097,what site publishes the most fake news,HUMAN,HUMAN,0.3786224,0.006366005,0.9822379
+oos_val_0098,can you tell me some fake news,HUMAN,HUMAN,0.32297105,0.36375633,0.09504735
+oos_val_0099,is cnn really fake news,HUMAN,HUMAN,0.48580062,0.72675073,0.002106753
+oos_val_0100,why is there fake news,HUMAN,HUMAN,0.5719013,0.8625449,0.00053026876

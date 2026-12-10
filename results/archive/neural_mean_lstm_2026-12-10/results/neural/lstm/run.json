@@ -1,0 +1,59 @@
+{
+  "model": "lstm",
+  "best_epoch": 29,
+  "stop_epoch": 30,
+  "best_val_loss": 0.7107898650169373,
+  "intent_accuracy": 0.818,
+  "train_rows": 8003,
+  "val_loss_rows": 2000,
+  "max_length": 96,
+  "truncated_train": 0,
+  "parameter_count": 304101,
+  "sanity": {
+    "accuracy": 0.98,
+    "epochs": 18,
+    "n": 100,
+    "classes": 55,
+    "dropout": 0.0,
+    "learning_rate": 0.01
+  },
+  "config": {
+    "model_type": "lstm",
+    "vocab_size": 2566,
+    "embed_dim": 100,
+    "hidden_dim": 64,
+    "n_classes": 77,
+    "dropout": 0.3
+  },
+  "learning_rate": 0.001,
+  "batch_size": 64,
+  "weight_decay": 1e-05,
+  "seed": 42,
+  "seconds": 25.95,
+  "policy": {
+    "threshold": 0.95,
+    "fraud_rule": "none",
+    "fraud_rule_p": 0.0,
+    "status": "diagnostic_fallback"
+  },
+  "passing_points": 0,
+  "score": {
+    "n": 2100,
+    "auto": 1400,
+    "mis": 15,
+    "fraud": 160,
+    "fraud_missed": 2,
+    "oos": 100,
+    "oos_auto": 1,
+    "humans": 700,
+    "cost": 6190.48,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": false,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": false
+  }
+}

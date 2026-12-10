@@ -7,7 +7,7 @@ You write all of it. No model code is supplied. The layout below is a suggestion
 | `data.py` | Data and Evaluation Owner | Load the sources, apply the official map, normalise text by the rule in your data audit, build and save the split with ids and a fixed seed, run the leak check | R1 |
 | `keyword_router.py` | Baseline and Operating-Point Owner | Implement the client's router from `client/keyword_rules.csv` (ordered rules, first match wins, no match means HUMAN) and write a predictions file for any input file | R2 |
 | `baseline.py` | Baseline and Operating-Point Owner | Train TF-IDF plus logistic regression, save the model, write queue probabilities and a predictions file at a given operating point | R2, R4 |
-| `neural.py` | Neural Model Owner | Train a PyTorch text classifier, log train and validation loss every epoch, apply the stopping rule, save the best model and its vocabulary | R3, R4 |
+| `neural.py` | Neural Model Owner | Mean-embedding classifier with explicit OOS learning (or preserved banking control), minibatch training, routing and plots; settings in settings.py (DEC-013) | R3, R4 |
 | `predict.py` | Product and Field Owner | Route one message from the command line with a saved model and its operating point, without retraining; print the queue or HUMAN and the confidence; send empty or nonsense input to HUMAN | R7, D1 to D3 |
 | `chart.py` (or similar) | Baseline and Operating-Point Owner | Regenerate the threshold trade-off chart from saved results with one command | R4, D5 |
 

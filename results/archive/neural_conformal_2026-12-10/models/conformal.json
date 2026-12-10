@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "alpha": 0.05,
+  "qhat": 0.6755051490484433,
+  "n": 1000,
+  "k": 951,
+  "score_definition": "1 - p(true queue); queue prob = sum of softmax intent probs over the official map; set = {q : 1 - p(q) <= qhat}",
+  "queues": [
+    "FRAUD",
+    "CARDS",
+    "CHARGES",
+    "TRANSFERS",
+    "TOPUPS",
+    "ACCOUNT",
+    "CASH"
+  ],
+  "policy": {
+    "threshold": 0.7,
+    "fraud_rule": "to_human",
+    "fraud_rule_p": 0.1,
+    "status": "diagnostic_fallback"
+  },
+  "policy_status": "diagnostic_fallback",
+  "model_sha256": "64bf547d49176e165ebe8dcd8abaeb435f8aa40971881f440e89e6dfce6222dc",
+  "vocab_sha256": "7ebdebeabf577776660d3ff6a161fbe42de5cd0a6390abdf29bdd271070d3940",
+  "map_sha256": "19726de3ca2c6b3b02868ceee2436e4d97b488409ff673e042d2a5e7ac1d8ca8",
+  "partition_sha256": "fa7946cf0c2f5fbdfe617f7c0f979f323887a0eb73ca178a411465496f55fc84",
+  "calib_ids_sha256": "a2afec94e1d92b4a18a2916a9373c944759c5f991bbc8768b0ca62cf745198bf",
+  "created": "2026-12-09T18:29:30+00:00",
+  "qhat_is_infinite": false
+}

@@ -1,0 +1,549 @@
+# Tests for src/neural.py: partition, tokeniser and vocabulary, batching, model, loss, stopping rule,
+# save/load in a fresh process, and routing. Small and fast; every file is written to pytest's tmp_path.
+# Run from the repository root:  python -m pytest tests/test_neural.py -q
+
+import json
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+import torch.nn as nn
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT / "src"))
+
+import baseline   # noqa: E402
+import neural     # noqa: E402
+import settings   # noqa: E402
+from accept import norm   # noqa: E402  (neural puts client/ on the path)
+
+
+@pytest.fixture(scope='module')
+def train():
+    return neural.load_train()
+
+
+@pytest.fixture(scope='module')
+def partition(train):
+    return neural.make_partition(train)
+
+
+@pytest.fixture(scope='module')
+def intents(train):
+    return sorted(train['category'].unique())
+
+
+def tiny_model(vocab_size, n_classes=77, dropout=0.0, seed=0):
+    torch.manual_seed(seed)
+    return neural.MeanEmbeddingClassifier(vocab_size, 8, n_classes, dropout)
+
+
+# 1. Partition
+
+def test_partition_covers_every_id_once_and_keeps_groups_apart(train, partition):
+    assert list(partition['id']) == list(train['id'])
+    assert partition['id'].is_unique
+    assert set(partition['partition']) == {'fit', 'calib'}
+    groups = train['text'].map(norm)
+    is_fit = partition['partition'].values == 'fit'
+    assert not set(groups[is_fit]) & set(groups[~is_fit])
+    assert train.loc[is_fit, 'category'].nunique() == 77
+    assert 900 <= (~is_fit).sum() <= 1100           # about 8,003 / 8
+
+
+def test_partition_sizes_and_calibration_hash(partition):
+    calib_ids = partition.loc[partition['partition'] == 'calib', 'id']
+    assert (partition['partition'] == 'fit').sum() == 7003 and len(calib_ids) == 1000
+    # Value expected independently by the boundary review (sha256 of "\n".join(sorted calib ids), UTF-8)
+    assert neural.ids_hash(calib_ids) == 'a2afec94e1d92b4a18a2916a9373c944759c5f991bbc8768b0ca62cf745198bf'
+
+
+def test_partition_is_deterministic(train, partition):
+    again = neural.make_partition(train)
+    pd.testing.assert_frame_equal(partition, again)
+
+
+def test_check_partition_rejects_a_split_group(train, partition):
+    groups = train['text'].map(norm)
+    repeated = groups[groups.duplicated(keep=False)].iloc[0]       # a text that occurs at least twice
+    rows = np.flatnonzero(groups.values == repeated)
+    broken = partition.copy()
+    broken.loc[rows[0], 'partition'] = 'fit'
+    broken.loc[rows[1], 'partition'] = 'calib'
+    with pytest.raises(AssertionError):
+        neural.check_partition(train, broken)
+
+
+# 2. Vocabulary from fitting rows only
+
+def test_vocab_special_ids_and_deterministic_order():
+    vocab = neural.build_vocab([['b', 'a', 'c'], ['a', 'c'], ['c']])
+    assert vocab == {'<PAD>': 0, '<UNK>': 1, 'c': 2, 'a': 3, 'b': 4}    # by count, then alphabetical
+    assert neural.build_vocab([['c'], ['a', 'c'], ['b', 'a', 'c']]) == vocab
+
+
+def test_vocab_ignores_tokens_seen_only_outside_the_fitting_rows():
+    fit = ['my card arrived', 'card lost']
+    calib = ['zebra card']
+    val = ['quokka arrived']
+    vocab = neural.build_vocab([neural.tokenize(t) for t in fit])
+    assert 'zebra' not in vocab and 'quokka' not in vocab and 'card' in vocab
+    ids, flags = neural.encode_texts(calib + val, vocab)
+    assert ids == [[neural.UNK_ID, vocab['card']], [neural.UNK_ID, vocab['arrived']]]
+    assert list(flags['n_unknown']) == [1, 1]
+
+
+def test_pipeline_vocab_comes_from_real_fit_rows_only(train, partition, tmp_path, monkeypatch):
+    part_file = tmp_path / 'partition.csv'
+    partition.to_csv(part_file, index=False)
+    monkeypatch.setattr(settings, 'NEURAL_PARTITION', str(part_file))
+    data = neural.prepare_data()
+    assert 'calib' not in data and len(data['calib_ids']) == 1000      # calibration texts are never handed out
+    fit_tokens = {tok for t in data['fit']['text'] for tok in neural.tokenize(t)}
+    # Validation texts only: no statistic is computed on calibration texts before the freeze (amendment A5)
+    other_tokens = {tok for df in (data['val_b77'], data['val_oos'])
+                    for t in df['text'] for tok in neural.tokenize(t)}
+    only_outside = other_tokens - fit_tokens
+    assert len(only_outside) > 50                      # the check below is not empty
+    assert not only_outside & set(data['vocab'])
+    assert set(data['vocab']) == fit_tokens | {'<PAD>', '<UNK>'}
+    assert len(data['val_b77']) == 2000 and len(data['val_oos']) == 100
+    # Same vocabulary when rebuilt from the fitting rows alone
+    assert data['vocab'] == neural.build_vocab([neural.tokenize(t) for t in data['fit']['text']])
+
+
+# 3. Intent order and queue aggregation
+
+def test_intent_order_matches_the_client_map(intents):
+    mapping = neural.load_intent_map()
+    assert intents == sorted(mapping) and len(intents) == 77
+
+
+def test_queue_matrix_columns_and_probabilities(intents):
+    mapping = neural.load_intent_map()
+    matrix = neural.build_queue_matrix(intents, neural.QUEUES, mapping)
+    assert matrix.shape == (77, 7)
+    assert torch.equal(matrix.sum(dim=1), torch.ones(77, dtype=torch.float64))     # one queue per intent
+    expected = [sum(1 for i in intents if mapping[i] == q) for q in neural.QUEUES]
+    assert matrix.sum(dim=0).tolist() == expected
+    fraud_col = neural.QUEUES.index('FRAUD')
+    assert matrix[intents.index('card_payment_not_recognised'), fraud_col] == 1
+    logits = torch.randn(50, 77)
+    queue_probs = torch.softmax(logits.double(), dim=1) @ matrix
+    assert torch.allclose(queue_probs.sum(dim=1), torch.ones(50, dtype=torch.float64), atol=1e-12)
+
+
+# 4. Shapes and gradients
+
+def test_batch_shapes_logits_loss_and_gradients():
+    encoded = [[2, 3, 4], [5], [6, 7]]
+    loader = neural.make_loader(encoded, [0, 1, 2], batch_size=3)
+    token_ids, offsets, labels = next(iter(loader))
+    assert token_ids.tolist() == [2, 3, 4, 5, 6, 7]
+    assert offsets.tolist() == [0, 3, 4]
+    assert labels.tolist() == [0, 1, 2]
+    model = tiny_model(vocab_size=10, n_classes=77, dropout=0.3)
+    model.train()
+    logits = model(token_ids, offsets)
+    assert logits.shape == (3, 77)
+    loss = nn.CrossEntropyLoss()(logits, labels)
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert model.embedding.weight.grad.abs().sum() > 0
+    assert model.fc.weight.grad.abs().sum() > 0
+    assert model.embedding.weight.grad[[2, 3, 4, 5, 6, 7]].abs().sum(dim=1).gt(0).all()
+    assert model.embedding.weight.grad[[0, 1, 8, 9]].abs().sum() == 0         # unused rows get no gradient
+
+
+def test_mean_embedding_is_the_average_of_the_rows():
+    model = tiny_model(vocab_size=10, dropout=0.0)
+    model.eval()
+    with torch.no_grad():
+        bag = model.embedding(torch.tensor([2, 3, 4]), torch.tensor([0]))
+        manual = model.embedding.weight[[2, 3, 4]].mean(dim=0, keepdim=True)
+    assert torch.allclose(bag, manual)
+
+
+def test_unknown_tokens_are_left_out_of_the_mean():
+    # Amendment A1: padding_idx = UNK_ID
+    model = tiny_model(vocab_size=10, n_classes=4, dropout=0.3)
+    model.eval()
+    unk = neural.UNK_ID
+    assert torch.equal(model.embedding.weight[unk], torch.zeros(8))
+    with torch.no_grad():
+        with_unk = model(torch.tensor([unk, 5, unk, 7]), torch.tensor([0]))
+        without = model(torch.tensor([5, 7]), torch.tensor([0]))
+        assert torch.allclose(with_unk, without)
+        bags = model.embedding(torch.tensor([unk, unk, unk]), torch.tensor([0, 1]))    # [UNK] and [UNK, UNK]
+        assert torch.equal(bags, torch.zeros(2, 8))
+        empty_logits = model(torch.tensor(neural.encode([], {})), torch.tensor([0]))
+        assert torch.allclose(empty_logits[0], model.fc.bias)                    # bias only
+
+
+# 5. Tokenisation and unknown words
+
+@pytest.mark.parametrize('text, tokens', [
+    ("don't", ['do', "n't"]),
+    ("can't", ['ca', "n't"]),
+    ("isn't", ['is', "n't"]),
+    ("Hello, World!  ", ['hello', ',', 'world', '!']),
+    ("Where is my card?", ['where', 'is', 'my', 'card', '?']),
+    ("", []),
+    (float('nan'), []),
+    (None, []),
+])
+def test_tokenize(text, tokens):
+    assert neural.tokenize(text) == tokens
+
+
+def test_unknown_and_empty_messages():
+    vocab = neural.build_vocab([['my', 'card']])
+    assert neural.encode([], vocab) == [neural.UNK_ID]                        # empty = one unknown word
+    assert neural.encode(['qwxz', 'zzyy'], vocab) == [neural.UNK_ID, neural.UNK_ID]
+    assert neural.token_flags([], vocab) == {'n_tokens': 0, 'n_unknown': 0, 'all_unknown': True}
+    assert neural.token_flags(['qwxz', 'zzyy'], vocab)['all_unknown'] is True
+    assert neural.token_flags(['my', 'zzyy'], vocab) == {'n_tokens': 2, 'n_unknown': 1, 'all_unknown': False}
+    ids, flags = neural.encode_texts(['', float('nan'), 'qwxz zzyy', 'my card'], vocab)
+    assert ids == [[1], [1], [1, 1], [vocab['my'], vocab['card']]]
+    assert list(flags['all_unknown']) == [True, True, True, False]
+
+
+@pytest.mark.parametrize('text, tokens', [("", []), ("   ", []), ("?", ['?']), ("NA", ['na'])])
+def test_awkward_inputs_encoding_and_flags(text, tokens):
+    vocab = neural.build_vocab([['my', 'card', '?']])
+    assert neural.tokenize(text) == tokens
+    ids, flags = neural.encode_texts([text], vocab)
+    if text == '?':
+        assert ids == [[vocab['?']]] and not flags['all_unknown'].iloc[0]    # '?' is a known token here
+    else:
+        assert ids == [[neural.UNK_ID]] and flags['all_unknown'].iloc[0]
+
+
+def test_all_unknown_message_gets_bias_only_probabilities_and_the_normal_route(intents):
+    # Amendment A2: the ordinary route has no all_unknown guard; it applies the same rule to the bias-only output
+    mapping = neural.load_intent_map()
+    vocab = neural.build_vocab([['my', 'card']])
+    model = tiny_model(len(vocab), n_classes=77)
+    with torch.no_grad():
+        model.fc.bias.copy_(torch.linspace(-1, 1, 77))
+    model.eval()
+    bundle = {'model': model, 'vocab': vocab, 'intents': intents, 'queues': neural.QUEUES,
+              'queue_matrix': neural.build_queue_matrix(intents, neural.QUEUES, mapping)}
+    probs = neural.queue_probabilities(bundle, ['', '   ', 'NA', 'qwxz zzyy'])
+    prior = (torch.softmax(model.fc.bias.detach().double(), dim=0) @ bundle['queue_matrix']).numpy()
+    for k in range(4):
+        assert np.allclose(probs[neural.QUEUES].iloc[k].to_numpy(), prior)
+    assert probs['all_unknown'].all()
+    top = probs[neural.QUEUES].max(axis=1).iloc[0]
+    assert (neural.route(probs, top - 0.01, 'none', 0.0) != 'HUMAN').all()     # confident enough: auto-routed
+    assert (neural.route(probs, top + 0.01, 'none', 0.0) == 'HUMAN').all()
+
+
+def test_read_messages_keeps_na_text(tmp_path):
+    path = tmp_path / 'm.csv'
+    path.write_text('id,text\na1,NA\na2,null\na3,\n', encoding='utf-8')
+    df = neural.read_messages(path)
+    assert list(df['text']) == ['NA', 'null', '']
+
+
+def test_probabilities_survive_the_csv_round_trip(tmp_path):
+    rng = np.random.default_rng(3)
+    probs = pd.DataFrame(rng.dirichlet(np.ones(7), size=200), columns=neural.QUEUES)
+    probs.insert(0, 'id', [f'x{i}' for i in range(200)])
+    path = tmp_path / 'p.csv'
+    probs.to_csv(path, index=False, lineterminator='\n', float_format='%.17g')
+    again = pd.read_csv(path, keep_default_na=False)
+    assert np.array_equal(again[neural.QUEUES].to_numpy(), probs[neural.QUEUES].to_numpy())
+
+
+def synthetic_sweep_case():
+    # 300 messages built so that middle thresholds pass every client term and the extremes fail:
+    #   240 easy in-scope messages (30 FRAUD): correct queue at 0.60..0.99
+    #    50 hard in-scope messages: a wrong, non-FRAUD queue at 0.45
+    #    10 out-of-scope messages: top queue at 0.35
+    rng = np.random.default_rng(5)
+    queues = neural.QUEUES
+    non_fraud = queues[1:]
+    rows, gold = [], {}
+    def probs_with(top_queue, top_p):
+        p = {q: (1 - top_p) / 6 for q in queues}
+        p[top_queue] = top_p
+        return p
+    for k in range(300):
+        mid = f'm{k:03d}'
+        if k < 240:
+            gold[mid] = 'FRAUD' if k < 30 else non_fraud[k % 6]
+            rows.append({'id': mid, **probs_with(gold[mid], float(rng.uniform(0.60, 0.99)))})
+        elif k < 290:
+            gold[mid] = non_fraud[k % 6]
+            rows.append({'id': mid, **probs_with(non_fraud[(k + 1) % 6], 0.45)})
+        else:
+            gold[mid] = 'OUT_OF_SCOPE'
+            rows.append({'id': mid, **probs_with(non_fraud[k % 6], 0.35)})
+    return pd.DataFrame(rows), gold
+
+
+def test_sweep_uses_the_client_verdict():
+    from accept import metrics, summary
+    probs, gold = synthetic_sweep_case()
+    sweep = neural.sweep_points(probs, gold)
+    assert len(sweep) == 126 and sweep['grid_order'].tolist() == list(range(126))
+    assert 0 < sweep['is_pass'].sum() < 126                   # both outcomes occur, so the check means something
+    for _, row in sweep.iterrows():
+        pred = neural.route(probs, row['threshold'], row['fraud_rule'], row['fraud_rule_p'])
+        m = metrics(gold, dict(zip(probs['id'], pred)))
+        assert row['is_pass'] == summary(m)['all_terms_pass']
+        assert row['cost'] == m['cost'] and row['oos_auto'] == m['oos_auto'] and row['mis'] == m['mis']
+    # Spot checks: threshold 0.5 routes only the easy messages; 0.1 lets the hard and OOS ones through
+    passing = sweep[(sweep['threshold'] == 0.5) & (sweep['fraud_rule'] == 'none')].iloc[0]
+    assert passing['is_pass'] and passing['auto'] == 240 and passing['mis'] == 0 and passing['oos_auto'] == 0
+    failing = sweep[(sweep['threshold'] == 0.1) & (sweep['fraud_rule'] == 'none')].iloc[0]
+    assert not failing['is_pass'] and failing['oos_auto'] == 10
+
+
+# 6. Training loss is a per-message mean; validation loss uses in-scope rows only
+
+def test_train_loss_is_example_weighted_over_unequal_batches():
+    torch.manual_seed(1)
+    encoded = [[int(i) for i in torch.randint(2, 20, (int(k),))] for k in torch.randint(1, 6, (10,))]
+    labels = [int(x) for x in torch.randint(0, 5, (10,))]
+    model = tiny_model(vocab_size=20, n_classes=5)
+    loader = neural.make_loader(encoded, labels, batch_size=4)                # batches of 4, 4, 2
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.0)                   # weights stay fixed
+    epoch_loss = neural.train_one_epoch(model, loader, optimizer, nn.CrossEntropyLoss())
+    logits, y = neural.predict_logits(model, neural.make_loader(encoded, labels, batch_size=10))
+    full = nn.functional.cross_entropy(logits, y).item()
+    batch_means = [nn.functional.cross_entropy(logits[s:s + 4], y[s:s + 4]).item() for s in (0, 4, 8)]
+    assert epoch_loss == pytest.approx(full, abs=1e-6)
+    assert abs(np.mean(batch_means) - full) > 1e-4                            # the unweighted mean would differ
+
+
+def test_validation_loss_excludes_out_of_scope(tmp_path):
+    val = pd.DataFrame({'text': ['card arrived', 'lost card', 'top up', 'weather today', 'tell a joke'],
+                        'category': ['a', 'b', 'a', neural.OOS_CATEGORY, neural.OOS_CATEGORY]})
+    b77 = val[val['category'] != neural.OOS_CATEGORY]
+    vocab = neural.build_vocab([neural.tokenize(t) for t in b77['text']])
+    ids, _ = neural.encode_texts(b77['text'], vocab)
+    matrix = torch.eye(2, dtype=torch.float64)
+    result = neural.evaluate(tiny_model(len(vocab), n_classes=2), neural.make_loader(
+        ids, neural.encode_labels(b77['category'], ['a', 'b'])), matrix)
+    assert result['n'] == 3 and math.isfinite(result['loss'])
+    with pytest.raises(KeyError):
+        neural.encode_labels(val['category'], ['a', 'b'])                    # OOS has no class id
+    oos_ids, _ = neural.encode_texts(val['text'], vocab)
+    with pytest.raises(AssertionError):
+        neural.evaluate(tiny_model(len(vocab), n_classes=2), neural.make_loader(oos_ids, [0, 1, 0, -1, -1]), matrix)
+
+
+# 7. Stopping rule
+
+def simulate(losses, max_epochs=30, patience=3, min_delta=0.001):
+    best, wait, best_epoch, waits = math.inf, 0, 0, []
+    for epoch, loss in enumerate(losses, start=1):
+        step = neural.stopping_rule(best, wait, loss, epoch, max_epochs, patience, min_delta)
+        if step['is_best']:
+            best_epoch = epoch
+        best, wait = step['best_loss'], step['wait']
+        waits.append(wait)
+        if step['stop']:
+            return {'best_epoch': best_epoch, 'stop_epoch': epoch, 'reason': step['reason'], 'waits': waits}
+    return {'best_epoch': best_epoch, 'stop_epoch': None, 'reason': None, 'waits': waits}
+
+
+def test_small_improvement_moves_best_but_not_patience():
+    out = simulate([1.0, 0.9995, 0.9991, 0.9990, 0.5])
+    assert out == {'best_epoch': 4, 'stop_epoch': 4, 'reason': 'patience', 'waits': [0, 1, 2, 3]}
+
+
+def test_stop_exactly_after_three_non_improving_epochs():
+    assert simulate([1.0, 0.9, 0.95, 0.96, 0.97, 0.1]) == {
+        'best_epoch': 2, 'stop_epoch': 5, 'reason': 'patience', 'waits': [0, 0, 1, 2, 3]}
+    # A real improvement resets the counter
+    out = simulate([1.0, 1.1, 1.2, 0.95, 1.3, 1.3, 1.3])
+    assert out['best_epoch'] == 4 and out['stop_epoch'] == 7 and out['waits'] == [0, 1, 2, 0, 1, 2, 3]
+
+
+def test_stop_at_max_epochs():
+    losses = [1.0 - 0.01 * k for k in range(40)]
+    assert simulate(losses) == {'best_epoch': 30, 'stop_epoch': 30, 'reason': 'max_epochs', 'waits': [0] * 30}
+
+
+def test_best_weights_are_a_deep_copy():
+    model = tiny_model(vocab_size=10)
+    before = model.fc.weight.detach().clone()
+    saved = neural.snapshot_weights(model)
+    reference = model.state_dict()                 # what a plain state_dict() would have kept
+    with torch.no_grad():
+        model.fc.weight.add_(1.0)
+    assert torch.equal(saved['fc.weight'], before)
+    assert not torch.equal(reference['fc.weight'], before)
+
+
+def tiny_training_setup(train, intents):
+    rows = train.groupby('category').head(3)
+    vocab = neural.build_vocab([neural.tokenize(t) for t in rows['text']])
+    ids, _ = neural.encode_texts(rows['text'], vocab)
+    labels = neural.encode_labels(rows['category'], intents)
+    val_rows = train.groupby('category').nth(5)
+    val_ids, _ = neural.encode_texts(val_rows['text'], vocab)
+    val_loader = neural.make_loader(val_ids, neural.encode_labels(val_rows['category'], intents))
+    matrix = neural.build_queue_matrix(intents, neural.QUEUES, neural.load_intent_map())
+    torch.manual_seed(0)
+    model = neural.MeanEmbeddingClassifier(len(vocab), 16, 77, 0.3)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
+    loaders = (neural.make_loader(ids, labels, shuffle=True), val_loader, neural.make_loader(val_ids[:5], [-1] * 5))
+    return model, optimizer, loaders, matrix
+
+
+def test_fit_model_restores_best_epoch_weights(train, intents, monkeypatch):
+    # Scripted validation losses make epoch 2 the best and stop at epoch 5 (three non-improving epochs).
+    # Real training still runs, so the weights change every epoch; each epoch's weights are recorded.
+    model, optimizer, (train_loader, val_loader, oos_loader), matrix = tiny_training_setup(train, intents)
+    scripted = iter([1.0, 0.8, 0.9, 0.95, 0.97, 0.5])
+    weights_by_epoch = []
+
+    def scripted_evaluate(m, loader, queue_matrix):
+        weights_by_epoch.append({k: v.detach().clone() for k, v in m.state_dict().items()})
+        return {'loss': next(scripted), 'acc': 0.0, 'queue_conf': 0.0, 'n': 1}
+
+    monkeypatch.setattr(neural, 'evaluate', scripted_evaluate)
+    result = neural.fit_model(model, optimizer, train_loader, val_loader, oos_loader, matrix, max_epochs=30)
+    assert result['best_epoch'] == 2 and result['stop_epoch'] == 5 and result['stop_reason'] == 'patience'
+    assert result['best_epoch'] < result['stop_epoch']
+    final = model.state_dict()
+    assert all(torch.equal(final[k], weights_by_epoch[1][k]) for k in final)            # epoch 2 weights
+    assert not torch.equal(final['fc.weight'], weights_by_epoch[4]['fc.weight'])       # not the last epoch's
+
+
+def test_fit_model_stops_on_non_finite_loss(train, intents, monkeypatch):
+    model, optimizer, (train_loader, val_loader, oos_loader), matrix = tiny_training_setup(train, intents)
+    monkeypatch.setattr(neural, 'evaluate', lambda m, loader, q: {'loss': float('nan'), 'acc': 0.0,
+                                                                   'queue_conf': 0.0, 'n': 1})
+    with pytest.raises(RuntimeError, match='non-finite loss'):
+        neural.fit_model(model, optimizer, train_loader, val_loader, oos_loader, matrix, max_epochs=3)
+
+
+# 8. Save, then load in a fresh process: identical probabilities
+
+LOAD_SCRIPT = """
+import sys, numpy as np
+sys.path.insert(0, 'src')
+import neural
+bundle = neural.load_saved_model(sys.argv[1], sys.argv[2])
+assert not bundle['model'].training
+texts = open(sys.argv[3], encoding='utf-8').read().split('\\n')
+probs = neural.queue_probabilities(bundle, texts)
+np.save(sys.argv[4], probs[neural.QUEUES].to_numpy())
+"""
+
+
+def test_save_and_load_in_fresh_process(train, intents, tmp_path):
+    torch.manual_seed(0)
+    rows = train.groupby('category').head(2)
+    vocab = neural.build_vocab([neural.tokenize(t) for t in rows['text']])
+    ids, _ = neural.encode_texts(rows['text'], vocab)
+    config = {'vocab_size': len(vocab), 'embed_dim': 8, 'n_classes': 77, 'dropout': 0.3}
+    model = neural.MeanEmbeddingClassifier(**config)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+    loader = neural.make_loader(ids, neural.encode_labels(rows['category'], intents), batch_size=16, shuffle=True)
+    for _ in range(2):
+        neural.train_one_epoch(model, loader, optimizer, nn.CrossEntropyLoss())
+    model_path, vocab_path = tmp_path / 'neural.pt', tmp_path / 'vocab.json'
+    vocab_sha = neural.save_vocab(vocab, vocab_path, len(rows))
+    neural.save_model(model_path, model, config, intents, neural.load_intent_map(), vocab_sha,
+                      {'partition_sha256': 'test', 'calib_ids_sha256': 'test'})
+
+    texts = ['my card has not arrived', "i don't recognise this payment", '', 'qwxz zzyy']
+    model.eval()
+    in_process = {'model': model, 'vocab': vocab, 'intents': intents, 'queues': neural.QUEUES,
+                  'queue_matrix': neural.build_queue_matrix(intents, neural.QUEUES, neural.load_intent_map())}
+    expected = neural.queue_probabilities(in_process, texts)
+    assert np.allclose(expected[neural.QUEUES].sum(axis=1), 1.0)
+    assert list(expected['all_unknown']) == [False, False, True, True]
+
+    text_file, out_file = tmp_path / 'texts.txt', tmp_path / 'probs.npy'
+    text_file.write_text('\n'.join(texts), encoding='utf-8')
+    subprocess.run([sys.executable, '-c', LOAD_SCRIPT, str(model_path), str(vocab_path), str(text_file),
+                    str(out_file)], check=True, cwd=ROOT)
+    assert np.array_equal(np.load(out_file), expected[neural.QUEUES].to_numpy())
+
+    # The checkpoint holds only plain types and tensors, and a different vocabulary file is refused
+    checkpoint = torch.load(model_path, weights_only=True)
+    assert checkpoint['vocab_sha256'] == vocab_sha and checkpoint['queues'] == neural.QUEUES
+    data = json.loads(vocab_path.read_text(encoding='utf-8'))
+    data['token_to_id']['extra'] = len(vocab)
+    vocab_path.write_text(json.dumps(data), encoding='utf-8')
+    with pytest.raises(ValueError, match='wrong vocabulary'):
+        neural.load_saved_model(model_path, vocab_path)
+
+
+# 9. Routing equals the baseline's rule
+
+@pytest.mark.parametrize('rule, rule_p', neural.FRAUD_RULES)
+def test_route_matches_baseline(rule, rule_p):
+    rng = np.random.default_rng(7)
+    probs = pd.DataFrame(rng.dirichlet(np.full(7, 0.4), size=2000), columns=neural.QUEUES)
+    probs['top_intent'] = 'x'                       # extra diagnostic columns must not matter
+    for threshold in neural.SWEEP_THRESHOLDS:
+        ours = neural.route(probs, threshold, rule, rule_p)
+        theirs = baseline.route(probs[neural.QUEUES], threshold, rule, rule_p)
+        assert ours.equals(theirs)
+
+
+def test_split_prediction_refuses_without_frozen_point(monkeypatch):
+    monkeypatch.setattr(settings, 'NEURAL_THRESHOLD', None)
+    with pytest.raises(SystemExit, match='not frozen'):
+        neural.frozen_point()
+
+
+# 10. The real saved model on awkward inputs (documents behaviour; skipped before training)
+
+@pytest.mark.skipif(not (ROOT / settings.NEURAL_MODEL).exists() or settings.NEURAL_THRESHOLD is None,
+                    reason='needs models/neural.pt and a frozen operating point')
+def test_real_model_decisions_on_awkward_inputs():
+    bundle = neural.load_saved_model()
+    texts = ['', '?', 'NA', 'qwxz zzyy']
+    probs = neural.queue_probabilities(bundle, texts)
+    routed = neural.route(probs, settings.NEURAL_THRESHOLD, settings.NEURAL_FRAUD_RULE, settings.NEURAL_FRAUD_RULE_P)
+    decisions = dict(zip(texts, routed))
+    # Ordinary route has no all_unknown guard (A2): "?" is a known token and is auto-routed by the normal rule;
+    # "" and an all-unknown message get the same bias-only probabilities, which fall below the threshold
+    assert decisions['?'] != 'HUMAN'
+    assert decisions[''] == 'HUMAN' and decisions['qwxz zzyy'] == 'HUMAN'
+    assert list(probs['all_unknown']) == [True, False, False, True]
+    assert np.allclose(probs[neural.QUEUES].iloc[0], probs[neural.QUEUES].iloc[3])     # same bias-only output
+    assert decisions['NA'] == 'HUMAN'          # "na" is a known (fitting-row) token, low confidence here
+
+
+# 11. Diagnostic inputs can never overwrite the frozen official files (checks run before any loading or writing)
+
+@pytest.mark.parametrize('extra', [[], ['--out', 'results/val/neural_probs.csv'],
+                                   ['--out', 'results/field/a_neural_probs.csv'], ['--out', 'results/val/neural_sweep.csv']])
+def test_probs_from_another_model_refuses_official_targets(tmp_path, extra):
+    args = neural.parse_args(['probs', '--split', 'val', '--model-dir', str(tmp_path)] + extra)
+    with pytest.raises(SystemExit, match='STOP'):
+        neural.cmd_probs(args)
+
+
+@pytest.mark.parametrize('extra', [[], ['--out', 'results/val/neural_sweep.csv'], ['--out', 'results/val/neural_probs.csv']])
+def test_sweep_of_other_probabilities_refuses_official_targets(tmp_path, extra):
+    args = neural.parse_args(['sweep', '--probs', str(tmp_path / 'p.csv')] + extra)
+    with pytest.raises(SystemExit, match='STOP'):
+        neural.cmd_sweep(args)
+
+
+def test_official_inputs_and_separate_outputs_are_allowed(tmp_path):
+    neural.check_probs_target(neural.parse_args(['probs', '--split', 'val']))
+    neural.check_probs_target(neural.parse_args(['probs', '--split', 'val', '--model-dir', 'models']))
+    neural.check_probs_target(neural.parse_args(['probs', '--split', 'val', '--model-dir', str(tmp_path),
+                                                 '--out', str(tmp_path / 'p.csv')]))
+    neural.check_sweep_target(neural.parse_args(['sweep']))
+    neural.check_sweep_target(neural.parse_args(['sweep', '--probs', str(tmp_path / 'p.csv'),
+                                                 '--out', str(tmp_path / 's.csv')]))

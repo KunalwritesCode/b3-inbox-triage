@@ -1,0 +1,57 @@
+{
+  "preset": {
+    "prep": "none",
+    "feat": "word12",
+    "C": 10,
+    "labels": "intent",
+    "cw": "none",
+    "min_df": 1,
+    "cal": "none",
+    "threshold": 0.55,
+    "fraud_rule": "to_fraud",
+    "fraud_rule_p": 0.3
+  },
+  "train_rows": 8003,
+  "validation_rows": 2100,
+  "in_scope_validation_rows": 2000,
+  "train_validation_normalised_overlap": 0,
+  "prediction_ids_unique_and_complete": true,
+  "stored_score_matches_official_rescore": true,
+  "cached_probabilities_reproduce_saved_predictions": true,
+  "saved_model_changed_decisions": 0,
+  "saved_model_max_probability_difference": 5.551115123125783e-16,
+  "saved_model_intent_accuracy": 0.8825,
+  "refit_changed_decisions": 0,
+  "refit_max_probability_difference": 9.527223454597333e-11,
+  "refit_intent_accuracy": 0.8825,
+  "refit_score": {
+    "n": 2100,
+    "auto": 1745,
+    "mis": 22,
+    "fraud": 160,
+    "fraud_missed": 0,
+    "oos": 100,
+    "oos_auto": 5,
+    "humans": 355,
+    "cost": 2447.62,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "versions": {
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "source_sha256": {
+    "data/splits/train.csv": "a92c167c0f57f4d1d92bc1ab0559a503eb42df8f499c6ab3db7c361befd94752",
+    "data/splits/val.csv": "f3039ebbdcf84a8ea351dcb94982fa282a4418b074f76fb5471d4c8cb8ca218e",
+    "client/intent_to_queue.csv": "19726de3ca2c6b3b02868ceee2436e4d97b488409ff673e042d2a5e7ac1d8ca8",
+    "src/baseline.py": "d11b05f2eca430acf857c29a45e4fb9e19c4b757a475111e59fb120e5c567c9d",
+    "client/accept.py": "fa581d6b57ab4b63da277d86d66a7e1cc04b002e622bdd4f6add9ba83cae3689"
+  }
+}

@@ -1,0 +1,490 @@
+# Tests for the pure parts of src/conformal.py: quantile, sets, gate, diagnostics, artifact handling.
+# Synthetic probability arrays only (no model, no real data); files are written only to pytest's tmp_path.
+# Run from the repository root:  python -m pytest tests/test_conformal.py -q
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import conformal as cf   # noqa: E402
+
+Q = cf.QUEUES            # ['FRAUD', 'CARDS', 'CHARGES', 'TRANSFERS', 'TOPUPS', 'ACCOUNT', 'CASH']
+
+
+def row(**probs):
+    # One probability row over the 7 queues; unspecified queues share the remaining mass equally
+    rest = [q for q in Q if q not in probs]
+    left = 1.0 - sum(probs.values())
+    return [probs.get(q, left / len(rest) if rest else 0.0) for q in Q]
+
+
+# 1. Scores
+
+def test_scores_are_one_minus_true_prob():
+    P = np.array([row(CARDS=0.7), row(FRAUD=0.4)])
+    s = cf.nonconformity_scores(P, [Q.index('CARDS'), Q.index('FRAUD')])
+    assert s == pytest.approx([0.3, 0.6])
+    assert s[0] == 1.0 - P[0, 1]          # bit-identical to the set expression
+
+
+def test_scores_reject_bad_input():
+    with pytest.raises(ValueError):
+        cf.nonconformity_scores(np.array([[0.5, np.nan, 0, 0, 0, 0, 0.5]]), [0])
+    with pytest.raises(ValueError):
+        cf.nonconformity_scores(np.array([row(CARDS=1.0)]), [7])
+
+
+# 2. Quantile and k
+
+@pytest.mark.parametrize("n, alpha, k", [
+    (999, 0.05, 950),    # (999+1)*(1-0.05) is exactly 950.0 even in floats; the real float trap is tested below
+    (19, 0.05, 19),
+    (18, 0.05, 19),      # k > n -> infinite qhat
+    (99, 0.1, 90),
+    (1000, 0.05, 951),   # ceil(1001 * 0.95) = ceil(950.95)
+    (9, 0.2, 8),
+    (0, 0.05, 1),
+])
+def test_k_formula_is_exact(n, alpha, k):
+    assert cf.conformal_k(n, alpha) == k
+
+
+def test_float_formula_would_be_wrong_somewhere():
+    # Documents why fractions are used. For alpha = 0.05 the float product happens to be exact in Python
+    # (1000 * (1 - 0.05) == 950.0), but other alphas hit the trap, e.g. n = 999, alpha = 0.059:
+    # (999 + 1) * (1 - 0.059) == 941.0000000000001 in floats, so a float ceil gives 942 instead of 941.
+    assert (999 + 1) * (1 - 0.059) > 941
+    assert math.ceil((999 + 1) * (1 - 0.059)) == 942
+    assert cf.conformal_k(999, 0.059) == 941
+    assert cf.conformal_k(249, 0.172) == 207      # float: 207.00000000000003 -> 208
+
+
+def test_quantile_small_known_arrays():
+    scores = [0.5, 0.1, 0.9, 0.3, 0.7, 0.2, 0.8, 0.4, 0.6]      # unsorted, n = 9
+    qhat, k, n = cf.conformal_quantile(scores, 0.2)              # k = ceil(10 * 0.8) = 8
+    assert (k, n) == (8, 9)
+    assert qhat == 0.8                                           # 8th smallest, no interpolation
+
+
+def test_quantile_n19_and_n18():
+    scores = np.linspace(0.0, 0.9, 19)
+    qhat, k, n = cf.conformal_quantile(scores, 0.05)
+    assert (k, n) == (19, 19) and qhat == scores.max()
+    qhat, k, n = cf.conformal_quantile(scores[:18], 0.05)
+    assert (k, n) == (19, 18) and math.isinf(qhat)
+
+
+def test_quantile_n999_uses_k950():
+    scores = np.arange(999) / 1000.0
+    rng = np.random.default_rng(0)
+    qhat, k, n = cf.conformal_quantile(rng.permutation(scores), 0.05)
+    assert k == 950 and qhat == scores[949]
+
+
+def test_quantile_ties():
+    # Sorted: 0.1, 0.2, 0.2, 0.2, 0.4, 0.6, 0.8 (tie block at ranks 2-4). n = 7, alpha = 0.4:
+    # k = ceil(8 * 0.6) = ceil(4.8) = 5 -> 0.4. Off by one would give 0.2 (k-1) or 0.6 (k+1), so it fails.
+    scores = [0.6, 0.2, 0.8, 0.2, 0.1, 0.4, 0.2]
+    qhat, k, n = cf.conformal_quantile(scores, 0.4)
+    ranked = sorted(scores)
+    assert (k, n) == (5, 7)
+    assert len({ranked[k - 2], ranked[k - 1], ranked[k]}) == 3        # the test discriminates k-1, k, k+1
+    assert qhat == 0.4
+    # k landing inside the tie block: n = 7, alpha = 0.5 -> k = 4 -> 0.2; every tied score is <= qhat
+    qhat, k, n = cf.conformal_quantile(scores, 0.5)
+    assert k == 4 and qhat == 0.2
+    assert sum(s <= qhat for s in scores) == 4
+
+
+def test_quantile_empty():
+    qhat, k, n = cf.conformal_quantile([], 0.05)
+    assert math.isinf(qhat) and n == 0
+
+
+def test_quantile_rejects_bad_alpha():
+    for a in (0, 1, -0.1, 1.5):
+        with pytest.raises(ValueError):
+            cf.conformal_quantile([0.1, 0.2], a)
+
+
+# 3. Prediction sets
+
+def test_set_inclusive_at_qhat():
+    P = np.array([row(CARDS=0.75, CHARGES=0.25, FRAUD=0.0)])
+    qhat = 1.0 - P[0, Q.index('CARDS')]                 # exactly CARDS's score
+    sets = cf.prediction_sets(P, qhat)
+    assert sets[0, Q.index('CARDS')]
+    assert sets[0].sum() == 1
+    assert cf.set_labels(sets) == ['CARDS']
+
+
+def test_calibration_point_at_qhat_is_in_its_own_set():
+    rng = np.random.default_rng(3)
+    P = rng.dirichlet(np.ones(7), size=50)
+    y = rng.integers(0, 7, size=50)
+    qhat, k, n = cf.conformal_quantile(cf.nonconformity_scores(P, y), 0.1)
+    sets = cf.prediction_sets(P, qhat)
+    covered = sets[np.arange(50), y]
+    assert covered.sum() >= k                           # at least the k smallest are covered
+
+
+def test_set_infinite_qhat_contains_all():
+    P = np.array([row(CARDS=1.0), row(FRAUD=0.3)])
+    sets = cf.prediction_sets(P, math.inf)
+    assert sets.all()
+    assert cf.set_labels(sets)[0] == '|'.join(Q)
+
+
+def test_set_empty_when_qhat_below_every_score():
+    P = np.array([row(CARDS=0.4, CHARGES=0.3)])           # smallest score 0.6
+    sets = cf.prediction_sets(P, 0.5)
+    assert sets.sum() == 0 and cf.set_labels(sets) == ['']
+
+
+def test_set_multi():
+    P = np.array([row(CARDS=0.45, CHARGES=0.45)])
+    sets = cf.prediction_sets(P, 0.6)
+    assert cf.set_labels(sets) == ['CARDS|CHARGES']
+
+
+# 4. Gate
+
+def one_hot(*queues):
+    s = np.zeros((1, 7), dtype=bool)
+    for q in queues:
+        s[0, Q.index(q)] = True
+    return s
+
+
+def test_gate_singleton_agreeing_routes():
+    assert list(cf.gate(one_hot('CARDS'), ['CARDS'], [False])) == ['CARDS']
+
+
+def test_gate_singleton_disagreeing_goes_human():
+    # fraud override routed to FRAUD but FRAUD is not in the set
+    assert list(cf.gate(one_hot('CARDS'), ['FRAUD'], [False])) == ['HUMAN']
+    # ordinary route said HUMAN (below threshold)
+    assert list(cf.gate(one_hot('CARDS'), ['HUMAN'], [False])) == ['HUMAN']
+
+
+def test_gate_empty_multi_unknown_go_human():
+    assert list(cf.gate(one_hot(), ['CARDS'], [False])) == ['HUMAN']
+    assert list(cf.gate(one_hot('CARDS', 'FRAUD'), ['CARDS'], [False])) == ['HUMAN']
+    assert list(cf.gate(one_hot('CARDS'), ['CARDS'], [True])) == ['HUMAN']
+
+
+def test_gate_batch_and_shape_check():
+    sets = np.vstack([one_hot('FRAUD'), one_hot('CASH'), one_hot('CASH', 'CARDS')])
+    out = cf.gate(sets, np.array(['FRAUD', 'CASH', 'CASH']), np.array([False, False, False]))
+    assert list(out) == ['FRAUD', 'CASH', 'HUMAN']
+    with pytest.raises(ValueError):
+        cf.gate(sets, ['FRAUD'], [False])
+
+
+# 5. Coverage on synthetic exchangeable data
+
+@pytest.mark.parametrize("alpha", [0.05, 0.1, 0.2])
+def test_empirical_coverage(alpha):
+    rng = np.random.default_rng(42)
+    n_cal, n_test = 1000, 20000
+    # A miscalibrated "model": true labels drawn from a sharper distribution than the reported probs
+    logits = rng.normal(size=(n_cal + n_test, 7)) * 2.0
+    P = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)
+    sharp = np.exp(2 * logits) / np.exp(2 * logits).sum(axis=1, keepdims=True)
+    y = np.array([rng.choice(7, p=p) for p in sharp])
+    qhat, k, n = cf.conformal_quantile(cf.nonconformity_scores(P[:n_cal], y[:n_cal]), alpha)
+    sets = cf.prediction_sets(P[n_cal:], qhat)
+    coverage = sets[np.arange(n_test), y[n_cal:]].mean()
+    assert coverage >= 1 - alpha - 0.025
+    assert coverage <= 1 - alpha + 1 / (n_cal + 1) + 0.025     # continuous scores: not wildly conservative
+
+
+# 6. Diagnostics
+
+def test_diagnostics_hand_built():
+    sets = np.vstack([one_hot('CARDS'),               # gold CARDS, covered, singleton, routed CARDS
+                      one_hot('CARDS', 'CHARGES'),    # gold CHARGES, covered, multi -> HUMAN
+                      one_hot(),                      # gold FRAUD, not covered, empty -> HUMAN
+                      one_hot('CASH'),                # gold OUT_OF_SCOPE, singleton, routed CASH (oos auto)
+                      one_hot('FRAUD', 'CARDS', 'CASH')])   # gold OUT_OF_SCOPE, multi -> HUMAN
+    gold = ['CARDS', 'CHARGES', 'FRAUD', 'OUT_OF_SCOPE', 'OUT_OF_SCOPE']
+    final = cf.gate(sets, ['CARDS', 'CHARGES', 'FRAUD', 'CASH', 'FRAUD'], [False] * 5)
+    assert list(final) == ['CARDS', 'HUMAN', 'HUMAN', 'CASH', 'HUMAN']
+    d = cf.diagnostics(sets, gold, final)
+    json.dumps(d, allow_nan=False)                    # JSON-safe
+    assert d['n_rows'] == 5 and d['n_in_scope'] == 3 and d['n_out_of_scope'] == 2
+    assert d['n_covered_in_scope'] == 2 and d['coverage_in_scope'] == pytest.approx(2 / 3, abs=1e-6)
+    assert d['per_queue']['CARDS'] == {'n': 1, 'covered': 1, 'coverage': 1.0, 'avg_set_size': 1.0,
+                                       'auto_routed': 1, 'auto_correct': 1}
+    assert d['per_queue']['FRAUD']['coverage'] == 0.0
+    assert d['per_queue']['TOPUPS']['coverage'] is None and d['per_queue']['TOPUPS']['n'] == 0
+    assert d['avg_set_size_in_scope'] == pytest.approx(1.0)          # (1 + 2 + 0) / 3
+    assert d['avg_set_size_all'] == pytest.approx(7 / 5)
+    assert (d['singleton_rate'], d['empty_rate'], d['multi_rate']) == (0.4, 0.2, 0.4)
+    assert d['oos_set_size_distribution'] == {'0': 0, '1': 1, '2': 0, '3': 1, '4': 0, '5': 0, '6': 0, '7': 0}
+    assert d['n_auto_routed'] == 2 and d['automation_rate'] == 0.4
+    assert d['oos_auto_routed'] == 1 and d['misrouted_in_scope'] == 0 and d['fraud_missed'] == 0
+
+
+def test_confidences():
+    P = np.array([row(CARDS=0.8), row(CARDS=0.5, FRAUD=0.2)])
+    conf = cf.confidences(P, ['CARDS', 'HUMAN'])
+    assert conf == pytest.approx([0.8, 0.5])
+
+
+def test_check_predictions():
+    import pandas as pd
+    good = pd.DataFrame({'id': ['a', 'b'], 'queue': ['CARDS', 'HUMAN']})
+    cf.check_predictions(good, ['a', 'b'])
+    with pytest.raises(ValueError):
+        cf.check_predictions(good, ['b', 'a'])
+    with pytest.raises(ValueError):
+        cf.check_predictions(pd.DataFrame({'id': ['a', 'a'], 'queue': ['CARDS', 'CARDS']}), ['a', 'a'])
+    with pytest.raises(ValueError):
+        cf.check_predictions(pd.DataFrame({'id': ['a'], 'queue': ['OUT_OF_SCOPE']}), ['a'])
+
+
+# 7. Artifact round trip and compatibility
+
+POLICY = {'threshold': 0.5, 'fraud_rule': 'to_human', 'fraud_rule_p': 0.2, 'status': 'diagnostic_fallback'}
+BUNDLE = {'model_sha256': 'm' * 64, 'vocab_sha256': 'v' * 64, 'map_sha256': 'p' * 64,
+          'queues': list(Q), 'partition_sha256': 'x' * 64, 'calib_ids_sha256': 'c' * 64}
+
+
+def make_artifact(qhat=0.42):
+    return {'alpha': 0.05, 'qhat': qhat, 'n': 1000, 'k': 951, 'queues': list(Q), 'policy': dict(POLICY),
+            'model_sha256': BUNDLE['model_sha256'], 'vocab_sha256': BUNDLE['vocab_sha256'],
+            'map_sha256': BUNDLE['map_sha256'], 'partition_sha256': BUNDLE['partition_sha256'],
+            'calib_ids_sha256': BUNDLE['calib_ids_sha256']}
+
+
+def test_artifact_round_trip_finite(tmp_path):
+    p = tmp_path / 'conformal.json'
+    cf.write_artifact(p, make_artifact(0.42))
+    raw = json.loads(p.read_text())
+    assert raw['qhat'] == 0.42 and raw['qhat_is_infinite'] is False
+    art = cf.read_artifact(p)
+    assert art['qhat'] == 0.42
+    assert cf.check_compatibility(art, BUNDLE, POLICY, alpha=0.05, queues=Q)
+
+
+def test_artifact_round_trip_infinite(tmp_path):
+    p = tmp_path / 'conformal.json'
+    cf.write_artifact(p, make_artifact(math.inf))
+    text = p.read_text()
+    assert 'Infinity' not in text
+    raw = json.loads(text)
+    assert raw['qhat'] is None and raw['qhat_is_infinite'] is True
+    art = cf.read_artifact(p)
+    assert math.isinf(art['qhat'])
+    assert cf.prediction_sets(np.array([row(CARDS=1.0)]), art['qhat']).all()
+
+
+def test_artifact_inconsistent_qhat_rejected(tmp_path):
+    p = tmp_path / 'conformal.json'
+    p.write_text(json.dumps({'qhat': 0.3, 'qhat_is_infinite': True}))
+    with pytest.raises(ValueError):
+        cf.read_artifact(p)
+    p.write_text(json.dumps({'qhat': None, 'qhat_is_infinite': False}))
+    with pytest.raises(ValueError):
+        cf.read_artifact(p)
+
+
+@pytest.mark.parametrize("field, value", [
+    ('model_sha256', 'other'), ('vocab_sha256', 'other'), ('map_sha256', 'other'),
+    ('partition_sha256', 'other'), ('calib_ids_sha256', 'other'),
+    ('queues', list(reversed(Q))), ('alpha', 0.1),
+    ('policy.threshold', 0.55), ('policy.fraud_rule', 'to_fraud'), ('policy.fraud_rule_p', 0.3),
+    ('policy.status', 'qualifying'),
+])
+def test_compatibility_rejects_each_mismatch(field, value):
+    art = make_artifact()
+    if field.startswith('policy.'):
+        art['policy'][field.split('.')[1]] = value
+    else:
+        art[field] = value
+    with pytest.raises(ValueError, match=field.split('.')[-1]):
+        cf.check_compatibility(art, BUNDLE, POLICY, alpha=0.05, queues=Q)
+
+
+def test_compatibility_rejects_settings_side_changes():
+    art = make_artifact()
+    with pytest.raises(ValueError, match='alpha'):
+        cf.check_compatibility(art, BUNDLE, POLICY, alpha=0.1, queues=Q)
+    with pytest.raises(ValueError, match='threshold'):
+        cf.check_compatibility(art, BUNDLE, {**POLICY, 'threshold': 0.6}, alpha=0.05, queues=Q)
+    with pytest.raises(ValueError, match='queues'):
+        cf.check_compatibility(art, {**BUNDLE, 'queues': list(reversed(Q))}, POLICY, alpha=0.05, queues=Q)
+
+
+def test_cli_parses():
+    assert cf.parse_args(['calibrate']).command == 'calibrate'
+    assert cf.parse_args(['predict', '--split', 'field_a']).split == 'field_a'
+    with pytest.raises(SystemExit):
+        cf.parse_args(['predict', '--split', 'test'])
+
+
+# 8. Gate changes, text statistics, and "NA" texts surviving CSV reading
+
+def test_gate_changes_counts():
+    sets = np.vstack([one_hot('CARDS'),            # ordinary CARDS -> CARDS (unchanged)
+                      one_hot('CARDS'),            # ordinary FRAUD (override) -> HUMAN: singleton disagrees
+                      one_hot(),                   # ordinary CASH -> HUMAN: empty set
+                      one_hot('CASH', 'CARDS'),    # ordinary CASH -> HUMAN: multi set
+                      one_hot('TOPUPS'),           # ordinary TOPUPS but all unknown -> HUMAN
+                      one_hot('ACCOUNT')])         # ordinary HUMAN -> HUMAN (unchanged)
+    ordinary = ['CARDS', 'FRAUD', 'CASH', 'CASH', 'TOPUPS', 'HUMAN']
+    unknown = [False, False, False, False, True, False]
+    final = cf.gate(sets, ordinary, unknown)
+    c = cf.gate_changes(sets, ordinary, final, unknown)
+    json.dumps(c, allow_nan=False)
+    assert c['n_changed'] == 4 and c['queue_to_human'] == 4 and c['other'] == 0
+    assert c['queue_to_human_reasons'] == {'all_unknown': 1, 'empty_set': 1, 'multi_set': 1,
+                                           'singleton_disagrees': 1}
+    assert c['ordinary_auto_routed'] == 5 and c['final_auto_routed'] == 1
+
+
+def test_gate_changes_flags_other():
+    # A hypothetical final that differs from the ordinary route in a non queue->HUMAN way is counted as 'other'
+    c = cf.gate_changes(one_hot('CARDS'), ['HUMAN'], ['CARDS'], [False])
+    assert c['other'] == 1 and c['queue_to_human'] == 0
+
+
+def test_text_stats():
+    s = cf.text_stats([2, 4, 6, 0, 8], [0, 1, 0, 1, 8], [False, False, False, True, True])
+    json.dumps(s, allow_nan=False)
+    assert s['n'] == 5 and s['tokens_mean'] == 4.0 and s['tokens_median'] == 4.0 and s['tokens_max'] == 8
+    assert s['tokens_p95'] == pytest.approx(7.6)
+    assert s['unknown_token_rate'] == pytest.approx(10 / 20)
+    assert s['messages_with_unknown'] == 3 and s['all_unknown_count'] == 2
+    assert cf.text_stats([], [], []) == {'n': 0}
+
+
+def test_calibration_rows_keep_na_text(tmp_path, monkeypatch):
+    # Synthetic files only: "NA" and "null" must stay text, not become NaN
+    train = tmp_path / 'train.csv'
+    train.write_text("id,text,category,queue\nt1,NA,x,CARDS\nt2,null,y,FRAUD\nt3,hello,z,CASH\n")
+    part = tmp_path / 'partition.csv'
+    part.write_text("id,partition\nt1,calib\nt2,calib\nt3,fit\n")
+    monkeypatch.setattr(cf.settings, 'TRAIN', str(train))
+    monkeypatch.setattr(cf.settings, 'NEURAL_PARTITION', str(part))
+    calib, calib_hash = cf.load_calibration_rows()
+    assert calib['id'].tolist() == ['t1', 't2']
+    assert calib['text'].tolist() == ['NA', 'null']
+    assert calib_hash == cf.sha256_text("t1\nt2")
+
+
+# 9. Integration: calibrate() and predict() end to end on a tiny fake model, files in tmp_path only.
+#    The fake `neural` module reads probabilities from the text itself, e.g. "CARDS 0.62 FRAUD 0.35"
+#    (unnamed queues share what is left); "NA" means CASH 0.95; "zzz" is an all-unknown message.
+
+def fake_probs_row(text):
+    if text == 'NA':
+        text = 'CASH 0.95'
+    if text == 'zzz':
+        return [1 / 7] * 7, True
+    parts = text.split()
+    named = {parts[i]: float(parts[i + 1]) for i in range(0, len(parts), 2)}
+    return row(**named), False
+
+
+def make_fake_neural(bundle, seen):
+    import hashlib
+    import types
+    import pandas as pd
+    import baseline
+
+    fake = types.ModuleType('neural')
+    fake.load_saved_model = lambda model_path, vocab_path: dict(bundle)
+    fake.sha256_file = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    fake.route = baseline.route           # same semantics as neural.route (tested equal in tests/test_neural.py)
+
+    def queue_probabilities(b, texts):
+        seen.extend(texts)
+        rows, flags = zip(*[fake_probs_row(t) for t in texts])
+        out = pd.DataFrame(list(rows), columns=Q)
+        out['n_tokens'] = [len(t.split()) for t in texts]
+        out['n_unknown'] = [len(t.split()) if f else 0 for t, f in zip(texts, flags)]
+        out['all_unknown'] = list(flags)
+        return out
+    fake.queue_probabilities = queue_probabilities
+    return fake
+
+
+def test_calibrate_and_predict_end_to_end(tmp_path, monkeypatch, capsys):
+    # Calibration rows: true-queue probabilities 0.95 ... 0.4 -> scores 0.05 ... 0.6; alpha 0.2 -> k = 8 -> qhat 0.4
+    calib_p = [0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.4]
+    lines = ["id,text,category,queue"]
+    lines += [f"c{i},CARDS {p},x,CARDS" for i, p in enumerate(calib_p)]
+    lines += ["f1,FIT_ONLY 1.0,x,CARDS"]                      # a fitting row: must never reach the model
+    (tmp_path / 'train.csv').write_text("\n".join(lines) + "\n")
+    (tmp_path / 'partition.csv').write_text(
+        "id,partition\n" + "".join(f"c{i},calib\n" for i in range(len(calib_p))) + "f1,fit\n")
+    (tmp_path / 'val.csv').write_text(
+        "id,text,category,queue\n"
+        "v1,CARDS 0.9,x,CARDS\n"              # singleton {CARDS}, ordinary CARDS -> CARDS
+        "v2,CHARGES 0.55,x,CHARGES\n"         # score 0.45 > qhat: empty set, ordinary CHARGES -> HUMAN
+        "v3,zzz,out_of_scope,OUT_OF_SCOPE\n"  # all unknown, uniform: empty set, ordinary HUMAN
+        "v4,NA,x,CASH\n"                      # "NA" must stay text -> CASH 0.95 -> CASH
+        "v5,FRAUD 0.65,x,FRAUD\n"             # singleton {FRAUD}, ordinary FRAUD -> FRAUD
+        "v6,CARDS 0.62 FRAUD 0.35,x,CARDS\n") # set {CARDS}; to_human rule sends ordinary to HUMAN -> HUMAN
+    (tmp_path / 'neural.pt').write_bytes(b'fake model')
+    (tmp_path / 'vocab.json').write_text('{}')
+
+    for name, value in {'NEURAL_THRESHOLD': 0.5, 'NEURAL_FRAUD_RULE': 'to_human', 'NEURAL_FRAUD_RULE_P': 0.3,
+                        'NEURAL_POLICY_STATUS': 'diagnostic_fallback', 'CONFORMAL_ALPHA': 0.2,
+                        'TRAIN': str(tmp_path / 'train.csv'), 'NEURAL_PARTITION': str(tmp_path / 'partition.csv'),
+                        'NEURAL_MODEL': str(tmp_path / 'neural.pt'), 'NEURAL_VOCAB': str(tmp_path / 'vocab.json'),
+                        'CONFORMAL_ARTIFACT': str(tmp_path / 'models' / 'conformal.json'),
+                        'NEURAL_RESULTS': str(tmp_path / 'results_neural')}.items():
+        monkeypatch.setattr(cf.settings, name, value)
+    monkeypatch.setattr(cf, 'SPLITS', {'val': {'gold': str(tmp_path / 'val.csv'), 'dir': str(tmp_path / 'out'),
+                                               'name': 'neural_conformal'}})
+
+    bundle = {'queues': list(Q), 'model_sha256': cf.hashlib.sha256(b'fake model').hexdigest(),
+              'vocab_sha256': cf.hashlib.sha256(b'{}').hexdigest(), 'map_sha256': 'm' * 64,
+              'partition_sha256': cf.hashlib.sha256((tmp_path / 'partition.csv').read_bytes()).hexdigest(),
+              'calib_ids_sha256': cf.sha256_text("\n".join(sorted(f"c{i}" for i in range(len(calib_p)))))}
+    seen = []
+    monkeypatch.setitem(sys.modules, 'neural', make_fake_neural(bundle, seen))
+
+    # Calibrate: only calibration rows reach the model; qhat is the 8th smallest score
+    cf.calibrate()
+    assert seen == [f"CARDS {p}" for p in calib_p] and 'FIT_ONLY 1.0' not in seen
+    art = cf.read_artifact(tmp_path / 'models' / 'conformal.json')
+    assert (art['n'], art['k']) == (9, 8) and art['qhat'] == 1.0 - 0.6
+    assert art['policy_status'] == 'diagnostic_fallback' and art['alpha'] == 0.2
+    summary = json.loads((tmp_path / 'results_neural' / 'conformal_calibration.json').read_text())
+    assert summary['per_queue_counts']['CARDS'] == 9 and summary['calibration_text_stats']['n'] == 9
+
+    # Calibrating again overwrites, with a notice showing old and new qhat
+    capsys.readouterr()
+    cf.calibrate()
+    out = capsys.readouterr().out
+    assert 'NOTICE: overwriting existing' in out and 'old qhat' in out and 'new qhat' in out
+
+    # Predict: sets, gate, files, and the unchanged client scorer
+    cf.predict('val')
+    pred = pd.read_csv(tmp_path / 'out' / 'neural_conformal.csv', keep_default_na=False)
+    assert pred['queue'].tolist() == ['CARDS', 'HUMAN', 'HUMAN', 'CASH', 'FRAUD', 'HUMAN']
+    sets = pd.read_csv(tmp_path / 'out' / 'neural_conformal_sets.csv', keep_default_na=False)
+    assert sets['set'].tolist() == ['CARDS', '', '', 'CASH', 'FRAUD', 'CARDS']
+    assert sets['ordinary_queue'].tolist() == ['CARDS', 'CHARGES', 'HUMAN', 'CASH', 'FRAUD', 'HUMAN']
+    diag = json.loads((tmp_path / 'out' / 'neural_conformal_diagnostics.json').read_text())
+    assert diag['gate_changes']['n_changed'] == 1 and diag['gate_changes']['queue_to_human_reasons']['empty_set'] == 1
+    assert diag['policy_status'] == 'diagnostic_fallback' and diag['coverage_in_scope'] == 0.8
+    scored = json.loads((tmp_path / 'out' / 'neural_conformal.json').read_text())
+    assert (scored['n'], scored['auto'], scored['humans'], scored['mis']) == (6, 3, 3, 0)
+
+    # A changed policy in settings makes the artifact incompatible: predict stops
+    monkeypatch.setattr(cf.settings, 'NEURAL_THRESHOLD', 0.6)
+    with pytest.raises(SystemExit, match='threshold'):
+        cf.predict('val')

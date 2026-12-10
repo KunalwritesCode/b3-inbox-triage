@@ -1,0 +1,75 @@
+{
+  "reference_77_class": {
+    "gold": "data/splits/val.csv",
+    "pred": "results/val/neural/mean/predictions.csv",
+    "commit": "3819914",
+    "n": 2100,
+    "auto": 1590,
+    "mis": 16,
+    "fraud": 160,
+    "fraud_missed": 1,
+    "oos": 100,
+    "oos_auto": 10,
+    "humans": 510,
+    "cost": 4171.43,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "cost_only_78_class": {
+    "gold": "data/splits/val.csv",
+    "pred": "results/val/neural/mean_oos/predictions.csv",
+    "commit": "3819914",
+    "n": 2100,
+    "auto": 1604,
+    "mis": 30,
+    "fraud": 160,
+    "fraud_missed": 0,
+    "oos": 100,
+    "oos_auto": 10,
+    "humans": 496,
+    "cost": 3405.71,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "selected_78_class": {
+    "gold": "data/splits/val.csv",
+    "pred": "results/val/neural/mean_oos/predictions.csv",
+    "commit": "3819914",
+    "n": 2100,
+    "auto": 1532,
+    "mis": 12,
+    "fraud": 160,
+    "fraud_missed": 0,
+    "oos": 100,
+    "oos_auto": 6,
+    "humans": 568,
+    "cost": 3474.29,
+    "terms": {
+      "Fraud messages auto-routed to a wrong queue": true,
+      "Out-of-scope messages auto-routed": true,
+      "Misroutes among auto-routed messages": true,
+      "Messages auto-routed": true,
+      "Cost per 1,000 messages": true
+    },
+    "all_terms_pass": true
+  },
+  "selection": "Cheapest passing candidate satisfying the reference OOS-improvement/fraud/cost criteria; policy criterion refinement disclosed after first validation sweep.",
+  "common_selected_policy": {
+    "threshold": 0.95,
+    "fraud_rule": "none",
+    "fraud_rule_p": 0.0
+  },
+  "adoption_criteria_met": true
+}

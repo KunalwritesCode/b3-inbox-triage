@@ -1,0 +1,3 @@
+model,best_epoch,stop_epoch,best_val_loss,intent_accuracy,parameters,seconds,fraud_missed,oos_auto,misroute_pct,automation_pct,cost,all_terms_pass,passing_points,threshold,fraud_rule,fraud_rule_p,status
+mean_30,30,30,0.5531456664800644,0.851,268069,4.23,1,9,1.2202562538133008,78.04761904761905,3967.62,True,9,0.9,none,0.0,qualifying
+mean_current,41,44,0.5277547348737717,0.8545,268069,7.0,1,10,1.0062893081761006,75.71428571428571,4171.43,True,4,0.95,none,0.0,qualifying
