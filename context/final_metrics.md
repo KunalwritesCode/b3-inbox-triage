@@ -1,0 +1,340 @@
+# Final metrics: every system on every set, in one place
+
+As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copied from a result file, and the file is named beside it. For the definitions, the PRD's earlier targets and the history of every change, see `context/baseline/metrics.md`.
+
+**Where the numbers come from**
+
+| Files | Written by | Commit stamped in the file |
+|---|---|---|
+| `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `7b03258`, but the DEC-014 code is not committed yet. Rerun after committing to correct the stamp; the numbers will not change |
+| `results/train/*` | `python src/train_metrics.py` (new, 11 Dec), scored by `client/accept.py` | Same as above |
+| `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
+| `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
+| `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
+| Neural: `results/val/neural/*`, `results/neural/*` | `src/neural.py` on branch `feat/neural-model` (pull request #19, **not merged**) | `3819914` |
+| First setting (DEC-007) | `results/val/baseline.json`, `results/field/a_baseline.json` **as committed at `7b03258`** | `bd643c3` |
+
+---
+
+## 1. The bar: the bank's limits and costs
+
+**Costs:** a correct auto-route costs Rs 0; a hand-over to a person costs Rs 12; a misroute costs Rs 40; a fraud message in a non-fraud queue costs Rs 40 + Rs 2,000 = Rs 2,040.
+
+| Term | Bank's limit (frozen test) | Scaled to training (639 fraud) | Scaled to validation | Scaled to field A | PRD target on validation |
+|---|---|---|---|---|---|
+| T1 Fraud auto-routed to a wrong queue | ≤ 4 of 240 (1.67%) | ≤ 10 of 639 | ≤ 2 of 160 | ≤ 1 of 90 | ≤ 2 of 160 |
+| T2 Out-of-scope auto-routed | ≤ 30 of 300 (10%) | — (none in training) | ≤ 10 of 100 | — (none in field A) | ≤ 8 of 100 |
+| T3 Misroutes among auto-routed | ≤ 3% | ≤ 3% | ≤ 3% | ≤ 3% | ≤ 2.5% |
+| T4 Messages auto-routed | ≥ 70% | ≥ 70% | ≥ 70% | ≥ 70% | ≥ 72.5% |
+| T5 Cost per 1,000 messages | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 | ≤ Rs 10,000 |
+
+The PRD targets are those in `docs/PRD.md` "Success measures", revised Fri 11 Dec. The field A fraud rule for choosing models is relative: no more than the DEC-014 baseline's 3 of 90 (`docs/DECISIONS.md` DEC-014).
+
+## 2. The data sets
+
+| Set | File | Messages | Fraud | Out-of-scope | Labels | Use |
+|---|---|---|---|---|---|---|
+| Training | `data/splits/train.csv` | 8,003 | 639 | 0 | 77 intents → 7 queues | Fit every model |
+| Validation | `data/splits/val.csv` | 2,100 (2,000 Banking77 + 100 out-of-scope, DEC-008) | 160 | 100 (4.8%) | 77 intents + out-of-scope | Choose setups and operating points |
+| Out-of-scope for training | `data/oos_train.csv` | 100 | 0 | 100 | — | Only the 12 `intent_oos` grid runs and the neural `mean_oos` model |
+| Field sample A | `data/field_a.csv` | 360 | 90 | 0 | 7 queues | Reject setups; not an independent test of the pick |
+| Field sample B | `data/field_b.csv` | **0** (header only) | — | — | — | Not collected |
+| Frozen test | `data/frozen_test.csv` | 3,380 | 240 | 300 (8.9%) | 7 queues + out-of-scope | **Not run** (runs once at `v1-freeze`) |
+
+Queue mix:
+
+| Queue | Training | Validation | Field A | Frozen test |
+|---|---:|---:|---:|---:|
+| CHARGES | 2,048 | 512 | 30 | 680 |
+| CARDS | 1,912 | 478 | 180 | 840 |
+| TRANSFERS | 1,127 | 282 | 30 | 400 |
+| TOPUPS | 951 | 237 | 0 | 360 |
+| ACCOUNT | 811 | 202 | 30 | 360 |
+| FRAUD | 639 | 160 | 90 | 240 |
+| CASH | 515 | 129 | 0 | 200 |
+| OUT_OF_SCOPE | 0 | 100 | 0 | 300 |
+| **Total** | 8,003 | 2,100 | 360 | 3,380 |
+
+---
+
+## 3. Headline: every system on every set
+
+**Bold** marks a term that fails the bank's limit on that set.
+
+| System | Set | Fraud missed | Out-of-scope auto-routed | Misroutes among auto-routed | Auto-routed | Hand-overs | Cost per 1,000 | Bank's terms | Source |
+|---|---|---|---|---|---|---|---|---|---|
+| Everything to a person | Validation | 0 of 160 | 0 of 100 | — | **0%** | 2,100 | **Rs 12,000** | Fail (T4, T5) | By definition |
+| Keyword router (the bank's) | Training | **209 of 639** | — | **1,422 of 6,198 (22.9%)** | 77.4% | 1,805 | **Rs 62,044** | Fail (T1, T3, T5) | `results/train/keyword.json` |
+| | Validation | **64 of 160** | 2 of 100 | **353 of 1,572 (22.5%)** | 74.9% | 528 | **Rs 70,693** | Fail (T1, T3, T5) | `results/val/keyword.json` |
+| | Field A | **26 of 90** | — | **30 of 261 (11.5%)** | 72.5% | 99 | **Rs 151,078** | Fail (T1, T3, T5) | `results/field/a_keyword.json` |
+| **Baseline, DEC-014** (char 2–5-grams, C = 5, threshold 0.50, `to_human` 0.1) | Training | 0 of 639 | — | 19 of 7,752 (0.25%) | 96.9% | 251 | Rs 471 | Pass | `results/train/baseline.json` |
+| | **Validation** | **0 of 160** → pass | 4 of 100 | 24 of 1,822 (1.32%) | 86.8% | 278 | **Rs 2,046** → pass | **Pass** | `results/val/baseline.json` |
+| | Field A | **3 of 90** | — | **13 of 194 (6.7%)** | **53.9%** | 166 | **Rs 23,644** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` |
+| First setting, DEC-007 (word 1–2-grams, C = 10, 0.55, `to_fraud` 0.3), superseded | Validation | 0 of 160 | 5 of 100 | 22 of 1,745 (1.26%) | 83.1% | 355 | Rs 2,448 | Pass | `results/val/baseline.json` at `7b03258` |
+| | Field A | **5 of 90** | — | **15 of 166 (9.0%)** | **46.1%** | 194 | **Rs 35,911** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` at `7b03258` |
+| Closest alternative (word 1-grams + char 2–5-grams, C = 3, 0.55, `to_human` 0.2) | Validation | 0 of 160 | 4 of 100 | 0.83% | 86.2% | — | Rs 1,943 | Pass | `results/val/grid/models.csv` |
+| | Field A | **3 of 90** | — | **5.9%** | **52.2%** | — | **Rs 23,622** | Fail (all four) | same |
+| Neural `mean_oos` (mean of word embeddings plus an out-of-scope class, threshold 0.95, no fraud rule), PR #19 | Validation | 0 of 160 | 6 of 100 | 12 of 1,532 (0.78%) | 73.0% | 568 | Rs 3,474 | Pass | `results/val/neural/mean_oos/score.json` (branch) |
+| Neural `mean` (no out-of-scope class, threshold 0.95), PR #19 | Validation | 1 of 160 | 10 of 100 (at the limit) | 16 of 1,590 (1.01%) | 75.7% | 510 | Rs 4,171 | Pass | `results/val/neural/mean/score.json` (branch) |
+
+**Against the PRD's targets on validation:**
+- **Pass:** the DEC-014 baseline, the first setting, the closest alternative and neural `mean_oos` (72.95% auto-routed against a target of 72.5%).
+- **Fail:** neural `mean` (10 out-of-scope messages against a target of 8) and the keyword router.
+
+**What the table says:**
+
+- **On validation the DEC-014 baseline is the cheapest system that has been scored and reviewed.** It costs Rs 2,046 per 1,000, against Rs 3,474 for the best neural model and Rs 70,693 for the bank's keyword router.
+- **Nothing passes on field A.** Every system fails at least the fraud, misroute and cost terms. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
+- **Training against validation:**
+  - The baseline is far more confident on training (96.9% auto-routed, Rs 471) than on validation (86.8%, Rs 2,046). That gap is the expected fit to training data, and validation is the number to quote.
+  - The keyword router has no training, so its training and validation numbers are about the same (Rs 62,044 against Rs 70,693).
+
+---
+
+## 4. Model fit: training against validation
+
+### 4.1 The DEC-014 baseline
+
+Source: `results/train/baseline_fit.json`.
+
+| | Training (8,003) | Validation, Banking77 part (2,000) | Gap |
+|---|---|---|---|
+| Intent accuracy (77 intents) | 98.40% | 89.25% | 9.15 points |
+| Log loss (77 intents) | 0.2794 | 0.5646 | ×2.0 |
+| Queue routing cost per 1,000 | Rs 471 | Rs 2,046 (2,100 messages, including out-of-scope) | ×4.3 |
+
+### 4.2 Across the 94 grid models
+
+Source: `results/val/grid/models.csv`.
+
+| | Minimum | Median | Maximum |
+|---|---|---|---|
+| Training intent accuracy | 96.6% | 99.75% | 100% |
+| Validation intent accuracy | 87.1% | 89.8% | 90.85% |
+| Validation cost per 1,000 (at each model's cheapest passing point) | Rs 1,659 | Rs 1,982 | Rs 3,621 |
+| Field A fraud missed (of 90) | 2 | 8 | 20 |
+
+Four setups compared:
+
+| Setup | Training intent accuracy | Validation intent accuracy |
+|---|---|---|
+| DEC-014 baseline (char 2–5, C = 5) | 98.4% | 89.25% |
+| Closest alternative (word 1 + char 2–5, C = 3) | 98.94% | 90.0% |
+| First setting (word 1–2, C = 10) | 99.91% | 88.25% |
+| Validation-cheapest (word 1–2 + char 2–5, C = 80) | 100% | 90.1% |
+
+The mean training accuracy rises with C, from 98.8% at C = 3 to 99.95% at C = 80, while validation stays between 89.4% and 89.8%. A higher C fits the training data more closely and does not help on held-out messages.
+
+### 4.3 Neural models (PR #19, not merged)
+
+Sources: `results/neural/{mean,mean_oos}/run.json` and `loss.csv` on `feat/neural-model`.
+
+| | `mean_oos` | `mean` |
+|---|---|---|
+| Classes | 78 (77 intents + out-of-scope) | 77 |
+| Training rows | 8,103 (8,003 + 100 out-of-scope) | 8,003 |
+| Parameters | 286,234 | 268,069 |
+| Stopping rule | Early stopping, patience 3, maximum 60 epochs | Same |
+| Best epoch / stopped at | 34 / 37 | 41 / 44 |
+| Training loss at the best epoch | 0.291 | 0.253 |
+| Validation loss at the best epoch | 0.646 (2,100 rows) | 0.528 |
+| Validation intent accuracy (2,000 Banking77) | 86.45% | 85.45% |
+| Sanity check: overfit 100 messages | 100% in 15 epochs | — |
+| Operating point | 0.95, no fraud rule | 0.95, no fraud rule |
+| Training time | 5.7 s | — |
+
+The neural losses use different classes and rows from the baseline's log loss, so the two are not directly comparable. Compare them on intent accuracy and on the routing table in section 3.
+
+---
+
+## 5. Operating points of the DEC-014 baseline
+
+Source: `results/val/baseline_sweep.csv`. It covers 14 thresholds × 7 fraud rules, 98 points, all on validation. **43 of the 98 pass all five of the bank's terms.**
+
+| Threshold | Fraud rule | Auto-routed | Misroutes | Fraud missed | Out-of-scope | Cost per 1,000 | Pass |
+|---|---|---|---|---|---|---|---|
+| **0.50** | **`to_human` 0.1 (chosen)** | 86.8% | 1.32% | 0 | 4 | **Rs 2,046** | Yes |
+| 0.45 | `to_human` 0.1 | 88.6% | 1.99% | 0 | 6 | Rs 2,076 | Yes |
+| 0.55 | `to_human` 0.1 | 84.5% | 1.01% | 0 | 2 | Rs 2,200 | Yes |
+| 0.60 | `to_human` 0.1 | 81.8% | 0.70% | 0 | 2 | Rs 2,411 | Yes |
+| 0.55 | `to_fraud` 0.3 (the first setting's rule) | 86.8% | 1.32% | 1 | 3 | Rs 2,998 | Yes |
+| 0.50 | none | 88.1% | 1.46% | 2 | 4 | Rs 3,853 | Yes, at the fraud limit |
+| 0.70 | none | 75.7% | 0.63% | 1 | 2 | Rs 4,063 | Yes |
+| 0.40 | none | 92.1% | 2.90% | **5** | **11** | Rs 6,777 | No |
+| 0.80 | none | **65.8%** | 0.29% | 0 | 2 | Rs 4,179 | No |
+
+## 6. The grid: how the setup was chosen
+
+Sources: `results/val/grid/models.csv`; `context/baseline/baseline_grid.md`.
+
+- **94 models**, each scored at 126 operating points (11,844 points). The grid's pass or fail agrees with the client's `verdicts()` on every point.
+- **All 94** pass the bank's five terms on validation at their own cheapest point.
+- **Field A fraud filter:** how many models survive at each limit.
+
+  | At most this many misses (of 90) | Models kept |
+  |---|---|
+  | 1 (the bank's rate) | 0 |
+  | 2 | 1 |
+  | **3 (the rule since DEC-014)** | **7** |
+  | 5 (the rule in run 1) | 23 |
+
+- **The choice:** among the survivors, the simplest setup within Rs 200 of the cheapest. That is the DEC-014 baseline, Rs 103 more than the closest alternative, which needs a second vectorizer.
+
+| Alternative not chosen | Validation cost | Field A fraud missed | Why not |
+|---|---|---|---|
+| Word 1-grams + char 2–5-grams, C = 3 | Rs 1,943 | 3 | Second vectorizer for a gain inside the noise (about 5 misroutes) |
+| Word 1–2-grams + char 2–5-grams, C = 80 | Rs 1,659 | 16 | Fails on field A; 10 of 100 out-of-scope |
+| Balanced class weights (12 setups) | Rs 1,823 to Rs 1,949 | 9 to 13 | Fails on field A |
+| Sigmoid calibration of the pick | Rs 2,408 | 8 | Fails on field A |
+| Lemmatized word 1–2 + char 3–5, C = 5 | Rs 1,954 | 5 | 8 of 100 out-of-scope |
+| First setting at its own cheapest point (0.45, `to_human` 0.1) | Rs 2,385 | 4 | 2.05% misroutes, 10 of 100 out-of-scope |
+
+---
+
+## 7. Confusion matrices
+
+Rows are the true queue; columns are the decision. **Bold** is a correct auto-route, `·` is zero, and HUMAN is a hand-over. Every matrix is written by `python src/confusion.py`, which checks its counts against the client's `metrics()`.
+
+### 7.1 DEC-014 baseline: training (n = 8,003)
+
+Source: `results/train/baseline_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **606** | · | · | · | · | · | · | 33 | 639 |
+| CARDS | · | **1,866** | 1 | · | 1 | · | · | 44 | 1,912 |
+| CHARGES | 1 | 2 | **1,983** | 3 | 1 | · | 2 | 56 | 2,048 |
+| TRANSFERS | · | 2 | 3 | **1,095** | 2 | · | · | 25 | 1,127 |
+| TOPUPS | · | · | · | 1 | **924** | · | · | 26 | 951 |
+| ACCOUNT | · | · | · | · | · | **787** | · | 24 | 811 |
+| CASH | · | · | · | · | · | · | **472** | 43 | 515 |
+| **Total** | 607 | 1,870 | 1,987 | 1,099 | 928 | 787 | 474 | 251 | 8,003 |
+
+### 7.2 DEC-014 baseline: validation (n = 2,100)
+
+Source: `results/val/baseline_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **132** | · | · | · | · | · | · | 28 | 160 |
+| CARDS | · | **445** | 1 | · | 2 | · | · | 30 | 478 |
+| CHARGES | · | 2 | **469** | 1 | · | · | 1 | 39 | 512 |
+| TRANSFERS | · | · | 2 | **255** | 1 | · | · | 24 | 282 |
+| TOPUPS | · | 1 | · | 1 | **209** | · | · | 26 | 237 |
+| ACCOUNT | 1 | · | · | 1 | 1 | **184** | · | 15 | 202 |
+| CASH | 2 | 1 | 1 | 1 | · | · | **104** | 20 | 129 |
+| OUT_OF_SCOPE | 1 | · | 1 | · | · | 2 | · | 96 | 100 |
+| **Total** | 136 | 449 | 474 | 259 | 213 | 186 | 105 | 278 | 2,100 |
+
+### 7.3 DEC-014 baseline: field A (n = 360)
+
+Source: `results/field/a_baseline_confusion.csv`. Field A has no TOPUPS, CASH or out-of-scope messages.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **35** | 1 | · | 1 | · | 1 | · | 52 | 90 |
+| CARDS | · | **118** | · | 1 | · | 3 | · | 58 | 180 |
+| CHARGES | · | · | **15** | · | · | · | · | 15 | 30 |
+| TRANSFERS | · | · | · | **13** | · | · | · | 17 | 30 |
+| ACCOUNT | 1 | 1 | · | 3 | 1 | · | · | 24 | 30 |
+| **Total** | 36 | 120 | 15 | 18 | 1 | 4 | 0 | 166 | 360 |
+
+None of the 30 ACCOUNT messages is routed correctly: 24 go to a person and 6 to a wrong queue.
+
+### 7.4 First setting, DEC-007: validation (n = 2,100)
+
+Source: `results/val/baseline_confusion.csv` at `7b03258`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **147** | · | · | · | · | · | · | 13 | 160 |
+| CARDS | · | **436** | 2 | · | 1 | · | · | 39 | 478 |
+| CHARGES | 3 | 3 | **449** | 2 | · | · | 1 | 54 | 512 |
+| TRANSFERS | · | · | 1 | **227** | · | · | · | 54 | 282 |
+| TOPUPS | · | 1 | · | 1 | **200** | · | · | 35 | 237 |
+| ACCOUNT | · | · | · | · | · | **170** | · | 32 | 202 |
+| CASH | 2 | · | · | · | · | · | **94** | 33 | 129 |
+| OUT_OF_SCOPE | 1 | · | · | · | · | 4 | · | 95 | 100 |
+| **Total** | 153 | 440 | 452 | 230 | 201 | 174 | 95 | 355 | 2,100 |
+
+### 7.5 First setting, DEC-007: field A (n = 360)
+
+Source: `results/field/a_baseline_confusion.csv` at `7b03258`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **38** | 1 | 1 | 3 | · | · | · | 47 | 90 |
+| CARDS | · | **94** | · | 3 | 1 | · | · | 82 | 180 |
+| CHARGES | · | 1 | **11** | · | · | · | · | 18 | 30 |
+| TRANSFERS | · | · | · | **8** | · | · | · | 22 | 30 |
+| ACCOUNT | · | 1 | · | 3 | 1 | · | · | 25 | 30 |
+| **Total** | 38 | 97 | 12 | 17 | 2 | 0 | 0 | 194 | 360 |
+
+### 7.6 Keyword router: training (n = 8,003)
+
+Source: `results/train/keyword_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **242** | 110 | 28 | 1 | · | · | 70 | 188 | 639 |
+| CARDS | 8 | **1,420** | 25 | 61 | 115 | 3 | 18 | 262 | 1,912 |
+| CHARGES | 5 | 128 | **853** | 247 | 89 | · | 243 | 483 | 2,048 |
+| TRANSFERS | · | 3 | 2 | **861** | 21 | 1 | 6 | 233 | 1,127 |
+| TOPUPS | · | 16 | 1 | 20 | **635** | 8 | 98 | 173 | 951 |
+| ACCOUNT | 2 | 43 | · | 4 | 1 | **327** | 2 | 432 | 811 |
+| CASH | 1 | 36 | 1 | 5 | · | · | **438** | 34 | 515 |
+| **Total** | 258 | 1,756 | 910 | 1,199 | 861 | 339 | 875 | 1,805 | 8,003 |
+
+### 7.7 Keyword router: validation (n = 2,100)
+
+Source: `results/val/keyword_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **59** | 21 | 13 | 2 | · | · | 28 | 37 | 160 |
+| CARDS | · | **357** | 6 | 19 | 22 | 1 | 7 | 66 | 478 |
+| CHARGES | · | 37 | **231** | 54 | 16 | · | 56 | 118 | 512 |
+| TRANSFERS | · | 3 | 1 | **207** | 2 | · | 3 | 66 | 282 |
+| TOPUPS | · | 7 | 1 | 5 | **165** | 1 | 20 | 38 | 237 |
+| ACCOUNT | 1 | 10 | · | 2 | · | **91** | 1 | 97 | 202 |
+| CASH | · | 7 | 2 | 3 | · | · | **109** | 8 | 129 |
+| OUT_OF_SCOPE | · | 1 | · | · | · | · | 1 | 98 | 100 |
+| **Total** | 60 | 443 | 254 | 292 | 205 | 93 | 225 | 528 | 2,100 |
+
+### 7.8 Keyword router: field A (n = 360)
+
+Source: `results/field/a_keyword_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **22** | 23 | 3 | · | · | · | · | 42 | 90 |
+| CARDS | · | **166** | · | 2 | · | · | · | 12 | 180 |
+| CHARGES | · | 1 | **29** | · | · | · | · | · | 30 |
+| TRANSFERS | · | · | · | **14** | · | · | · | 16 | 30 |
+| ACCOUNT | 1 | · | · | · | · | · | · | 29 | 30 |
+| **Total** | 23 | 190 | 32 | 16 | 0 | 0 | 0 | 99 | 360 |
+
+---
+
+## 8. Not measured yet
+
+| Metric | Why not | When |
+|---|---|---|
+| Every system on the frozen test | It runs once per system at the `v1-freeze` tag | Stage 4 |
+| Field sample B, and its two-labeller agreement (percent and Cohen's kappa) | `data/field_b.csv` has only its header | After collection |
+| Neural models on field A | PR #19 writes field A results only in its archive folders | After #19 merges |
+| Neural against the DEC-014 baseline | PR #19 compares against the first setting (Rs 2,448), not Rs 2,046 | After #19 merges |
+| Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
+
+## 9. Reproduce
+
+```
+python src/keyword_router.py      # keyword router: validation and field A
+python src/baseline.py            # DEC-014 baseline: model, validation and field A
+python src/sweep.py               # 98 operating points on validation
+python src/chart.py               # results/val/tradeoff.png
+python src/confusion.py           # confusion matrices, validation and field A
+python src/train_metrics.py       # training-set scores and fit (results/train/)
+python src/confusion.py --gold data/splits/train.csv --pred results/train/baseline.csv
+python src/confusion.py --gold data/splits/train.csv --pred results/train/keyword.csv
+```

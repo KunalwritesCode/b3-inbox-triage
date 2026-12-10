@@ -65,29 +65,29 @@ Why a margin at all: the limits are judged once on a frozen test with a differen
 
 ## A: Alternatives. Eliminated one at a time, with a number
 
-All numbers are on validation including the 100 out-of-scope messages (2,100 messages), at the operating point named. They reproduce on `dev` with `python src/keyword_router.py`, `python src/baseline.py` and `python src/sweep.py` (rerun on Thu 10 Dec at `c4852a4`: predictions and sweep identical to the committed files).
+All numbers are on validation including the 100 out-of-scope messages (2,100 messages), at the operating point named. They reproduce with `python src/keyword_router.py`, `python src/baseline.py` and `python src/sweep.py`. The baseline row is the setup in `src/settings.py` since DEC-014 (rerun Fri 11 Dec; identical to the grid's row for that setup in `results/val/grid/models.csv`).
 
 | Option | What it is | Evidence for | Evidence against | The deciding number | Verdict and date |
 |---|---|---|---|---|---|
 | Send everything to a person | Today's process | No wrong calls | Nothing is automated | 0% auto-routed; cost is exactly Rs 12,000 per 1,000, and the term says below | Eliminated, 8 Dec |
 | The bank's keyword router | `client/keyword_rules.csv`, first match wins | 74.9% auto-routed; 2 of 100 out-of-scope auto-routed | It fails the fraud and misroute terms | 64 of 160 fraud messages auto-routed to a wrong queue; Rs 70,693 per 1,000 (`results/val/keyword.json`) | Eliminated, 8 Dec |
-| TF-IDF plus logistic regression | `src/baseline.py` | At threshold 0.55 with the fraud rule `to_fraud` at 0.3: 0 of 160 fraud missed, 5 of 100 out-of-scope auto-routed, 1.3% misroutes, 83.1% auto-routed | Needs a threshold; 38 of 98 swept operating points pass all five terms. The grid (`results/val/grid/models.csv`) found cheaper setups: Rs 2,046 (character 2–5-grams) and Rs 1,943 (word 1-grams plus character 2–5-grams) | Rs 2,448 per 1,000 (`results/val/baseline_sweep.csv`) | Kept as candidate, 8 Dec; which setup ships is open (issue A2 in `context/baseline/issues.md`) |
-| PyTorch classifier | `src/neural.py`, in pull request #19 (not yet merged) | #19 reports Rs 3,474 per 1,000 on validation; not yet reviewed | Its numbers compare against the original baseline (Rs 2,448), not the setup still to be chosen | To be compared with the baseline, each at its own operating point, once #19 is reviewed and merged | Open |
+| TF-IDF plus logistic regression | `src/baseline.py`, character 2–5-grams, C = 5 | At threshold 0.50 with the fraud rule `to_human` at 0.1: 0 of 160 fraud missed, 4 of 100 out-of-scope auto-routed, 1.32% misroutes, 86.8% auto-routed | Needs a threshold; 43 of 98 swept operating points pass all five terms (`results/val/baseline_sweep.csv`). On field A it misses 3 of 90 fraud messages and auto-routes only 53.9% | Rs 2,046 per 1,000 (`results/val/baseline.json`), against Rs 2,448 for the first setting (DEC-007) | Kept as candidate; setup chosen 11 Dec (DEC-014) |
+| PyTorch classifier | `src/neural.py`, in pull request #19 (not yet merged) | #19 reports Rs 3,474 per 1,000 on validation; not yet reviewed | Its numbers compare against the first baseline setting (Rs 2,448), not the DEC-014 setup (Rs 2,046) | To be compared with the baseline, each at its own operating point, once #19 is reviewed and merged | Open |
 
 ## G: Guardrails. When the system refuses and hands over
 
 | Condition | What happens | The test that proves it |
 |---|---|---|
 | Empty or whitespace-only message | HUMAN | `route_message()` in `src/keyword_router.py` already does this; `tests/test_predict.py` covers the saved-model command in `src/predict.py` |
-| A message that is not about banking | HUMAN, because the top queue falls below the threshold | out-of-scope rows in `data/oos_val.csv`: 5 of 100 slip through at the candidate point, so this guardrail is not yet strong enough to promise |
+| A message that is not about banking | HUMAN, because the top queue falls below the threshold | out-of-scope rows in `data/oos_val.csv`: 4 of 100 slip through at the DEC-014 point, so this guardrail is not yet strong enough to promise |
 | Top queue probability below the threshold | HUMAN | `src/sweep.py` rows: every threshold is scored by the client's scorer |
-| Fraud probability at or above the fraud rule's minimum | FRAUD queue, never a non-fraud queue | `fraud_missed` in the sweep table; 0 of 160 at the candidate point |
+| Fraud probability at least 0.1 while the top queue is not FRAUD | HUMAN, never a non-fraud queue (fraud rule `to_human`, DEC-014) | `fraud_missed` in the sweep table; 0 of 160 at the DEC-014 point |
 | Nonsense such as `asdfgh` | HUMAN | `tests/test_predict.py` |
 | Saved model missing | The command stops with a message and never guesses | `tests/test_predict.py` |
 
 ## E: Evidence that would change the decision
 
-1. **Fraud.** If, at the chosen operating point, more than 2 of 160 validation fraud messages go to a non-fraud queue, or more than 3% of the 90 fraud messages in field sample A do, we refuse to ship that operating point. Client term: fraud auto-routed to a wrong queue. Sets: validation and `data/field_a.csv`.
+1. **Fraud.** If, at the chosen operating point, more than 2 of 160 validation fraud messages go to a non-fraud queue, or more field A fraud messages do than the 3 of 90 of the DEC-014 setup, we refuse to ship that operating point. The field A check is relative: against the bank's own rate (4 of 240, so 1 of 90) every model we have fails, and we report that as a limitation rather than a pass (DEC-014; every miss is a "freeze my account" message). Client term: fraud auto-routed to a wrong queue. Sets: validation and `data/field_a.csv`.
 2. **Out-of-scope.** If more than 10% of out-of-scope messages are auto-routed on validation with `oos_val.csv` included, we refuse to ship it. Client term: out-of-scope auto-routed.
 3. **Real writing.** If misroutes among auto-routed messages on field sample B are more than double the validation rate, we do not claim the third client claim and we write it as a limitation. With 40 messages this is a warning, not proof.
 
@@ -95,7 +95,7 @@ All numbers are on validation including the 100 out-of-scope messages (2,100 mes
 
 | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|
-| Closed 9 Dec: validation had no out-of-scope messages | Done | Done | `data/oos_val.csv` added to `data/splits/val.csv` (2,100 messages) and every result rerun. DEC-008, which records it, is still to be written | Data and Evaluation Owner |
+| Closed 9 Dec: validation had no out-of-scope messages | Done | Done | `data/oos_val.csv` added to `data/splits/val.csv` (2,100 messages) and every result rerun. Recorded in DEC-008 | Data and Evaluation Owner |
 | Out-of-scope is measured on only 100 validation messages | Medium | High: 4 or 5 of 100 on validation is consistent with anywhere from about 5 to 30 of 300 on the frozen test | Prefer setups with the fewest out-of-scope auto-routed; report the count with this caveat | Baseline and Operating-Point Owner |
 | `main` still holds the starter, and the daily PM check reads `main` (still true on Thu 10 Dec) | High | Medium: the PM reports nothing done | Reviewed pull request from `dev` into `main` | Whole team |
 | The neural model is in pull request #19, not yet reviewed or merged, and compares against the original baseline | High | High: the three-system table needs it | Settle the baseline setup first, then review and merge #19 with the comparison redone | Neural Model Owner |

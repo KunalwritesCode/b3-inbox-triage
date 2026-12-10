@@ -45,8 +45,9 @@ def test_feature_sets_match_grid():
     assert settings.FEATURE_SETS == grid.FEATURES
 
 
-def test_settings_default_is_original_preset():
-    assert baseline.settings_config() == settings.PRESETS['original']
+def test_settings_default_is_grid_pick():
+    # DEC-014: the grid's pick is THE baseline
+    assert baseline.settings_config() == settings.PRESETS['grid_pick']
 
 
 @pytest.mark.parametrize('key', GRID_KEYS)
@@ -114,7 +115,7 @@ def test_resolve_overrides_and_tag():
     cfg, tag = baseline.resolve(baseline.parse_args(['--preset', 'grid_alt', '--threshold', '0.6', '--tag', 'x']))
     assert cfg['threshold'] == 0.6 and cfg['feat'] == 'word11+char25' and tag == 'x'
     cfg, tag = baseline.resolve(baseline.parse_args([]))
-    assert cfg == settings.PRESETS['original'] and tag == ''
+    assert cfg == settings.PRESETS['grid_pick'] and tag == ''
 
 
 def test_default_output_paths_unchanged():
@@ -122,3 +123,13 @@ def test_default_output_paths_unchanged():
     assert paths['model'] == Path(settings.BASELINE_MODEL)
     assert paths['val_probs'] == Path(settings.VAL_RESULTS) / 'baseline_probs.csv'
     assert paths['fa_pred'] == Path(settings.FIELD_RESULTS) / 'a_baseline.csv'
+
+
+def test_chosen_confidence_follows_the_routed_queue():
+    # Issue C2: after a fraud override the confidence is P(FRAUD), not the top queue's probability
+    probs = pd.DataFrame([{**{q: 0.0 for q in settings.QUEUES}, 'CARDS': 0.7, 'FRAUD': 0.3},
+                          {**{q: 0.0 for q in settings.QUEUES}, 'CARDS': 0.4, 'TOPUPS': 0.35, 'FRAUD': 0.25}])
+    queue = pd.Series(['FRAUD', 'HUMAN'])
+    assert baseline.chosen_confidence(probs, queue).tolist() == [0.3, 0.4]
+    routed = baseline.route(probs, 0.55, 'to_fraud', 0.3)
+    assert routed.tolist() == ['FRAUD', 'HUMAN']
