@@ -2,6 +2,8 @@
 
 Reviewer: Kunal Pidiha (Product and Field Owner). Reviewed: branch `dev` at `c728c37`, all 16 pull requests, `Build_3_Milestone_Tracker.xlsx`.
 
+**Update, 10 Dec evening:** §7 answers Rohit's question about where `context/baseline/issues.md` has been addressed. It checks every issue against `dev` at `c4852a4` and the open neural PR #19.
+
 How it was checked: every number marked **verified** was rerun from a clean copy of `dev` (Python 3, scikit-learn 1.x, CPU) and compared with the committed file. Numbers not marked come from the committed files as they are.
 
 ---
@@ -198,3 +200,71 @@ He is the only member who has delivered every Stage 1 and Stage 2 item his role 
 5. Rohit + Mohit: tag 30 misroutes in `docs/ERROR_SHEET.csv`, then do one measured change.
 6. Merge `dev` → `main` through a reviewed PR. Nitya then runs the frozen test once per system and tags `v1-freeze`.
 7. Every member fills their `CONTRIBUTIONS.md` block. Kunal fills the README verdict table and limitations.
+
+---
+
+## 7. Status of `context/baseline/issues.md` (reply to Rohit, 10 Dec evening)
+
+Rohit asked where `issues.md` has been addressed. Almost none of it has. §1–6 above summarised the list; they did not resolve it. Every issue below was checked against `dev` at `c4852a4` and against the open neural PR #19 (`feat/neural-model` at `3edbaa0`).
+
+**Scorecard:** 2 done, 2 half done, 21 open, 1 not checkable (B10 is in a private file).
+
+### 7.1 Done
+
+| # | Issue | Evidence |
+|---|---|---|
+| E1 | Commit the follow-up fixes | `9e72ef1`, `9645da7` |
+| E2 | Push the branch and open pull requests | PRs #9–#17. The named reviewer is still missing: no PR has a review. |
+
+### 7.2 Half done
+
+| # | Issue | What is left |
+|---|---|---|
+| C1 | Code still runs the original baseline | `baseline.py` trains any grid setup, but `src/settings.py` still holds word 1–2-grams, C = 10, threshold 0.55, `to_fraud` 0.3 |
+| D1 | No neural model | PR #19 adds one, but it is not reviewed or merged, so `src/neural.py` is not on `dev` |
+
+### 7.3 Still open
+
+| # | Gap, as checked on `dev` | Owner |
+|---|---|---|
+| **A1** | Three field A fraud limits (1, 2 or 5 of 90); `src/grid.py:57` still uses 5 | Team |
+| **A2** | No choice between the grid pick (Rs 2,046) and the closest alternative (Rs 1,943) | Rohit |
+| **A3** | DEC-007 is still a draft at the old setting, and no replacement entry exists | Rohit, Kunal reviews |
+| B1 | `docs/PRD.md:47` says validation has 2,000 rows and no out-of-scope messages | Kunal |
+| B2 | `docs/DECISIONS.md:58` (DEC-001) says validation has 2,000 rows | Nitya |
+| B3 | DEC-007 counts the 100 out-of-scope messages twice | Rohit |
+| **B4** | DEC-008 is cited but missing; PR #19 numbers from DEC-009, so the gap stays | Nitya |
+| B5 | `docs/DECISIONS.md:62` says `keyword_router.py` cites DEC-006; it does not | Rohit |
+| B6–B9 | `docs/PRD.md` lines 68 (commit `544836c` and `baseline.py run` do not exist), 74 ("33 of 84"; it is 38 of 98), 75 (neural row reads as decided), 98 (closed risk still listed as open) | Kunal |
+| B11 | `results/README.md:3` still says every number is written by `accept.py` | Rohit |
+| C2 | Confidence is wrong after a fraud override (`src/baseline.py:234`) | Rohit |
+| C3 | No "freeze my account" guard and no change request to the client | Rohit, Kunal |
+| C4 | The variant table in `baseline_choice.md` has no committed script | Rohit |
+| C5 | The grid keeps duplicate lemma + character runs and allows 10 of 100 out-of-scope | Rohit |
+| D2 | No `src/predict.py` | Kunal |
+| D3 | `data/field_b.csv` is a header only | Kunal + all |
+| D4 | No `video/main.mp4` | Nitya + all |
+| D5 | The README has 19 placeholders left | Kunal |
+
+### 7.4 Why `docs/DECISIONS.md` cannot be updated properly yet
+
+1. **The baseline entry waits on a chain:** A1 (field A limit), then A2 (which setup), then C1 (switch `settings.py` and rerun), then one new entry replacing DEC-007 that also fixes B3. Until then, the only baseline entry is a draft for a setup nobody plans to ship.
+2. **The numbering is broken:** DEC-008 is missing (B4), the DEC-006 note is wrong (B5), and PR #19 continues from DEC-009.
+3. **The neural entries point at the old baseline:** DEC-009 to DEC-013 in PR #19 compare against Rs 2,447.62. If A2 switches the baseline, those comparisons go stale. Settle A2 before #19 merges, or redo the comparison after.
+4. **No entry is reviewed:** every row in the index says "Reviewed by: Pending".
+
+### 7.5 New gaps in PR #19 (neural)
+
+- **The policy was chosen after seeing results.** DEC-013 fixed an adoption rule before training. The first run failed it (10 of 100 out-of-scope auto-routed). A different, non-cheapest policy was then picked from the same run. The entry must say this plainly, or the choice must be re-made on a rule fixed in advance.
+- **The comparison isn't like for like.** DEC-009 trains on 7,003 messages against the baseline's 8,003.
+- **Wording.** DEC-013 says "at the user's request", which reads as chat text, not a team decision. Reword it.
+- **Merge conflict risk.** PR #19 edits `src/settings.py`, and so will C1.
+
+### 7.6 Order to close them
+
+1. A 15-minute call: settle A1 and A2.
+2. Rohit: C1 (switch and rerun), then the DEC-007 replacement (A3 + B3 + B5). Kunal reviews.
+3. Nitya: DEC-008 (fixes B2 and B4).
+4. Mohit: rebase PR #19 onto the new baseline and fix the §7.5 points. Then two reviewers, then merge.
+5. Kunal, in parallel: one PR for B1 and B6–B9, then D2 (`predict.py`).
+6. Rohit: C2 before `predict.py` ships. C3 as the Stage 4 "one change". B11, C4 and C5 when time allows.
