@@ -10,6 +10,7 @@ You write all of it. No model code is supplied. The layout below is a suggestion
 | `neural.py` | Neural Model Owner | Train a PyTorch text classifier, log train and validation loss every epoch, apply the stopping rule, save the best model and its vocabulary | R3, R4 |
 | `predict.py` | Product and Field Owner | Route one message from the command line with a saved model and its operating point, without retraining; print the queue or HUMAN and the confidence; send empty or nonsense input to HUMAN | R7, D1 to D3 |
 | `chart.py` (or similar) | Baseline and Operating-Point Owner | Regenerate the threshold trade-off chart from saved results with one command | R4, D5 |
+| `confusion.py` | Baseline and Operating-Point Owner | Write a confusion matrix (true queue against the seven queues or HUMAN) as CSV and PNG for the keyword router and the baseline on validation and field A, or for any `--gold`/`--pred` pair; stop if its counts differ from `metrics()` | R2 |
 
 ## Rules for this folder
 
