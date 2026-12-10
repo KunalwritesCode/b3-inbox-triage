@@ -1,0 +1,124 @@
+Lemmatized texts read from results\val\grid\cache_lemma.csv
+Accuracy backfill: 94 models to refit
+  [1/94] s1|none|word11|C=3|intent|cw=none|min_df=1|cal=none  train 97.14%  val 88.1%
+  [2/94] s1|none|word11|C=5|intent|cw=none|min_df=1|cal=none  train 98.38%  val 88.65%
+  [3/94] s1|none|word11|C=10|intent|cw=none|min_df=1|cal=none  train 99.34%  val 88.9%
+  [4/94] s1|none|word11|C=20|intent|cw=none|min_df=1|cal=none  train 99.63%  val 88.9%
+  [5/94] s1|none|word11|C=40|intent|cw=none|min_df=1|cal=none  train 99.78%  val 88.85%
+  [6/94] s1|none|word11|C=80|intent|cw=none|min_df=1|cal=none  train 99.88%  val 88.5%
+  [7/94] s1|none|word12|C=5|intent|cw=none|min_df=1|cal=none  train 99.71%  val 87.8%
+  [8/94] s1|none|word12|C=3|intent|cw=none|min_df=1|cal=none  train 98.98%  val 87.1%
+  [9/94] s1|none|word12|C=10|intent|cw=none|min_df=1|cal=none  train 99.91%  val 88.25%
+  [10/94] s1|none|word12|C=20|intent|cw=none|min_df=1|cal=none  train 99.96%  val 88.55%
+  [11/94] s1|none|word12|C=40|intent|cw=none|min_df=1|cal=none  train 99.98%  val 88.65%
+  [12/94] s1|none|word12|C=80|intent|cw=none|min_df=1|cal=none  train 99.99%  val 88.3%
+  [13/94] s1|none|char25|C=3|intent|cw=none|min_df=1|cal=none  train 97.0%  val 89.25%
+  [14/94] s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none  train 98.4%  val 89.25%
+  [15/94] s1|none|char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.36%  val 89.35%
+  [16/94] s1|none|char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.75%  val 89.15%
+  [17/94] s1|none|char25|C=40|intent|cw=none|min_df=1|cal=none  train 99.84%  val 89.0%
+  [18/94] s1|none|char25|C=80|intent|cw=none|min_df=1|cal=none  train 99.94%  val 88.85%
+  [19/94] s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none  train 98.94%  val 90.0%
+  [20/94] s1|none|word11+char25|C=5|intent|cw=none|min_df=1|cal=none  train 99.45%  val 89.9%
+  [21/94] s1|none|word11+char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.74%  val 89.8%
+  [22/94] s1|none|word11+char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.88%  val 89.55%
+  [23/94] s1|none|word11+char25|C=40|intent|cw=none|min_df=1|cal=none  train 99.95%  val 89.35%
+  [24/94] s1|none|word11+char25|C=80|intent|cw=none|min_df=1|cal=none  train 99.98%  val 89.15%
+  [25/94] s1|none|word12+char25|C=3|intent|cw=none|min_df=1|cal=none  train 99.64%  val 90.05%
+  [26/94] s1|none|word12+char25|C=5|intent|cw=none|min_df=1|cal=none  train 99.89%  val 90.25%
+  [27/94] s1|none|word12+char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.95%  val 90.15%
+  [28/94] s1|none|word12+char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.98%  val 90.2%
+  [29/94] s1|none|word12+char25|C=40|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.1%
+  [30/94] s1|none|word12+char25|C=80|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.1%
+  [31/94] s1|none|word12+char35|C=3|intent|cw=none|min_df=1|cal=none  train 99.6%  val 90.2%
+  [32/94] s1|none|word12+char35|C=5|intent|cw=none|min_df=1|cal=none  train 99.89%  val 90.3%
+  [33/94] s1|lemma|word11|C=3|intent|cw=none|min_df=1|cal=none  train 96.6%  val 88.6%
+  [34/94] s1|lemma|word11|C=5|intent|cw=none|min_df=1|cal=none  train 97.83%  val 88.75%
+  [35/94] s1|lemma|word11|C=10|intent|cw=none|min_df=1|cal=none  train 98.88%  val 88.9%
+  [36/94] s1|none|word12+char35|C=10|intent|cw=none|min_df=1|cal=none  train 99.96%  val 90.2%
+  [37/94] s1|lemma|word11|C=20|intent|cw=none|min_df=1|cal=none  train 99.38%  val 88.95%
+  [38/94] s1|lemma|word11|C=40|intent|cw=none|min_df=1|cal=none  train 99.64%  val 89.05%
+  [39/94] s1|none|word12+char35|C=20|intent|cw=none|min_df=1|cal=none  train 99.99%  val 90.35%
+  [40/94] s1|lemma|word11|C=80|intent|cw=none|min_df=1|cal=none  train 99.78%  val 88.9%
+  [41/94] s1|lemma|word12|C=3|intent|cw=none|min_df=1|cal=none  train 98.78%  val 88.85%
+  [42/94] s1|none|word12+char35|C=40|intent|cw=none|min_df=1|cal=none  train 99.99%  val 90.15%
+  [43/94] s1|lemma|word12|C=5|intent|cw=none|min_df=1|cal=none  train 99.51%  val 89.45%
+  [44/94] s1|none|word12+char35|C=80|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.15%
+  [45/94] s1|lemma|word12|C=10|intent|cw=none|min_df=1|cal=none  train 99.88%  val 89.7%
+  [46/94] s1|lemma|word12|C=20|intent|cw=none|min_df=1|cal=none  train 99.91%  val 89.95%
+  [47/94] s1|lemma|word12|C=40|intent|cw=none|min_df=1|cal=none  train 99.95%  val 90.2%
+  [48/94] s1|lemma|word12|C=80|intent|cw=none|min_df=1|cal=none  train 99.96%  val 90.15%
+  [49/94] s1|lemma|char25|C=3|intent|cw=none|min_df=1|cal=none  train 97.0%  val 89.25%
+  [50/94] s1|lemma|char25|C=5|intent|cw=none|min_df=1|cal=none  train 98.4%  val 89.25%
+  [51/94] s1|lemma|char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.36%  val 89.35%
+  [52/94] s1|lemma|char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.75%  val 89.15%
+  [53/94] s1|lemma|char25|C=40|intent|cw=none|min_df=1|cal=none  train 99.84%  val 89.0%
+  [54/94] s1|lemma|word11+char25|C=3|intent|cw=none|min_df=1|cal=none  train 98.81%  val 89.85%
+  [55/94] s1|lemma|char25|C=80|intent|cw=none|min_df=1|cal=none  train 99.94%  val 88.85%
+  [56/94] s1|lemma|word11+char25|C=5|intent|cw=none|min_df=1|cal=none  train 99.39%  val 89.65%
+  [57/94] s1|lemma|word11+char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.73%  val 89.6%
+  [58/94] s1|lemma|word11+char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.85%  val 89.35%
+  [59/94] s1|lemma|word11+char25|C=40|intent|cw=none|min_df=1|cal=none  train 99.95%  val 89.05%
+  [60/94] s1|lemma|word11+char25|C=80|intent|cw=none|min_df=1|cal=none  train 99.98%  val 89.1%
+  [61/94] s1|lemma|word12+char25|C=5|intent|cw=none|min_df=1|cal=none  train 99.86%  val 90.65%
+  [62/94] s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none  train 99.59%  val 90.4%
+  [63/94] s1|lemma|word12+char25|C=10|intent|cw=none|min_df=1|cal=none  train 99.93%  val 90.55%
+  [64/94] s1|lemma|word12+char25|C=20|intent|cw=none|min_df=1|cal=none  train 99.99%  val 90.5%
+  [65/94] s1|lemma|word12+char25|C=40|intent|cw=none|min_df=1|cal=none  train 99.99%  val 90.5%
+  [66/94] s1|lemma|word12+char25|C=80|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.45%
+  [67/94] s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none  train 99.88%  val 90.55%
+  [68/94] s1|lemma|word12+char35|C=3|intent|cw=none|min_df=1|cal=none  train 99.59%  val 90.35%
+  [69/94] s1|lemma|word12+char35|C=10|intent|cw=none|min_df=1|cal=none  train 99.94%  val 90.85%
+  [70/94] s1|lemma|word12+char35|C=40|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.75%
+  [71/94] s1|lemma|word12+char35|C=20|intent|cw=none|min_df=1|cal=none  train 99.98%  val 90.55%
+  [72/94] s1|lemma|word12+char35|C=80|intent|cw=none|min_df=1|cal=none  train 100.0%  val 90.35%
+  [73/94] s2|none|word11+char25|C=3|intent|cw=balanced|min_df=2|cal=none  train 98.64%  val 89.55%
+  [74/94] s2|none|word11+char25|C=3|intent|cw=none|min_df=2|cal=none  train 98.91%  val 89.9%
+  [75/94] s2|none|word11+char25|C=3|intent|cw=balanced|min_df=1|cal=none  train 98.8%  val 89.75%
+  [76/94] s2|none|word11+char25|C=3|intent_oos|cw=none|min_df=2|cal=none  train 98.85%  val 89.9%
+  [77/94] s2|none|word11+char25|C=3|intent_oos|cw=none|min_df=1|cal=none  train 98.95%  val 89.9%
+  [78/94] s2|none|word11+char25|C=3|intent_oos|cw=balanced|min_df=2|cal=none  train 98.7%  val 89.45%
+  [79/94] s2|none|word11+char25|C=3|intent_oos|cw=balanced|min_df=1|cal=none  train 98.84%  val 89.5%
+  [80/94] s2|lemma|word12+char35|C=5|intent|cw=none|min_df=2|cal=none  train 99.83%  val 90.7%
+  [81/94] s2|lemma|word12+char35|C=5|intent|cw=balanced|min_df=2|cal=none  train 99.74%  val 90.4%
+  [82/94] s2|lemma|word12+char35|C=5|intent|cw=balanced|min_df=1|cal=none  train 99.78%  val 90.15%
+  [83/94] s2|lemma|word12+char35|C=5|intent_oos|cw=none|min_df=1|cal=none  train 99.86%  val 90.45%
+  [84/94] s2|lemma|word12+char35|C=5|intent_oos|cw=none|min_df=2|cal=none  train 99.81%  val 90.55%
+  [85/94] s2|lemma|word12+char35|C=5|intent_oos|cw=balanced|min_df=1|cal=none  train 99.77%  val 90.1%
+  [86/94] s2|lemma|word12+char35|C=5|intent_oos|cw=balanced|min_df=2|cal=none  train 99.72%  val 90.4%
+  [87/94] s2|lemma|word12+char25|C=3|intent|cw=none|min_df=2|cal=none  train 99.5%  val 90.05%
+  [88/94] s2|lemma|word12+char25|C=3|intent|cw=balanced|min_df=2|cal=none  train 99.34%  val 90.1%
+  [89/94] s2|lemma|word12+char25|C=3|intent|cw=balanced|min_df=1|cal=none  train 99.45%  val 90.05%
+  [90/94] s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=1|cal=none  train 99.57%  val 90.45%
+  [91/94] s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=2|cal=none  train 99.48%  val 90.05%
+  [92/94] s2|lemma|word12+char25|C=3|intent_oos|cw=balanced|min_df=2|cal=none  train 99.27%  val 90.15%
+  [93/94] s2|lemma|word12+char25|C=3|intent_oos|cw=balanced|min_df=1|cal=none  train 99.42%  val 90.0%
+  [94/94] s3|none|char25|C=5|intent|cw=none|min_df=1|cal=sigmoid  train 96.88%  val 88.35%
+Stage 1: 72 models
+  72 already done, 0 to train
+Stage 2 starts from:
+                                                        key  val_cost  fa_fraud_missed
+ s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none   1942.86                3
+s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none   1954.29                5
+s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none   1960.00                4
+Stage 2: 21 models
+  21 already done, 0 to train
+Stage 3 starts from: s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none
+  1 already done, 0 to train
+
+Models trained: 94 | pass on validation: 94 | also pass the field A check: 23
+Top 10:
+                                                            key  best_threshold best_rule  best_rule_p  val_auto_pct  val_mis_pct  val_fraud_missed  val_oos_auto  val_cost  fa_auto_pct  fa_fraud_missed  fa_cost  train_intent_acc  val_intent_acc
+     s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none            0.55  to_human          0.2         86.19         0.83                 0             4   1942.86        52.22                3 23622.22             98.94           90.00
+    s2|lemma|word12+char35|C=5|intent|cw=none|min_df=2|cal=none            0.50  to_human          0.1         88.81         1.72                 0            10   1952.38        59.72                5 35166.67             99.83           90.70
+    s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.1         88.48         1.61                 0             8   1954.29        58.33                5 35222.22             99.88           90.55
+    s1|lemma|word12+char35|C=3|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.2         87.00         1.15                 0             4   1960.00        53.33                4 29600.00             99.59           90.35
+    s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.2         87.00         1.15                 0             4   1960.00        54.17                4 29500.00             99.59           90.40
+s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=1|cal=none            0.50  to_human          0.2         86.48         0.99                 0             3   1965.71        50.83                3 24122.22             99.57           90.45
+s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=2|cal=none            0.40  to_human          0.1         90.48         2.32                 0             9   1980.95        64.44                5 34822.22             99.48           90.05
+    s2|lemma|word12+char25|C=3|intent|cw=none|min_df=2|cal=none            0.40  to_human          0.1         90.62         2.36                 0             9   1982.86        64.72                5 34788.89             99.50           90.05
+    s1|none|word11+char25|C=40|intent|cw=none|min_df=1|cal=none            0.75  to_human          0.1         87.19         1.31                 0             8   1994.29        56.11                5 35155.56             99.95           89.35
+    s1|lemma|word11+char25|C=5|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.1         89.43         2.13                 0            10   2030.48        62.22                4 29088.89             99.39           89.65
+
+Pick (cheapest, ties within Rs 200 broken by simplicity): s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none
+Total time this run: 18.0 min

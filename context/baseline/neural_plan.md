@@ -150,7 +150,7 @@ flowchart LR
 | Character n-grams (A2, A3) | `char_wb` 2–5, hashed into 2^18 buckets (L2) | Same n-grams as the pick; no fitting |
 | Class weights | None | The grid found balanced weights cheaper but less safe (finding 7) |
 
-**Logged every epoch** to `results/val/neural/<config>_loss.csv`: epoch, train loss, validation loss, validation intent accuracy, mean validation confidence, seconds. The curve goes to `results/val/neural/<config>_loss.png`.
+**Logged every epoch** to `results/val/neural/<config>_loss.csv`: epoch, train loss, validation loss, training intent accuracy, validation intent accuracy, mean validation confidence, seconds. The curve goes to `results/val/neural/<config>_loss.png`.
 
 **Saved:** best-epoch weights, vocabulary and hashing settings in `models/neural_<config>.pt`, so `predict.py` can load them without retraining (R7).
 
@@ -186,6 +186,7 @@ flowchart LR
 |---|---|---|
 | Train and validation loss curve, stopping epoch | R3 | Validation |
 | Intent accuracy (2,000 rows) | The vendor's 93% claim is about intents | Validation |
+| Training intent accuracy at the stopping epoch | Comparable with the grid's `train_intent_acc` (pick 98.4%, all 94 models 96.6% to 100%, about 10 points above validation). Report only; it does not choose | Training |
 | Mean confidence on validation and on field A | Shows whether the network keeps the "unsure on unfamiliar text" behaviour (section 3). Report only; it does not choose. | Validation, field A |
 | `<unk>` share per set | Shows how much new vocabulary each set brings | All |
 | Training seconds per epoch on the Codespace | README timing and the 5-minute rule | — |

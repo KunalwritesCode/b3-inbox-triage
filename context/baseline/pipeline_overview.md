@@ -257,7 +257,7 @@ flowchart TD
 
 - **Why 77 intents, summed:** finer targets, and several weak FRAUD intents can add up to beat one strong intent elsewhere. Training on 7 queues was measured worse (Rs 3,876 against Rs 2,448).
 - **How out-of-scope is caught:** the model has no "none of these" answer, so it spreads probability thin on unfamiliar text. The pick's mean confidence is 0.31 on OOS against 0.83 on banking messages, so the threshold hands them over.
-- **No score is computed on training data.** Every number comes from a held-out set.
+- **Training intent accuracy is recorded but never used to choose.** It runs from 96.6% to 100% across the 94 grid models (pick 98.4%), about 10 points above validation. Every number that decides anything comes from a held-out set.
 - **Original baseline:** word 1–2-grams, `sublinear_tf`, C = 10, threshold 0.55, `to_fraud` 0.3.
 
 ---
@@ -545,6 +545,7 @@ flowchart LR
 | Val fraud / OOS | 0 / 5 | 0 / 4 | 0 / 4 | 0 / **10** |
 | **Val cost** | Rs 2,448 | **Rs 2,046** | Rs 1,943 | Rs 1,659 |
 | Intent accuracy | 88.2% | 89.2% | 90.0% | 90.1% |
+| Training intent accuracy | 99.91% | 98.4% | 98.94% | 100% |
 | **Field A fraud (of 90)** | 5 | **3** | 3 | **16** · rejected |
 | Field A auto / cost | 46.1% / Rs 35,911 | 53.9% / Rs 23,644 | 52.2% / Rs 23,622 | 68.9% / Rs 96,511 |
 
@@ -565,7 +566,7 @@ flowchart TD
     F5["F5. Char n-grams help, modestly"]
     F6["F6. to_human beats to_fraud<br/>for 75 of 94 models"]
     F7["F7–F9. Balanced weights, min_df=2,<br/>calibration: all raise confidence<br/>or loosen safety → worse"]
-    F11["F11. Intent accuracy 88–90%,<br/>never 93%, and the wrong yardstick"]
+    F11["F11. Intent accuracy 88–90%<br/>(training 97–100%),<br/>never 93%, and the wrong yardstick"]
     F12["F12. On field A, no setup reaches<br/>70% auto without missing 10+ fraud"]
 
     F1 --> F2

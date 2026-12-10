@@ -1,7 +1,8 @@
 # Staged grid over the TF-IDF plus logistic regression choices (plan: context/baseline/baseline_grid.md)
 # Stage 1: preprocessing x features x C; stage 2: the best 3 x out-of-scope class x class weight x min_df;
 # stage 3: the best 1 with sigmoid calibration. Every model is scored at 126 operating points on validation
-# with the client's own metrics(), and checked on field sample A at its best point.
+# with the client's own metrics(), and checked on field sample A at its best point. Intent accuracy on
+# training and on the Banking77 part of validation is recorded too (reported only, never used to rank).
 # Every finished model is written to results/val/grid/ at once; rerunning the same command resumes.
 # Run from the repository root:  python src/grid.py --jobs 3
 
@@ -144,6 +145,12 @@ def fit_one(cfg, sets):
         else:
             probs['OOS'] = 0.0
         out[name] = probs
+    # Intent accuracy on the rows the model was fitted on, and on the Banking77 part of validation;
+    # the gap between the two shows how far each setup fits its training data
+    out['train_intent_acc'] = round((model.predict(X_train) == train['category'].values).mean() * 100, 2)
+    b77 = sets['val'][sets['val']['queue'] != 'OUT_OF_SCOPE']
+    X_b77 = hstack([v.transform(b77[col]) for col, v in vectorizers]).tocsr()
+    out['val_intent_acc'] = round((model.predict(X_b77) == b77['category'].values).mean() * 100, 2)
     out['seconds'] = round(time.time() - start, 1)
     out['n_features'] = X_train.shape[1]
     return cfg, out
@@ -223,7 +230,39 @@ def read_done():
 
 def append_csv(path, rows):
     df = pd.DataFrame(rows)
+    if path.exists():
+        # Keep the file's own column order, so an appended row never shifts under the header
+        header = list(pd.read_csv(path, nrows=0).columns)
+        df = df.reindex(columns=header)
     df.to_csv(path, mode='a', header=not path.exists(), index=False)
+
+
+def backfill_accuracy(sets, jobs):
+    # Refit models trained before the accuracy columns existed and add their accuracies to models.csv.
+    # Fits are deterministic (fixed seed), so each refit is the same model as the original.
+    models = read_done()
+    if 'train_intent_acc' not in models.columns:
+        models['train_intent_acc'] = np.nan
+        models['val_intent_acc'] = np.nan
+    todo = models[models['train_intent_acc'].isna()]
+    print(f"Accuracy backfill: {len(todo)} models to refit", flush=True)
+    if len(todo) == 0:
+        return
+    cfgs = []
+    for i in range(len(todo)):
+        r = todo.iloc[i]
+        cfgs.append(base_cfg(r['stage'], r['prep'], r['feat'], int(r['C']), r['labels'],
+                             r['cw'], int(r['min_df']), r['cal']))
+    results = Parallel(n_jobs=jobs, return_as='generator_unordered')(delayed(fit_one)(cfg, sets) for cfg in cfgs)
+    finished = 0
+    for cfg, out in results:
+        is_row = models['key'] == make_key(cfg)
+        models.loc[is_row, 'train_intent_acc'] = out['train_intent_acc']
+        models.loc[is_row, 'val_intent_acc'] = out['val_intent_acc']
+        models.to_csv(MODELS_CSV, index=False)   # checkpoint after every refit, so a stop loses nothing
+        finished += 1
+        print(f"  [{finished}/{len(cfgs)}] {make_key(cfg)}  train {out['train_intent_acc']}%  "
+              f"val {out['val_intent_acc']}%", flush=True)
 
 
 def run_stage(configs, sets, gold_val, gold_a, jobs):
@@ -243,10 +282,11 @@ def run_stage(configs, sets, gold_val, gold_a, jobs):
         model_row.update(cfg)
         model_row.update({'seconds': out['seconds'], 'n_features': out['n_features']})
         model_row.update(row)
+        model_row.update({'train_intent_acc': out['train_intent_acc'], 'val_intent_acc': out['val_intent_acc']})
         append_csv(MODELS_CSV, [model_row])
         append_csv(POINTS_CSV, points)
         finished += 1
-        print(f"  [{finished}/{len(todo)}] {key}  {out['seconds']}s  "
+        print(f"  [{finished}/{len(todo)}] {key}  {out['seconds']}s  train acc {out['train_intent_acc']}%  "
               f"val Rs {row['val_cost']}  field A fraud missed {row['fa_fraud_missed']}", flush=True)
 
 
@@ -289,6 +329,10 @@ if __name__ == '__main__':
     sets = load_data()
     gold_val = load_gold(settings.VAL)
     gold_a = load_gold(settings.FIELD_A)
+
+    # Models trained before the accuracy columns existed get them first (a no-op once done)
+    if MODELS_CSV.exists():
+        backfill_accuracy(sets, args.jobs)
 
     # Stage 1: preprocessing x features x C
     stage1 = []
@@ -334,7 +378,8 @@ if __name__ == '__main__':
     models = read_done()
     q = qualifying(models).sort_values('val_cost')
     cols = ['key', 'best_threshold', 'best_rule', 'best_rule_p', 'val_auto_pct', 'val_mis_pct',
-            'val_fraud_missed', 'val_oos_auto', 'val_cost', 'fa_auto_pct', 'fa_fraud_missed', 'fa_cost']
+            'val_fraud_missed', 'val_oos_auto', 'val_cost', 'fa_auto_pct', 'fa_fraud_missed', 'fa_cost',
+            'train_intent_acc', 'val_intent_acc']
     print('\nModels trained:', len(models), '| pass on validation:', models['val_cost'].notna().sum(),
           '| also pass the field A check:', len(q), flush=True)
     print('Top 10:', flush=True)
