@@ -12,36 +12,38 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ## Summary
 
-| # | Issue | Owner | Size |
-|---|---|---|---|
-| A1 | Three different field A fraud limits | Team | Decision |
-| A2 | Pick or closest alternative | Rohit | Decision |
-| A3 | DEC-007 still a draft at the old setting | Rohit, Kunal | Decision + entry |
-| B1 | PRD says validation is 2,000 rows, no out-of-scope | Kunal | One line |
-| B2 | Split entry says validation is 2,000 rows | Nitya | New entry |
-| B3 | DEC-007 counts the 100 out-of-scope twice | Rohit | In replacement entry |
-| B4 | DEC-008 cited but missing | Nitya | New entry |
-| B5 | DEC-007's DEC-006 numbering note is wrong | Rohit | One line |
-| B6 | PRD says 33 of 84 settings pass | Kunal | One line |
-| B7 | PRD cites a missing commit and a wrong command | Kunal | One line |
-| B8 | PRD risk row describes finished work | Kunal | One line |
-| B9 | PRD neural row reads like a decision taken | Kunal | One line |
-| B10 | Baseline summary calls the grid uncommitted | Rohit | Two lines |
-| B11 | `results/README.md` overstates who writes the numbers | Low priority | One line |
-| C1 | Code still runs the original baseline (code part done; settings switch waits on A2) | Rohit | Settings + rerun |
-| C2 | Confidence column wrong after a fraud override | Rohit | Small code |
-| C3 | "Freeze my account" messages missed | Rohit, Kunal | Design + change request |
-| C4 | Variant comparison not tied to a commit | Rohit | Commit a script |
-| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code |
-| D1 | No neural model | Neural Model Owner | Stage 3 |
-| D2 | No `src/predict.py` | Kunal | Stage 4 |
-| D3 | Field sample B not collected | Kunal + all | Stage 3 |
-| D4 | No main video | Nitya + all | Stage 3 |
-| D5 | README results blank | Kunal | Stage 4 |
-| E1 | Follow-up fixes uncommitted | Rohit | Commit |
-| E2 | Branch not pushed, no pull request | Rohit | Push + PR |
+| # | Issue | Owner | Size | Status, 11 Dec |
+|---|---|---|---|---|
+| A1 | Three different field A fraud limits | Team | Decision | Done |
+| A2 | Pick or closest alternative | Rohit | Decision | Done |
+| A3 | DEC-007 still a draft at the old setting | Rohit, Kunal | Decision + entry | Done |
+| B1 | PRD says validation is 2,000 rows, no out-of-scope | Kunal | One line | Done |
+| B2 | Split entry says validation is 2,000 rows | Nitya | New entry | Done |
+| B3 | DEC-007 counts the 100 out-of-scope twice | Rohit | In replacement entry | Done |
+| B4 | DEC-008 cited but missing | Nitya | New entry | Done |
+| B5 | DEC-007's DEC-006 numbering note is wrong | Rohit | One line | Done |
+| B6 | PRD says 33 of 84 settings pass | Kunal | One line | Done |
+| B7 | PRD cites a missing commit and a wrong command | Kunal | One line | Done |
+| B8 | PRD risk row describes finished work | Kunal | One line | Done |
+| B9 | PRD neural row reads like a decision taken | Kunal | One line | Done |
+| B10 | Baseline summary calls the grid uncommitted | Rohit | Two lines | Done |
+| B11 | `results/README.md` overstates who writes the numbers | Low priority | One line | Done |
+| C1 | Code still runs the original baseline (code part done; settings switch waits on A2) | Rohit | Settings + rerun | Done |
+| C2 | Confidence column wrong after a fraud override | Rohit | Small code | Done |
+| C3 | "Freeze my account" messages missed | Rohit, Kunal | Design + change request | Open |
+| C4 | Variant comparison not tied to a commit | Rohit | Commit a script | Open |
+| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Open |
+| D1 | No neural model | Neural Model Owner | Stage 3 | Partly done |
+| D2 | No `src/predict.py` | Kunal | Stage 4 | Done |
+| D3 | Field sample B not collected | Kunal + all | Stage 3 | Open |
+| D4 | No main video | Nitya + all | Stage 3 | Open |
+| D5 | README results blank | Kunal | Stage 4 | Partly done |
+| E1 | Follow-up fixes uncommitted | Rohit | Commit | Done |
+| E2 | Branch not pushed, no pull request | Rohit | Push + PR | Done |
 
-**Suggested order:** A1 → A2 and A3 together with C1 → B1 to B9 in one documentation pass → D3, because field sample B is the only honest check left.
+**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open.
+
+**Suggested order (original):** A1 → A2 and A3 together with C1 → B1 to B9 in one documentation pass → D3, because field sample B is the only honest check left.
 
 ---
 
@@ -50,6 +52,8 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 These block other fixes: the decision log, the settings and the README all depend on them.
 
 ### A1. Three different limits for field A fraud misses
+
+**Status, 11 Dec:** Done 11 Dec (DEC-014): `FIELD_A_MAX_FRAUD_MISSED` 5 → 3 in `src/grid.py:58`; `docs/PRD.md:90` now states a relative rule (no more field A fraud misses than the DEC-014 setup's 3 of 90) and reports the bank's rate (1 of 90) as a limitation no model meets. Awaits team review in the pull request.
 
 **What is wrong.** Three documents use three different limits for how many of field A's 90 fraud messages may go to a wrong queue:
 
@@ -68,7 +72,7 @@ These block other fixes: the decision log, the settings and the README all depen
 **What each limit would do to the grid's 94 models** (all pass on validation):
 
 | Limit | Models kept | Cheapest kept on validation | Consequence |
-|---|---|---|---|
+|---|---|---|---|---|
 | 1 | 0 | — | Nothing survives; no model can be chosen this way |
 | 2 | 1 | lemma, word (1,1), C = 80: Rs 3,621; 45% auto-routed on field A; 7 of 100 out-of-scope leaked on validation | Forces a model much worse on validation, chosen on one fraud message |
 | 3 | 7 | The closest alternative (Rs 1,943) and the pick (Rs 2,046) | Same answer as today |
@@ -89,6 +93,8 @@ These block other fixes: the decision log, the settings and the README all depen
 Write this once, in a new decision entry, and point the PRD and DEC-007's replacement to it.
 
 ### A2. Choose between the pick and the closest alternative
+
+**Status, 11 Dec:** Done 11 Dec: the pick (character 2–5-grams, C = 5, 0.50, `to_human` 0.1), by the simplicity rule. The alternative is recorded as alternative 1 in DEC-014 and stays available as `--preset grid_alt`.
 
 **What is wrong.** The grid ended with two setups that are tied by its own rules, and nobody has chosen:
 
@@ -117,6 +123,8 @@ Write this once, in a new decision entry, and point the PRD and DEC-007's replac
 **Recommendation.** Option 1, unless the team values misroute margin over simplicity. Either way, record the other one as alternative 1 in the decision entry with its numbers. Both pass on validation and match on field A, so the entry should say plainly that this is a judgement call.
 
 ### A3. DEC-007 is still a draft at the old setting
+
+**Status, 11 Dec:** Done 11 Dec: DEC-014 written (DEC-009 to DEC-013 are taken by pull request #19). DEC-007 is marked "superseded by DEC-014" in the index only; its entry is unchanged. Kunal still to review.
 
 **What is wrong.** DEC-007 records the original baseline's setting (threshold 0.55, `to_fraud` 0.3) as a draft. Since then:
 
@@ -149,6 +157,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B1. The PRD says validation has 2,000 rows and no out-of-scope messages
 
+**Status, 11 Dec:** Done (by Kunal, before 11 Dec): `docs/PRD.md:47` now gives 2,100 messages, 100 out-of-scope.
+
 **What is wrong.** `docs/PRD.md:47` says "`data/splits/val.csv` has 2,000 messages and none are out-of-scope… the threshold is tuned without it". The file has 2,100 rows, including 100 out-of-scope messages, and the threshold was tuned with them.
 
 **Why it matters.** It presents a gap that has been fixed as still open, and it contradicts every result file.
@@ -158,6 +168,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 **Recommendation.** (a). Say that validation is 2,100 messages, 100 of them out-of-scope (4.8% against 8.9% in the frozen test). The mix difference is still worth stating.
 
 ### B2. The split decision entry records validation as 2,000 rows
+
+**Status, 11 Dec:** Done 11 Dec: DEC-008 records the addition; DEC-001 is left unedited and is read with it.
 
 **What is wrong.** `docs/DECISIONS.md:58` says "Training: 8,003 rows; validation: 2,000 rows." That was true before the out-of-scope messages were added.
 
@@ -169,6 +181,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B3. DEC-007 counts the 100 out-of-scope messages twice
 
+**Status, 11 Dec:** Done 11 Dec: DEC-014 gives the partition as 2,100 (2,000 Banking77 + 100 out-of-scope). DEC-007 left unedited.
+
 **What is wrong.** `docs/DECISIONS.md:65` says "`data/splits/val.csv` (2,000) plus the 100 messages of `data/oos_val.csv`… 2,100 messages". `val.csv` already contains the 100, so a reader following this against today's file would add them again (2,200).
 
 **Why it matters.** Someone reproducing the numbers would get different results.
@@ -178,6 +192,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 **Recommendation.** (a): write the replacement as "`data/splits/val.csv` (2,100: 2,000 Banking77 + 100 out-of-scope)". If DEC-007 stays visible for long, (b) is acceptable, since it is still a draft.
 
 ### B4. DEC-008 is cited but doesn't exist
+
+**Status, 11 Dec:** Done 11 Dec: DEC-008 drafted from `src/data.py` and the client's leak check; Nitya to confirm as owner.
 
 **What is wrong.** DEC-007 says "see DEC-008 in the Data Owner's pull request" for the decision to add `oos_val.csv` to validation. No DEC-008 is in the log.
 
@@ -189,6 +205,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B5. DEC-007's numbering note is wrong
 
+**Status, 11 Dec:** Done 11 Dec: a numbering line under the index says DEC-002 to DEC-006 were never used, and DEC-009 to DEC-013 are in pull request #19.
+
 **What is wrong.** `docs/DECISIONS.md:62` says "`src/keyword_router.py` already cites DEC-006, so this takes DEC-007". No file in `src/` mentions DEC-006, and DEC-002 to DEC-006 don't exist.
 
 **Why it matters.** It makes the log look as if five entries are missing.
@@ -199,6 +217,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B6. The PRD's sweep count is stale
 
+**Status, 11 Dec:** Done (by Kunal); now "43 of 98" after the DEC-014 rerun.
+
 **What is wrong.** `docs/PRD.md:74` says "33 of 84 swept operating points pass". The current sweep (`results/val/baseline_sweep.csv`) has 98 points (14 thresholds × 7 fraud rules), and 38 pass.
 
 **Options.** Change it to "38 of 98".
@@ -206,6 +226,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 **Recommendation.** Do that, citing the file.
 
 ### B7. The PRD cites a missing commit and a wrong command
+
+**Status, 11 Dec:** Done (by Kunal); line 68 rewritten again on 11 Dec for the DEC-014 rerun.
 
 **What is wrong.** `docs/PRD.md:68` says numbers "reproduce from commit 544836c… with `python src/baseline.py run`". That commit doesn't exist, and `baseline.py` takes no `run` argument.
 
@@ -215,6 +237,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B8. A PRD risk row describes finished work
 
+**Status, 11 Dec:** Done (by Kunal); the row now cites DEC-008.
+
 **What is wrong.** `docs/PRD.md:98` lists "Validation has no out-of-scope messages…" as a high risk, with the action "add `data/oos_val.csv` tonight". That was done.
 
 **Options.** (a) Mark it closed, with the date and a reference to DEC-008. (b) Delete it.
@@ -222,6 +246,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 **Recommendation.** (a). A closed risk shows the process worked. Then add the real remaining risk: out-of-scope measured on only 100 messages, where 4 of 100 is consistent with 5 to 30 of 300 on the frozen test.
 
 ### B9. The PRD's neural row reads like a decision already taken
+
+**Status, 11 Dec:** Done (by Kunal).
 
 **What is wrong.** `docs/PRD.md:75` says, for the PyTorch classifier, "Decided against the baseline on Wed at its own threshold", with status "Open". It means "will be decided", but reads as "was decided against".
 
@@ -231,6 +257,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 
 ### B10. The baseline summary calls the grid uncommitted
 
+**Status, 11 Dec:** Done 11 Dec: item 9.2 marked done at `2c8da9c`; line 367 corrected.
+
 **What is wrong.** `private/baseline_summary.md:339` (item 9.2) and `:367` say the grid is uncommitted. It went in at `2c8da9c`.
 
 **Options.** Mark 9.2 done, with the commit, and drop "(uncommitted)" from line 367.
@@ -238,6 +266,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 **Recommendation.** Do that. The file is private, so this is for your own accuracy.
 
 ### B11. `results/README.md` overstates who writes the numbers
+
+**Status, 11 Dec:** Done 11 Dec: `results/README.md` now names `src/sweep.py` and `src/grid.py` and the `verdicts()` cross-check.
 
 **What is wrong.** It says "Every number you report comes from a file in this folder, written by `client/accept.py`." The sweep (`baseline_sweep.csv`) and grid (`grid/models.csv`, `points.csv`) files are written by project scripts. Those scripts import the client's `metrics()` unchanged, and the grid's pass or fail agrees with the client's `verdicts()` on all 11,844 points.
 
@@ -252,6 +282,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 ## C. Code and results
 
 ### C1. The code still runs the original baseline
+
+**Status, 11 Dec:** Done 11 Dec: `src/settings.py` holds the pick; `baseline.py`, `sweep.py`, `chart.py` and `confusion.py` rerun. Every value equals the grid row (validation Rs 2,045.71, field A 3 of 90, Rs 23,644). `models/baseline.pkl` regenerated with its setup, so `predict.py` no longer needs its old-format fallback. Tests: 215 pass.
 
 **What is wrong.** `src/settings.py` holds word 1–2-grams, C = 10, threshold 0.55, `to_fraud` 0.3. `src/baseline.py` builds only a word TF-IDF, so it cannot produce the grid's pick (character 2–5-grams) or the alternative (word + character). `models/baseline.pkl` and every `results/*/baseline*` file are the original baseline.
 
@@ -287,6 +319,8 @@ Each is a small edit. Together they are what a reviewer or grader will notice fi
 - C2 (confidence) was left unchanged on purpose, so the original's files would reproduce byte for byte.
 
 ### C2. The confidence column is wrong after a fraud override
+
+**Status, 11 Dec:** Done 11 Dec: `chosen_confidence()` in `src/baseline.py`, used by the result files and by `src/predict.py`; tested in `tests/test_baseline.py`.
 
 **What is wrong.** `src/baseline.py:80` and `:83` write `confidence = max(queue probabilities)` for every message. When the fraud rule sends a message to FRAUD or HUMAN, the confidence still belongs to the top queue. For example, a message routed to FRAUD can carry 0.7, which is its CARDS probability.
 
@@ -361,6 +395,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### D1. No neural model
 
+**Status, 11 Dec:** Partly done: `src/neural.py` is in pull request #19, not on `dev`. Its comparisons use the DEC-007 baseline (Rs 2,448); redo them against DEC-014 (Rs 2,046).
+
 **What is wrong.** There is no `src/neural.py`, no loss log, no loss curve, no stopping rule, and no saved model. The owner is still not named in `docs/CONTRIBUTIONS.md`.
 
 **Why it matters.** Requirement R3, and the comparison table (keyword, baseline, neural) can't be built without it.
@@ -373,6 +409,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 **Recommendation.** Option 1 if someone is available today. The stopping rule must be written **before** training and stated in the README. Its operating point must be chosen on validation with the same 126-point search, and field A used only to reject.
 
 ### D2. No `src/predict.py`
+
+**Status, 11 Dec:** Done (by Kunal): `src/predict.py` and `tests/test_predict.py`.
 
 **What is wrong.** There is no script that loads the saved model, without retraining, and returns a queue or HUMAN with a confidence.
 
@@ -405,6 +443,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### D5. README results are blank
 
+**Status, 11 Dec:** Partly done: run steps, field samples, limitations and team filled; product name, verdict, architecture, decisions table, stopping rule, videos and AI use still blank.
+
 **What is wrong.** The README has no product name, verdict table, known limitations, run commands, timings or architecture diagram filled in.
 
 **Why it matters.** Requirement R8. It is the first thing a grader reads.
@@ -424,6 +464,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### E1. The follow-up fixes are uncommitted
 
+**Status, 11 Dec:** Done.
+
 **What is wrong.** `context/baseline/baseline_grid.md`, `context/baseline/data_flow.md`, `context/baseline/grid_run_1.md`, `context/baseline/issues.md`, `docs/DECISIONS.md`, `results/val/baseline.json` and `results/field/a_baseline.json` are changed but not committed.
 
 **Why it matters.** Until committed, nobody else sees them, and the JSONs' `bd643c3` stamp isn't explained by any commit.
@@ -433,6 +475,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 **Recommendation.** Do that.
 
 ### E2. The branch is not pushed and has no pull request
+
+**Status, 11 Dec:** Done: branch pushed; pull requests #9 to #17 merged.
 
 **What is wrong.** `baseline_owner_rohit` exists only locally, with no pull request. Gates count only when files are on `main`.
 

@@ -29,26 +29,26 @@ FEATURE_SETS = {
     'word12+char35': ((1, 2), (3, 5)),
 }
 PREP = 'none'                # 'none' or 'lemma' (lemmas feed the word features; character features read the raw text)
-FEATURES = 'word12'          # a key of FEATURE_SETS
-LOGREG_C = 10
+FEATURES = 'char25'          # a key of FEATURE_SETS (DEC-014: the grid's pick)
+LOGREG_C = 5
 LABELS = 'intent'            # 'intent' (77 intents) or 'intent_oos' (plus the 100 out-of-scope training messages as a class)
 CLASS_WEIGHT = 'none'        # 'none' or 'balanced'
 MIN_DF = 1
 CALIBRATION = 'none'         # 'none' or 'sigmoid' (3-fold CalibratedClassifierCV)
 RANDOM_SEED = 42
 
-# Operating point of the baseline, chosen on validation with src/sweep.py
-THRESHOLD = 0.55
-FRAUD_RULE = 'to_fraud'      # 'none', 'to_fraud' or 'to_human'
-FRAUD_RULE_P = 0.30
+# Operating point of the baseline, chosen on validation by the grid's 126-point search (DEC-014)
+THRESHOLD = 0.50
+FRAUD_RULE = 'to_human'      # 'none', 'to_fraud' or 'to_human'
+FRAUD_RULE_P = 0.10
 
-# Named setups for `python src/baseline.py --preset NAME`. The values above are 'original'.
-# Choosing a different one as THE baseline needs a decision entry (issues A2, A3, C1).
+# Named setups for `python src/baseline.py --preset NAME`. The values above are 'grid_pick' (DEC-014).
+# Choosing a different one as THE baseline needs a new decision entry.
 PRESETS = {
-    # DEC-007 draft: s1|none|word12|C=10|intent|cw=none|min_df=1|cal=none at the sweep's point
+    # DEC-007 draft, superseded by DEC-014: s1|none|word12|C=10|intent|cw=none|min_df=1|cal=none at the sweep's point
     'original': {'prep': 'none', 'feat': 'word12', 'C': 10, 'labels': 'intent', 'cw': 'none', 'min_df': 1,
                  'cal': 'none', 'threshold': 0.55, 'fraud_rule': 'to_fraud', 'fraud_rule_p': 0.30},
-    # Grid pick: s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none (val Rs 2,046 per 1,000)
+    # Grid pick, THE baseline since DEC-014: s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none (val Rs 2,046 per 1,000)
     'grid_pick': {'prep': 'none', 'feat': 'char25', 'C': 5, 'labels': 'intent', 'cw': 'none', 'min_df': 1,
                   'cal': 'none', 'threshold': 0.50, 'fraud_rule': 'to_human', 'fraud_rule_p': 0.10},
     # Closest alternative: s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none (val Rs 1,943 per 1,000)

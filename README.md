@@ -29,7 +29,7 @@ python src/predict.py --model models/neural.pt ""
 python src/neural.py charts        # regenerate neural loss and threshold charts
 ```
 
-Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 9 seconds, `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
+Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 35 seconds (the DEC-014 setup, re-timed Fri 11 Dec), `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ The [model comparison](results/val/neural/comparison.csv) records four runs on t
 
 | Decision | Alternatives eliminated, with numbers | Entry |
 |---|---|---|
-| <operating point for the baseline> | | `docs/DECISIONS.md` DEC-00n |
+| Baseline threshold 0.50, competing fraud at 0.10 | The original baseline cost Rs 2,447.62 per 1,000 on validation. The grid pick costs Rs 2,045.71. | [DEC-014](docs/DECISIONS.md) |
 | Neural routing policy at 0.65, competing fraud at 0.05, OOS at 0.01 | Before the account guard, 0.75 cost Rs 1,889.52 and 0.70 cost Rs 1,893.33 compared with Rs 1,872.38 at 0.65 | [DEC-010 and DEC-011](docs/DECISIONS.md) |
 | Account-lock requests can require a human review | Field A fraud misroutes fell from 12 to 9. Validation cost rose from Rs 1,872.38 to Rs 1,878.10 | [DEC-011](docs/DECISIONS.md) |
 
@@ -66,12 +66,12 @@ The [model comparison](results/val/neural/comparison.csv) records four runs on t
 
 | Sample | What it is | Result | Evidence |
 |---|---|---|---|
-| A | 360 banking and card messages written for another dataset | Both systems fail. Keyword router: 26 of 90 fraud missed, 11.5% misroutes, Rs 151,078 per 1,000. Baseline (original setup): 5 of 90 fraud missed, 46.1% auto-routed, 9.0% misroutes, Rs 35,911 per 1,000 | `results/field/a_keyword.json`, `results/field/a_baseline.json` |
-| B | Not collected yet: 0 of 40 messages on Thu 10 Dec (brief in `docs/FIELD_B_BRIEF.md`) | Pending | `results/field/` |
+| A | 360 banking and card messages written for another dataset | Both systems fail. Keyword router: 26 of 90 fraud missed, 11.5% misroutes, Rs 151,078 per 1,000. Baseline (DEC-014 setup): 3 of 90 fraud missed, 53.9% auto-routed, 6.7% misroutes, Rs 23,644 per 1,000; the first setting (DEC-007) missed 5 and cost Rs 35,911 | `results/field/a_keyword.json`, `results/field/a_baseline.json` |
+| B | 40 messages with two labels each | The recorded labels agree on 40 of 40 (100%), with Cohen's kappa of 1.00. Model scoring is pending. | `data/field_b.csv`, `python client/accept.py agree --file data/field_b.csv` |
 
-Field sample A says the baseline's validation passes do not carry over to other people's wording: it fails four of the five terms, and every fraud miss is a "freeze my account" message. Field sample B is the only check left that no model was tuned on.
+The baseline fails four of the five terms on Field A, and every fraud miss is a "freeze my account" message. Field B gives the team a separate set of messages to check.
 
-The saved neural model also fails Field A, with 9 of 90 fraud messages misrouted and 31 of 283 automated routes wrong. Field A informed the account-lock guard, so the before and after [field scores](results/field) describe the known sample. Field B collection and labelling are pending.
+The saved neural model also fails Field A, with 9 of 90 fraud messages misrouted and 31 of 283 automated routes wrong. Field A informed the account-lock guard, so the before and after [field scores](results/field) describe the known sample.
 
 ## Known limitations
 
@@ -82,7 +82,7 @@ The saved neural model also fails Field A, with 9 of 90 fraud messages misrouted
 - Field A was used to filter models in the grid (`src/grid.py`), so it is not an independent test of the grid's pick.
 - No Indian context in training: 0 of 8,003 messages mention UPI, KYC, rupees, NEFT or IMPS; Hinglish is absent (`docs/PRD.md`).
 - 19 training texts also appear in the frozen test, one with a conflicting label (`docs/DECISIONS.md` DEC-001).
-- `models/baseline.pkl` predates saving its setup, so `src/predict.py` reads it as the original baseline until it is regenerated.
+- No model meets the bank's fraud rate on field A (4 of 240, so 1 of 90): the baseline misses 3 of 90 (`docs/DECISIONS.md` DEC-014).
 
 ## Team and roles
 

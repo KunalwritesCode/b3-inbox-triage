@@ -2,6 +2,8 @@
 
 Every number you report comes from a file in this folder, written by `client/accept.py`. Never edit these files by hand; your git history shows every change.
 
+Two kinds of file here are written by project scripts instead: the operating-point sweep (`val/baseline_sweep.csv`, by `src/sweep.py`) and the grid (`val/grid/models.csv` and `points.csv`, by `src/grid.py`). Both import the client's `metrics()` from `client/accept.py` unchanged, and the grid's pass or fail agrees with the client's `verdicts()` on all 11,844 points.
+
 | Path | Written by | What it holds |
 |---|---|---|
 | `val/<system>.csv` | your code | Predictions on your validation split (`id,queue`, optional `confidence`) |
