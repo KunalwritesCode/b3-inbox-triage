@@ -24,23 +24,43 @@ python client/build_data.py       # downloads and checks the data; builds the fr
 python src/predict.py "my card was stolen"   # route one message with the saved model, no training
 python src/keyword_router.py && python src/baseline.py && python src/sweep.py   # reproduce the keyword and baseline result files
 python src/chart.py               # regenerate the threshold trade-off chart
+python src/predict.py --model models/neural.pt "my card was stolen"
+python src/predict.py --model models/neural.pt ""
+python src/neural.py charts        # regenerate neural loss and threshold charts
 ```
 
 Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 9 seconds, `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
 
 ## Architecture
 
-<Replace this paragraph with your own diagram, as an image in `docs/` or a Mermaid block: every component from an incoming message to a queue or a person, the saved models, the settings file and the scorer. Then explain in two or three sentences how a message flows through it.>
+With the saved neural model, `predict.py` turns words and character fragments into two pooled embedding vectors. A small PyTorch network predicts 77 banking intents and an out-of-scope class. The router sums the intent probabilities by queue and applies the saved thresholds and account-lock guard to decide between a queue and HUMAN. The client scorer checks saved predictions against labelled messages.
+
+| Model on validation | Fraud misroutes | OOS auto-routes | Misroutes among automated | Automation | Rs per 1,000 | Client terms |
+|---|---:|---:|---:|---:|---:|---|
+| Keyword router | 64/160 | 2/100 | 22.46% | 74.86% | 70,693.33 | Fail |
+| Original TF-IDF baseline | 0/160 | 5/100 | 1.26% | 83.10% | 2,447.62 | Pass |
+| Grid-pick TF-IDF baseline | 0/160 | 4/100 | 1.32% | 86.76% | 2,045.71 | Pass |
+| Saved PyTorch model | 0/160 | 4/100 | 2.00% | 90.38% | 1,878.10 | Pass |
+
+The saved neural model correctly predicted the specific intent for 88.0% of the 2,000 Banking77 validation messages. The routing results above include all 2,100 messages. Scores are in [results/val](results/val) and the grid pick is documented in [grid_run_1.md](context/baseline/grid_run_1.md).
+
+This command trains the selected architecture on the committed splits and writes the predictions, scores, and charts using the policy in `src/settings.py`.
+
+```bash
+python src/neural.py train
+```
+
+The [model comparison](results/val/neural/comparison.csv) records four runs on the same validation set. The [decision log](docs/DECISIONS.md#dec-012-keep-one-neural-training-workflow-11-december-2026) describes the test plan and why the combined word and character model won.
 
 ## Decisions that shaped the system
 
 | Decision | Alternatives eliminated, with numbers | Entry |
 |---|---|---|
 | <operating point for the baseline> | | `docs/DECISIONS.md` DEC-00n |
-| <operating point for the neural model> | | |
-| <the one change from the error sheet> | | |
+| Neural routing policy at 0.65, competing fraud at 0.05, OOS at 0.01 | Before the account guard, 0.75 cost Rs 1,889.52 and 0.70 cost Rs 1,893.33 compared with Rs 1,872.38 at 0.65 | [DEC-010 and DEC-011](docs/DECISIONS.md) |
+| Account-lock requests can require a human review | Field A fraud misroutes fell from 12 to 9. Validation cost rose from Rs 1,872.38 to Rs 1,878.10 | [DEC-011](docs/DECISIONS.md) |
 
-**Stopping rule for the neural model:** <the rule, and the epoch where it stopped>.
+**Neural stopping rule.** Stop after five epochs without a cumulative validation cross-entropy improvement of 0.001, or after 45 epochs. The selected run stopped at epoch 14 and restored epoch 9, which had the lowest validation loss. The loss log and charts are under [results/val/neural](results/val/neural).
 
 ## Field samples
 
@@ -50,6 +70,8 @@ Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` 
 | B | Not collected yet: 0 of 40 messages on Thu 10 Dec (brief in `docs/FIELD_B_BRIEF.md`) | Pending | `results/field/` |
 
 Field sample A says the baseline's validation passes do not carry over to other people's wording: it fails four of the five terms, and every fraud miss is a "freeze my account" message. Field sample B is the only check left that no model was tuned on.
+
+The saved neural model also fails Field A, with 9 of 90 fraud messages misrouted and 31 of 283 automated routes wrong. Field A informed the account-lock guard, so the before and after [field scores](results/field) describe the known sample. Field B collection and labelling are pending.
 
 ## Known limitations
 

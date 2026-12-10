@@ -1,0 +1,5 @@
+model,selected,best_epoch,stopped_epoch,validation_loss,banking_intent_accuracy,points_checked,passing_points,safety_qualifying_points,threshold,fraud_rule,fraud_rule_p,oos_limit,account_guard,total,automated,misroutes,fraud_misroutes,oos_auto_routes,cost_per_1000,all_client_terms_pass
+word_only,False,13,18,0.603744,0.8685,1540,313,0,0.75,to_human,0.03,0.005,True,2100,1790,33,0,10,2400.0,True
+char_only,False,7,12,0.577341,0.864,1540,760,46,0.85,to_human,0.01,0.01,True,2100,1725,21,0,4,2542.86,True
+higher_dropout,False,7,12,0.515612,0.8735,1540,1185,356,0.675,to_human,0.03,0.02,True,2100,1862,35,0,4,2026.67,True
+weighted,True,9,14,0.522698,0.88,1540,925,392,0.65,to_human,0.05,0.01,True,2100,1898,38,0,4,1878.1,True
