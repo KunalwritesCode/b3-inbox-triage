@@ -8,6 +8,7 @@ Every number you report comes from a file in this folder, written by `client/acc
 | `val/<system>.json` | `accept.py score --out` | The client terms for that system on validation |
 | `field/a_<system>.csv`, `field/b_<system>.csv` | your code | Predictions on field samples A and B |
 | `field/a_<system>.json`, `field/b_<system>.json` | `accept.py score --out` | The terms on the field samples, reported apart from the frozen test |
+| `val/<system>_confusion.csv`, `.png`; `field/a_<system>_confusion.csv`, `.png` | `src/confusion.py` | Confusion matrix: true queue against the routing decision. Its counts are checked against `metrics()` |
 | `final/<system>.csv` | your code | Predictions on the frozen test |
 | `final/<system>.json` | `accept.py test` | The official frozen-test result, with the commit hash |
 | `test_runs.log` | `accept.py test` | Every frozen-test run ever made in this repository, with time, commit and result |

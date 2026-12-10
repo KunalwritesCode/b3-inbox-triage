@@ -231,6 +231,91 @@ On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 
 On the **frozen test**: not run, by design. It runs once per system at the `v1-freeze` tag.
 
+### Confusion matrices
+
+Each table crosses the true queue (rows) with the routing decision (columns). `python src/confusion.py` regenerates them from the saved per-message predictions, set against the gold `queue` column. It writes `results/val/{keyword,baseline}_confusion.{csv,png}` and `results/field/a_{keyword,baseline}_confusion.{csv,png}`, and stops if its counts differ from `metrics()`. **Bold** marks a correct auto-route, `·` is zero, and the HUMAN column is the hand-overs. In every table, `auto`, `mis`, `fraud_missed` and `oos_auto` match the scorer's JSON for that file exactly.
+
+How to read the bank's terms off a table:
+
+- **T1** is the FRAUD row outside the FRAUD and HUMAN columns.
+- **T2** is the OUT_OF_SCOPE row outside HUMAN.
+- **T3's `mis`** is every off-diagonal cell outside HUMAN.
+- **T4's `auto`** is the grand total minus the HUMAN column.
+
+The **grid pick and the other grid models are not shown**. `src/grid.py` saves only aggregate counts per point (`results/val/grid/points.csv`), not per-message predictions.
+
+#### Validation: current baseline (n = 2,100)
+
+Source: `results/val/baseline.csv`. auto 1,745, mis 22, fraud_missed 0, oos_auto 5.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **147** | · | · | · | · | · | · | 13 | 160 |
+| CARDS | · | **436** | 2 | · | 1 | · | · | 39 | 478 |
+| CHARGES | 3 | 3 | **449** | 2 | · | · | 1 | 54 | 512 |
+| TRANSFERS | · | · | 1 | **227** | · | · | · | 54 | 282 |
+| TOPUPS | · | 1 | · | 1 | **200** | · | · | 35 | 237 |
+| ACCOUNT | · | · | · | · | · | **170** | · | 32 | 202 |
+| CASH | 2 | · | · | · | · | · | **94** | 33 | 129 |
+| OUT_OF_SCOPE | 1 | · | · | · | · | 4 | · | 95 | 100 |
+| **Total** | 153 | 440 | 452 | 230 | 201 | 174 | 95 | 355 | 2,100 |
+
+#### Validation: keyword router (n = 2,100)
+
+Source: `results/val/keyword.csv`. auto 1,572, mis 353, fraud_missed 64, oos_auto 2.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **59** | 21 | 13 | 2 | · | · | 28 | 37 | 160 |
+| CARDS | · | **357** | 6 | 19 | 22 | 1 | 7 | 66 | 478 |
+| CHARGES | · | 37 | **231** | 54 | 16 | · | 56 | 118 | 512 |
+| TRANSFERS | · | 3 | 1 | **207** | 2 | · | 3 | 66 | 282 |
+| TOPUPS | · | 7 | 1 | 5 | **165** | 1 | 20 | 38 | 237 |
+| ACCOUNT | 1 | 10 | · | 2 | · | **91** | 1 | 97 | 202 |
+| CASH | · | 7 | 2 | 3 | · | · | **109** | 8 | 129 |
+| OUT_OF_SCOPE | · | 1 | · | · | · | · | 1 | 98 | 100 |
+| **Total** | 60 | 443 | 254 | 292 | 205 | 93 | 225 | 528 | 2,100 |
+
+#### Field A: current baseline (n = 360)
+
+Source: `results/field/a_baseline.csv`. auto 166, mis 15, fraud_missed 5, oos_auto 0. Field A has no TOPUPS, CASH or out-of-scope messages, so those rows are left out.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **38** | 1 | 1 | 3 | · | · | · | 47 | 90 |
+| CARDS | · | **94** | · | 3 | 1 | · | · | 82 | 180 |
+| CHARGES | · | 1 | **11** | · | · | · | · | 18 | 30 |
+| TRANSFERS | · | · | · | **8** | · | · | · | 22 | 30 |
+| ACCOUNT | · | 1 | · | 3 | 1 | · | · | 25 | 30 |
+| **Total** | 38 | 97 | 12 | 17 | 2 | 0 | 0 | 194 | 360 |
+
+#### Field A: keyword router (n = 360)
+
+Source: `results/field/a_keyword.csv`. auto 261, mis 30, fraud_missed 26, oos_auto 0.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | **22** | 23 | 3 | · | · | · | · | 42 | 90 |
+| CARDS | · | **166** | · | 2 | · | · | · | 12 | 180 |
+| CHARGES | · | 1 | **29** | · | · | · | · | · | 30 |
+| TRANSFERS | · | · | · | **14** | · | · | · | 16 | 30 |
+| ACCOUNT | 1 | · | · | · | · | · | · | 29 | 30 |
+| **Total** | 23 | 190 | 32 | 16 | 0 | 0 | 0 | 99 | 360 |
+
+**What the matrices show:**
+
+- **Baseline on validation:**
+  - Its errors are mostly hand-overs, not misroutes: 355 hand-overs against 22 misroutes.
+  - Its 13 doubtful fraud messages all go to HUMAN, none to a wrong queue.
+  - Six non-fraud messages are sent *to* FRAUD (3 CHARGES, 2 CASH, 1 out-of-scope). Each costs only Rs 40.
+- **Baseline on field A:**
+  - The 5 fraud misses go to TRANSFERS (3), CARDS (1) and CHARGES (1).
+  - Not one of the 30 ACCOUNT messages is routed correctly: 25 go to HUMAN and 5 to wrong queues.
+  - More than half of all messages (194 of 360) go to HUMAN, which is why T4 fails.
+- **Keyword router:**
+  - Fraud leaks into CASH (28), CARDS (21) and CHARGES (13) on validation, and into CARDS (23) on field A.
+  - On validation, CHARGES is its weakest queue: 54 of its messages go to TRANSFERS and 56 to CASH.
+
 ---
 
 ## 8. Where the sources disagree
@@ -263,3 +348,5 @@ Entries are never edited or deleted; a correction is a new entry.
 | Wed 9 Dec 2026 | Baseline result files re-scored from a checkout of `bd643c3`. Commit stamp `69757fe` → `bd643c3`; **every metric value unchanged** | `results/val/baseline.json`, `results/field/a_baseline.json` | None needed (values unchanged) |
 | Wed 9 Dec 2026 | DEC-007's evidence references corrected: commit `544836c` → `2525b4a`; result file `results/val/sweep/baseline_t0.55_to_fraud0.30.json` (missing) → `results/val/baseline.json` and `results/val/baseline_sweep.csv`. No values changed | `docs/DECISIONS.md:65`, `:67` | None needed |
 | Wed 9 Dec 2026 | Field A's role restated wherever the pick's field A numbers are reported: it rejected 71 of 94 models and filtered the stage 2 seeds, so it is not an independent test of the pick | `context/baseline/data_flow.md`, `context/baseline/grid_run_1.md`, `context/baseline/baseline_grid.md`, `private/baseline_summary.md` | 7 (note under the field A table) |
+| Thu 10 Dec 2026 | Confusion matrices added (new reported view; no limit, definition or value changed). Built from the saved predictions for the baseline and the keyword router on validation and field A. Each one's `auto`, `mis`, `fraud_missed` and `oos_auto` match the scorer's JSON | `results/val/{baseline,keyword}.csv`, `results/field/a_{baseline,keyword}.csv` | 7 ("Confusion matrices") |
+| Thu 10 Dec 2026 | Confusion matrices now produced by a script instead of by hand: `src/confusion.py` (tested in `tests/test_confusion.py`). Output is identical to the tables above; no value changed | `src/confusion.py`; output in `results/val/*_confusion.*`, `results/field/a_*_confusion.*` | 7 ("Confusion matrices") |
