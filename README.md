@@ -47,7 +47,7 @@ Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` 
 | Sample | What it is | Result | Evidence |
 |---|---|---|---|
 | A | 360 banking and card messages written for another dataset | Both systems fail. Keyword router: 26 of 90 fraud missed, 11.5% misroutes, Rs 151,078 per 1,000. Baseline (original setup): 5 of 90 fraud missed, 46.1% auto-routed, 9.0% misroutes, Rs 35,911 per 1,000 | `results/field/a_keyword.json`, `results/field/a_baseline.json` |
-| B | Not collected yet: 0 of 40 messages on Thu 10 Dec (brief in `docs/FIELD_B_BRIEF.md`) | Pending | `results/field/` |
+| B | 40 messages collected by all four team members (merged Fri 11 Dec in #29; brief in `docs/FIELD_B_BRIEF.md`). The two label columns agree on 40 of 40, Cohen's kappa 1.00 (`client/accept.py agree`), so there were no disagreements to settle | Pending: not scored yet | `data/field_b.csv`, `results/field/` |
 
 Field sample A says the baseline's validation passes do not carry over to other people's wording: it fails four of the five terms, and every fraud miss is a "freeze my account" message. Field sample B is the only check left that no model was tuned on.
 
