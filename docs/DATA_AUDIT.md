@@ -296,11 +296,128 @@ The vendor's 93% intent-accuracy claim therefore needs its dataset, split, label
 
 ## 7. What the data lacks for an Indian bank
 
-- List the words, payment systems, currency, languages and kinds of request an Indian customer would use that the training data does not contain. Count how often a few of them appear in training.
-- How will field sample B test this gap, and what result would worry you?
+
+### Indian banking vocabulary coverage
+
+The training split contains 8,003 messages. A targeted, case-insensitive vocabulary check found substantial gaps in Indian banking terminology.
+
+| Term | Occurrences in training |
+|---|---:|
+| UPI | 0 |
+| Rupee | 0 |
+| Rupees | 0 |
+| INR | 0 |
+| KYC | 0 |
+| IMPS | 0 |
+| NEFT | 0 |
+| RTGS | 0 |
+| Aadhaar | 0 |
+| Aadhar | 0 |
+| Paisa | 0 |
+| Paise | 0 |
+| GPay | 0 |
+| PhonePe | 0 |
+| Paytm | 0 |
+| Google Pay | 42 |
+| Wallet | 27 |
+| Bank transfer | 55 |
+| IFSC | 0 |
+| MICR | 0 |
+| OTP | 0 |
+| PAN card | 0 |
+| QR code | 0 |
+| Mandate | 0 |
+
+The checks used two methods: whole-word matching for the first vocabulary list and case-insensitive literal substring matching for the additional phrases. These are targeted vocabulary counts, not a complete linguistic or semantic coverage analysis.
+
+### Coverage implications
+
+The results indicate limited representation of Indian payment terminology, local banking identifiers and everyday customer expressions. Examples worth testing include UPI payment failures, money deducted without credit, KYC verification, OTP problems, and transfers through IMPS, NEFT or RTGS.
+
+Google Pay, wallet and bank transfer occur in the training split, but their presence does not establish adequate coverage of Indian customer language.
+
+No comprehensive language-frequency analysis has yet been performed. The counts above should therefore not be interpreted as proof that every Indian-language expression or equivalent banking concept is absent.
+
+### How Field Sample B will test this gap
+
+Field Sample B will contain 40 genuine messages collected by four team members, 10 each, from people outside the project team. It should include different writers, examples from all queues and a few non-banking messages.
+
+Writers may use their normal spelling, UPI terminology, rupees, KYC, abbreviations and Hinglish. Two team members will label each message independently, and disagreements will be discussed before assigning the settled queue.
+
+Field Sample B will remain separate from training and tuning.
+
+Results that would cause concern include:
+- UPI, payment and transfer messages routed to the wrong queue.
+- Fraud-related messages not routed to FRAUD.
+- Hinglish or abbreviated messages receiving low-confidence or incorrect predictions.
+- Non-banking messages being automatically routed instead of identified as OUT_OF_SCOPE.
+
+Field Sample B results must be reported separately from frozen-test results.
+
 
 ## 8. Decisions taken from this audit
 
 | Decision | Entry in `docs/DECISIONS.md` | Owner |
 |---|---|---|
-| | | |
+| Keep repeated training messages, but group identical normalised texts together when splitting to prevent leakage. Do not modify the frozen test set; record the 19 known training-frozen-test overlaps for review. | DEC-001 | Data and Evaluation Owner |
+| Retain the official dataset labels and queue mapping while escalating suspected safety or context mismatches for human review. Do not infer a numerical accuracy ceiling from the 50-message review. | Pending decision entry | Data and Evaluation Owner |
+| Treat the absence of Indian banking vocabulary as a data coverage limitation. Evaluate real Indian banking language separately using Field Sample B; do not add Field B messages to training or tuning. | Pending decision entry | Data and Evaluation Owner |
+| Neither the baseline nor keyword router passed all acceptance terms on Field A. Keep these results as separate evaluation evidence and do not use Field A to tune thresholds. | Pending decision entry | Data and Evaluation Owner |
+
+
+
+## 9. Field A evaluation results
+
+### Evaluation scope
+
+Field A contains 360 messages, including 90 messages labelled `FRAUD`. The baseline and keyword-router predictions were both evaluated against `data/field_a.csv`, using outputs generated at commit `bd643c3`.
+
+These results are reported separately from the validation set and frozen test set. Field A results must not be used to tune thresholds or select model changes.
+
+### Baseline and keyword-router comparison
+
+| Metric | Baseline | Keyword router |
+|---|---:|---:|
+| Messages evaluated | 360 | 360 |
+| Auto-routed | 166 (46.1%) | 261 (72.5%) |
+| Human handoffs | 194 | 99 |
+| Total misroutes | 15 | 30 |
+| Misroutes among auto-routed | 9.04% | 11.49% |
+| Fraud messages | 90 | 90 |
+| Fraud messages sent to wrong queues | 5 (5.56%) | 26 (28.89%) |
+| Fraud messages handed to HUMAN | 47 | 42 |
+| Fraud messages correctly routed to FRAUD | 38 | 22 |
+| Out-of-scope messages | 0 | 0 |
+| Cost per 1,000 messages | ₹35,911.11 | ₹151,077.78 |
+| All acceptance terms passed | No | No |
+
+### Fraud routing breakdown
+
+| Predicted queue for gold FRAUD messages | Baseline | Keyword router |
+|---|---:|---:|
+| FRAUD | 38 | 22 |
+| HUMAN | 47 | 42 |
+| TRANSFERS | 3 | 0 |
+| CARDS | 1 | 23 |
+| CHARGES | 1 | 3 |
+| Total | 90 | 90 |
+
+A handoff to `HUMAN` is not counted as a wrong-queue automatic route. The baseline sent 5 fraud messages to incorrect automatic queues, while the keyword router sent 26 to incorrect automatic queues.
+
+### Findings and limitations
+
+- The baseline had fewer total misroutes, fewer wrong-queue fraud routes, and lower cost than the keyword router on Field A.
+- The keyword router met the minimum 70% auto-route-rate requirement, but failed the misroute, fraud-safety, and cost requirements.
+- The baseline did not meet the minimum auto-route-rate requirement and also failed the misroute, fraud-safety, and cost requirements.
+- Neither system passed all bank acceptance terms.
+- Field A contains no out-of-scope messages, so this evaluation cannot establish either system's OOS routing performance.
+- These results are specific to Field A and should not be presented as frozen-test results or as a general estimate of production performance.
+
+### Evidence files
+
+- Gold labels: `data/field_a.csv`
+- Baseline predictions: `results/field/a_baseline.csv`
+- Baseline scorer output: `results/field/a_baseline.json`
+- Keyword-router predictions: `results/field/a_keyword.csv`
+- Keyword-router scorer output: `results/field/a_keyword.json`
+- Evaluation commit recorded in both scorer outputs: `bd643c3`
