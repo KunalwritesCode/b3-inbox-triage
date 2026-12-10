@@ -209,6 +209,8 @@ Rohit asked where `issues.md` has been addressed. Almost none of it has. §1–6
 
 **Scorecard:** 2 done, 2 half done, 21 open, 1 not checkable (B10 is in a private file).
 
+**Update, Fri 11 Dec (checked against `dev` at `dcf10e9`):** PR #21 closed B1, B6, B7, B8, B9 and D2 (`src/predict.py` with `tests/test_predict.py`), and filled most of D5 (run commands, field A result, known limitations, team table). That makes **8 done, 2 half done, 15 open**. Still empty in the README: the verdict table and the ship decision, which wait for the frozen-test run. PR #19 now has a review (changes requested) and is not merged. Rohit merged PR #22 (`dev` into his own branch) without a review. Nitya has a commit on her branch (`6a7fc16`, data audit and field A evaluation) with no pull request yet. The tables below are left as they were on 10 Dec.
+
 ### 7.1 Done
 
 | # | Issue | Evidence |
@@ -256,7 +258,7 @@ Rohit asked where `issues.md` has been addressed. Almost none of it has. §1–6
 ### 7.5 New gaps in PR #19 (neural)
 
 - **The policy was chosen after seeing results.** DEC-013 fixed an adoption rule before training. The first run failed it (10 of 100 out-of-scope auto-routed). A different, non-cheapest policy was then picked from the same run. The entry must say this plainly, or the choice must be re-made on a rule fixed in advance.
-- **The comparison isn't like for like.** DEC-009 trains on 7,003 messages against the baseline's 8,003.
+- **Correction, 11 Dec:** this line said the neural model trains on 7,003 messages. That was true only of DEC-009, which the final model supersedes. The current model in PR #19 trains on 8,103 (8,003 banking messages plus 100 out-of-scope), so the point no longer applies. Its remaining comparison problem is the out-of-scope loss and policy, both tuned on the same 100 validation messages.
 - **Wording.** DEC-013 says "at the user's request", which reads as chat text, not a team decision. Reword it.
 - **Merge conflict risk.** PR #19 edits `src/settings.py`, and so will C1.
 
