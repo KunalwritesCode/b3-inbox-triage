@@ -2,6 +2,10 @@
 
 Your team commits two videos to this folder.
 
+## Current status, 11 Dec 2026
+
+Neither `video/main.mp4` nor `video/topup.mp4` is present in this checkout. The main-video deadline (9 Dec) has passed. The top-up deadline is Sun 13 Dec. The local `v1-freeze` tag points to `7925890`; the keyword router and baseline have frozen-test results, while the neural model does not. If the main video is recorded late, describe the current post-freeze state accurately rather than saying the frozen test has not been run. No chapter times or top-up changes are recorded yet.
+
 | Video | File | Length | Due | Requirement |
 |---|---|---|---|---|
 | Main video | `video/main.mp4` | 8 to 10 minutes | Wed 9 Dec 2026, 23:59 IST, with the Stage 3 gate | R9 |
@@ -9,7 +13,7 @@ Your team commits two videos to this folder.
 
 ## The main video
 
-The main video shows the system as it stands at the Stage 3 gate, so every number in it comes from validation or the field samples. The frozen test has not been run yet.
+The original main-video brief called for a Stage 3, pre-freeze snapshot using validation and field-sample numbers only. That deadline has passed; use the current-status note above when preparing any late recording.
 
 Every member has a chapter and explains their own part: what they built, one decision they took and the number behind it, and one limitation. A member who does not appear has no chapter to be credited for.
 

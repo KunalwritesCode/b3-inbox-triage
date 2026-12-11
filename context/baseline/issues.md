@@ -12,13 +12,13 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ## Current open issues, Fri 11 Dec 2026
 
-Checked against local `baseline_owner_rohit` at `52c8b45` and, as last fetched, `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. Pull request reviews on GitHub could not be checked from this machine. Numbers keep their IDs, so closed ones are listed at the end.
+Checked against local `baseline_owner_rohit` at `3ae9bf5` and, as last fetched, `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. Pull request reviews on GitHub could not be checked from this machine. `origin/baseline_owner_rohit` matches the local branch, but `git ls-remote origin` failed with "Repository not found", so remote release-branch and tag publication could not be verified. Numbers keep their IDs, so closed ones are listed at the end.
 
 ### Do first
 
 | # | Issue | Owner |
 |---|---|---|
-| N25 | The latest commits and the `v1-freeze` tag are only on one laptop. Push `baseline_owner_rohit`, `release_to_main` and `v1-freeze` | Baseline |
+| N25 | Confirm release publication after fixing remote access: `baseline_owner_rohit` matches its last-fetched tracking ref, but `release_to_main` has no tracking ref and remote `v1-freeze` status is unverified | Baseline |
 | N9 | `main` holds no code or results, so no gate counts. A plain merge would delete 10 files (the revert in PR #6); open the pull request from `release_to_main`, which has that resolved, and have a teammate review it | Team |
 | N14 | No `video/main.mp4` | Data, all |
 
@@ -46,8 +46,8 @@ Checked against local `baseline_owner_rohit` at `52c8b45` and, as last fetched, 
 |---|---|---|
 | N12 | `docs/ERROR_SHEET.csv` lists all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them. The one change is not made, and would now come after the frozen test, so report it that way. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
 | N16 | Decision entries have no named reviewer or pull request number | All |
-| N13 | README: video lengths and chapters and the other members' AI use are blank | Product, all |
-| N15 | `docs/CONTRIBUTIONS.md` has only two members' blocks and keeps its TEMPLATE line. `docs/FEEDBACK_LOG.md` is filled after presenting | All |
+| N13 | README now records that video files/chapter times are absent and other members' AI use is not recorded; complete these when supplied | Product, all |
+| N15 | `docs/CONTRIBUTIONS.md` has four blocks but only Rohit's and Kunal's are partly detailed; `docs/FEEDBACK_LOG.md` has no feedback entries | All |
 | N17 | Only the Baseline Owner's session is recorded in `ai/` on this branch | All |
 | N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
 
@@ -110,7 +110,7 @@ Checked against local `baseline_owner_rohit` at `52c8b45` and, as last fetched, 
 | E1 | Follow-up fixes uncommitted | Rohit | Commit | Done |
 | E2 | Branch not pushed, no pull request | Rohit | Push + PR | Done |
 
-**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open. **Later on 11 Dec:** D3 is done for the baseline (see below).
+**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open. **Later on 11 Dec:** D3 is done for the baseline (see below). Subsequent changes in this checkout record the incomplete video and contribution details explicitly; the underlying deliverables are still absent.
 
 **Suggested order (original):** A1 → A2 and A3 together with C1 → B1 to B9 in one documentation pass → D3, because field sample B is the only honest check left.
 
@@ -514,7 +514,7 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### D5. README results are blank
 
-**Status, 11 Dec:** Partly done: run steps, field samples, limitations and team filled; product name, verdict, architecture, decisions table, stopping rule, videos and AI use still blank.
+**Status, 11 Dec:** Partly done: run steps, field samples, limitations, team, verdict, architecture, decisions, stopping rule and AI session are recorded. Main/top-up video files and chapter details are absent, and other members' AI use is not recorded.
 
 **What is wrong.** The README has no product name, verdict table, known limitations, run commands, timings or architecture diagram filled in.
 

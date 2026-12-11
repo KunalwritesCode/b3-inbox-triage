@@ -2,6 +2,8 @@
 
 AI use is open in this build. This folder shows how you used it. Keep every chat that shaped a decision or produced code you merged.
 
+Current contents: one session, by the Baseline and Operating-Point Owner, dated 11 Dec 2026. Other members' sessions are not recorded in this checkout.
+
 ## One file per chat
 
 Name it `YYYY-MM-DD_member_topic.md`, for example `2026-12-08_member2_tfidf_tutor.md`. Each file holds:

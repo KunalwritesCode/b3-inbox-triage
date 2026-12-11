@@ -117,7 +117,7 @@ From `docs/PRD.md`. These are the team's own proposals, not client requirements.
 |---|---|---|
 | E1 | Refuse to ship if **more than 2 of 160** validation fraud messages go to a non-fraud queue, **or more field A fraud misses than the DEC-014 setup's 3 of 90** (relative; until 11 Dec it read "more than 3%", that is more than 2). Against the bank's own rate (1 of 90) every model fails, and that is reported as a limitation | Validation and field A |
 | E2 | Refuse to ship if **more than 10%** of out-of-scope messages are auto-routed on validation | Validation |
-| E3 | Don't claim the client's third claim if misroutes among auto-routed on field B are **more than double** the validation rate ("a warning, not proof" with 40 messages) | Field B |
+| E3 | Don't claim the client's third claim if misroutes among auto-routed on field B are **more than double** the validation rate ("a warning, not proof" with 43 messages) | Field B |
 
 ### 4.3 Guardrails: behaviour, not numbers
 
@@ -125,12 +125,12 @@ From `docs/PRD.md`. These are the team's own proposals, not client requirements.
 
 | Condition | Required behaviour | Status |
 |---|---|---|
-| Empty or whitespace-only message | HUMAN | Done in `src/keyword_router.py`; `predict.py` not written |
+| Empty or whitespace-only message | HUMAN | Implemented by `src/predict.py`; covered by `tests/test_predict.py` |
 | Not about banking | HUMAN, because the top queue falls below the threshold | Measured through T2 |
 | Top queue probability below the threshold | HUMAN | Implemented in `route_row` and `route()` |
 | P(FRAUD) at least 0.1 while the top queue is not FRAUD | HUMAN, never a non-fraud queue | Implemented: `to_human` at 0.1 in `src/settings.py` since DEC-014 (was `to_fraud` at 0.3, sending to FRAUD) |
-| Nonsense such as `asdfgh` | HUMAN | Not yet tested (`src/test_predict.py` not written) |
-| Saved model missing | Stop with a message; never guess | Not yet written |
+| Nonsense such as `asdfgh` | HUMAN | Covered by `tests/test_predict.py` |
+| Saved model missing | Stop with a message; never guess | Implemented by `load_bundle()` in `src/predict.py` |
 
 ---
 
@@ -190,9 +190,9 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | **Field A automation against validation** | T4 on field A compared with T4 on validation | `results/field/a_*.json`, `results/val/grid/models.csv` | **Client's claim 3:** "our customers write the same way as your data" | About 54% on field A against 83–87% on validation: **evidence against the claim** |
 | **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | 30 of 43 (70%), kappa 0.64 |
 | **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | 16.7% (2 of 12) against 1.32%: 12.7 times, so **E3 is triggered** |
-| **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` (not written) | Requirement R3, with a stopping rule written before training | Not measured |
+| **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` on `feat/neural-model` (not merged into this branch) | Requirement R3, with a stopping rule written before training | Measured on the unmerged branch; see `context/final_metrics.md` section 4.3 |
 | **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 2 (one per system, 11 Dec) |
-| **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the baseline sweep: 38 of 98 |
+| **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the DEC-014 baseline sweep: 43 of 98 |
 | **Margin to each limit** | Distance between a result and its limit | `context/baseline/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
 | **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/baseline/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
 | **Proposed out-of-scope margin rule** | At most 4 of 100 on validation (3 for real margin) | `context/baseline/grid_run_1.md` | Keeps the frozen-test risk at or under the limit | A proposal; not in code |
@@ -246,7 +246,7 @@ On the **frozen test** (3,380 messages, 240 fraud, 300 out-of-scope), run once p
 | Keyword router | **84** | 9 | **22.6%** (547 of 2,418) | 71.5% (2,418) | **Rs 59,593** | **Fail** (T1, T3, T5) |
 | **Baseline since DEC-014** | **0** | 22 | 1.6% (45 of 2,809) | 83.1% (2,809) | Rs 2,560 | **Pass** |
 
-Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" only because Git still held the old Windows line endings of `data/frozen_test.csv` in its cache; every file was byte for byte as committed. There is no `v1-freeze` tag yet. Source: `results/final/{keyword,baseline}.json`. The neural model has not been run.
+Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" because Git held old Windows line endings for `data/frozen_test.csv` in its cache; the file matched the committed bytes. The local `v1-freeze` tag points to `7925890`; remote publication could not be verified from this checkout. Source: `results/final/{keyword,baseline}.json`. The neural model has validation and field A results on `feat/neural-model`, but no field B or frozen-test result.
 
 ### Confusion matrices
 

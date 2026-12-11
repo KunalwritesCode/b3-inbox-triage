@@ -6,13 +6,13 @@ Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineerin
 
 ## Verdict on the frozen test
 
-Frozen-test runs at commit `7925890`, written by `client/accept.py test` (`results/final/*.json`, `results/test_runs.log`). The log marks them "dirty" only because Git still held the old Windows line endings of `data/frozen_test.csv` in its cache; every file was byte for byte as committed. There is no `v1-freeze` tag yet. The PyTorch model has not been run.
+The keyword router and baseline were scored once each at commit `7925890`, written by `client/accept.py test` (`results/final/*.json`, `results/test_runs.log`). The log marks both runs "dirty" because Git held old Windows line endings for `data/frozen_test.csv` in its cache; the file matched the committed bytes. The local `v1-freeze` tag points to that commit. Remote publication could not be verified from this checkout. The PyTorch model has validation and field A results on `feat/neural-model` (result commit `197a340`), but that branch is not merged and the model has no field B or frozen-test result.
 
 | System | Fraud missed (of 240), limit 4 | Out-of-scope auto-routed (of 300), limit 30 | Misroutes among auto-routed, limit 3% | Auto-routed, at least 70% | Cost per 1,000, below Rs 12,000 | Verdict |
 |---|---|---|---|---|---|---|
 | Keyword router (the client's) | 84 | 9 | 22.6% | 71.5% | Rs 59,593 | **Fail** (fraud, misroutes, cost) |
 | TF-IDF plus logistic regression | 0 | 22 | 1.6% | 83.1% | Rs 2,560 | **Pass** (all five) |
-| PyTorch model | | | | | | |
+| PyTorch model (unmerged branch) | Not scored | Not scored | Not scored | Not scored | Not scored | No frozen-test result |
 
 Of the two systems run on the frozen test we recommend the TF-IDF baseline over the keyword router, decided by fraud: it sent 0 of 240 fraud messages to a wrong queue against the router's 84. This comes with a warning: it fails on both field samples, so it is not yet shown to work on your customers' own wording.
 
@@ -28,7 +28,7 @@ python src/field_b.py             # score field sample B with the saved model
 python src/final.py               # frozen-test predictions; score with client/accept.py test
 ```
 
-Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 35 seconds (the DEC-014 setup, re-timed Fri 11 Dec), `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
+Reported timings: measured on a laptop on Thu 10 Dec; the DEC-014 baseline was re-timed Fri 11 Dec. `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 35 seconds, and `sweep.py` and `chart.py` under 1 second each. A 2-core Codespace timing has not been recorded. To run the project's test suite, use `python -m pytest tests -q`.
 
 ## Architecture
 
@@ -55,7 +55,7 @@ The model gives a probability for each of 77 intents, and these are added up int
 |---|---|---|
 | Baseline: character 2 to 5 grams, C = 5, threshold 0.50, `to_human` 0.1 | Word 1 + character 2 to 5 grams: Rs 1,943 on validation but needs a second vectorizer. Word 1 to 2 + character 2 to 5, C = 80: Rs 1,659 but 16 of 90 fraud missed on field A. Balanced class weights: 9 to 13 of 90 fraud missed on field A | `docs/DECISIONS.md` DEC-014 |
 | Neural: threshold 0.65, `to_human` 0.05 (on `feat/neural-model`, not merged) | Word-only model: Rs 2,400, 10 of 100 out-of-scope. Character-only: Rs 2,543. Higher dropout: Rs 2,027. Chosen: Rs 1,878 | `docs/DECISIONS.md` DEC-009 to DEC-013 on that branch |
-| The one change from the error sheet: not made yet | The 24 baseline validation misroutes are listed in `docs/ERROR_SHEET.csv`, still untagged | |
+| Error-sheet change | Not made before the freeze. The sheet contains 24 baseline validation misroutes, not 30, and they remain untagged | `docs/ERROR_SHEET.csv`; `context/baseline/issues.md` N12 |
 
 **Stopping rule for the neural model:** stop after five epochs without a cumulative validation cross-entropy improvement of 0.001, or after 45 epochs. The selected run stopped at epoch 14 and restored epoch 9 (branch `feat/neural-model`, not merged).
 
@@ -68,7 +68,7 @@ The model gives a probability for each of 77 intents, and these are added up int
 
 Field samples A and B both say the baseline's validation pass does not carry over to other people's wording. On B it hands 31 of 43 messages to a person, and its misroute rate among auto-routed messages is 16.7% against 1.32% on validation, more than double, so we do not claim the client's third claim (`docs/PRD.md`, evidence rule 3). B is small (12 auto-routed messages), so this is a warning rather than proof. B was scored once with the saved model and nothing was tuned on it.
 
-The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13.
+The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13. The disagreement-resolution process was not recorded.
 
 ## Known limitations
 
@@ -86,22 +86,22 @@ The two labellers disagreed on 13 of the 43 messages; the final label matches th
 
 | Member | GitHub | Role | Main video chapter |
 |---|---|---|---|
-| Nitya | nitya-555 | Data and Evaluation Owner | |
-| Rohit | rohitpandeyecon-del | Baseline and Operating-Point Owner | |
-| Mohit | MohitPasupuleti | Neural Model Owner | |
-| Kunal Pidiha | KunalwritesCode | Product and Field Owner | |
+| Nitya | nitya-555 | Data and Evaluation Owner | Not recorded; no main video in this checkout |
+| Rohit | rohitpandeyecon-del | Baseline and Operating-Point Owner | Not recorded; no main video in this checkout |
+| Mohit | MohitPasupuleti | Neural Model Owner | Not recorded; no main video in this checkout |
+| Kunal Pidiha | KunalwritesCode | Product and Field Owner | Not recorded; no main video in this checkout |
 
 Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`.
 
 ## Videos
 
-Main video, `video/main.mp4`, <length>. Chapters: <mm:ss member, part>; <...>.
+`video/main.mp4` is not present in this checkout. Its scheduled 9 Dec deadline has passed; chapter start times are not recorded.
 
-Top-up video, `video/topup.mp4`, <length>. Changes shown, each with its commits: <change: commit hashes>; <...>.
+`video/topup.mp4` is not present in this checkout; its scheduled deadline is Sun 13 Dec 2026. No top-up changes or commit list are recorded.
 
 ## How we used AI
 
-The Baseline and Operating-Point Owner used Claude Code (Claude) to write and run baseline code, score the field samples and the frozen test, and draft documentation. Numbers come from files written by the scorer or by committed scripts, and reruns were checked against earlier predictions. What was rejected, and the checks made, are recorded in `ai/`. Other members: add your own tools and use here.
+The Baseline and Operating-Point Owner's Claude Code session is recorded in `ai/2026-12-11_rohit_claude.md`. It covered baseline code, field and frozen-test scoring, and documentation. Other members' AI use is not recorded in this checkout.
 
 ## Data sources and licences
 

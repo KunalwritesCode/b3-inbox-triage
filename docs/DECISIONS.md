@@ -19,6 +19,8 @@ Rules:
 | DEC-008 | 8 Dec 2026 (written 11 Dec) | Add the 100 out-of-scope messages of `data/oos_val.csv` to validation (2,000 to 2,100 rows) | Data and Evaluation Owner | Pending |
 | DEC-014 | 11 Dec 2026 | Baseline is the grid's pick: character 2–5-grams, C = 5, threshold 0.50 with `to_human` at 0.1; field A fraud rule for choosing models is relative (at most 3 of 90) | Baseline and Operating-Point Owner | Pending |
 
+Current review status, 11 Dec: DEC-014 remains open for teammate review. Its field B trigger has been met: 2 of 12 auto-routed messages are misrouted (16.7%) against 1.32% on validation. No follow-up decision is recorded yet; see `context/baseline/issues.md` N3.
+
 Numbering: DEC-002 to DEC-006 were never used. DEC-009 to DEC-013 are the Neural Model Owner's entries in pull request #19.
 
 ## Entry format

@@ -1,20 +1,20 @@
 # Final metrics: every system on every set, in one place
 
-As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copied from a result file, and the file is named beside it. For the definitions, the PRD's earlier targets and the history of every change, see `context/baseline/metrics.md`.
+As of Fri 11 Dec 2026, local branch `baseline_owner_rohit` at `3ae9bf5`. Every number below is copied from a result file, and the file is named beside it. For the definitions and history of metric changes, see `context/baseline/metrics.md`.
 
 **Where the numbers come from**
 
 | Files | Written by | Commit stamped in the file |
 |---|---|---|
-| `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `7b03258`, but the DEC-014 code is not committed yet. Rerun after committing to correct the stamp; the numbers will not change |
+| `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `0516186`; the DEC-014 code and saved model are committed, and the result stamps match the rerun |
 | `results/train/*` | `python src/train_metrics.py` (new, 11 Dec), scored by `client/accept.py` | Same as above |
 | `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
-| `results/field/b_baseline.*` | `python src/field_b.py` (new, 11 Dec): saved DEC-014 model, no retraining | `3662c6a`; the script is not committed yet |
-| `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B lines of the script are not committed yet |
-| `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" (line-ending cache only) |
+| `results/field/b_baseline.*` | `python src/field_b.py`: saved DEC-014 model, no retraining | `3662c6a`; scorer output is committed, and the current scoring script is in `src/field_b.py` |
+| `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B scoring code is committed in `src/keyword_router.py` |
+| `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" at run time because of cached line endings; local `v1-freeze` points to this commit |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
-| Neural: `results/val/neural.json`, `results/val/neural/*`, `results/field/a_neural.json` | `src/neural.py` on `feat/neural-model` at `b2c11d0` (**not merged**) | `197a340` |
+| Neural: `results/val/neural.json`, `results/val/neural/*`, `results/field/a_neural.json` | `src/neural.py` on `feat/neural-model` at `b2c11d0` (**not merged**) | Result JSONs stamped `197a340`; validation and field A only |
 | First setting (DEC-007) | `results/val/baseline.json`, `results/field/a_baseline.json` **as committed at `7b03258`** | `bd643c3` |
 
 ---
@@ -365,7 +365,7 @@ Source: `results/field/b_keyword_confusion.csv`.
 
 | Metric | Why not | When |
 |---|---|---|
-| Neural model on the frozen test | `feat/neural-model` is not merged | Stage 4 |
+| Neural model on field B and the frozen test | `feat/neural-model` is not merged; no B or frozen result exists | After review and merge |
 | Neural model on field B | No result committed on the branch | After it merges |
 | Three-system comparison on `dev` | The neural branch is not merged | After it merges |
 | Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
