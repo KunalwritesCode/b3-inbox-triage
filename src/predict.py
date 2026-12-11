@@ -53,8 +53,29 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Route one message with the saved baseline model.')
     parser.add_argument('text', nargs='?', default='', help='the customer message, in quotes')
     parser.add_argument('--model', default=settings.BASELINE_MODEL, help='saved model file')
+    parser.add_argument('--input', help='CSV with id and text columns for neural batch prediction')
+    parser.add_argument('--out', help='destination for neural batch predictions')
     args = parser.parse_args(argv)
 
+    if Path(args.model).suffix == '.pt':
+        import neural
+        neural.torch.set_num_threads(2)
+        if not Path(args.model).is_file():
+            parser.error(f'No saved neural model at {args.model}')
+        if bool(args.input) != bool(args.out) or (args.input and args.text):
+            parser.error('Use one message, or supply --input and --out together')
+        model, bundle = neural.load_model(args.model)
+        frame = (pd.read_csv(args.input, dtype={'id': str}) if args.input
+                 else pd.DataFrame({'id': ['message'], 'text': [args.text]}))
+        result = neural.predict(neural.probabilities(model, bundle, frame), **bundle['policy'])
+        if args.input:
+            result.to_csv(args.out, index=False)
+            return None
+        queue, confidence = result.iloc[0][['queue', 'confidence']]
+        print(f"{queue}\tconfidence {confidence:.2f}")
+        return queue, confidence
+    if args.input or args.out:
+        parser.error('Batch prediction requires a neural .pt model')
     bundle = load_bundle(args.model)
     intent_to_queue = pd.read_csv(settings.INTENT_MAP).set_index('intent')['queue']
     queue, confidence = predict(args.text, bundle, intent_to_queue)
