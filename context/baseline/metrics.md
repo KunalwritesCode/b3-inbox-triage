@@ -228,7 +228,7 @@ On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 | Closest alternative | 3 | 5.9% | 52.2% | Rs 23,622 | Fail (all four) | Pass | Pass |
 | Validation-cheapest | **16** | 14.1% | 68.9% | Rs 96,511 | Fail (all four) | Fail | **Rejected** |
 
-**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+**Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models at run 1's limit of 5 (87 of 94 at the DEC-014 limit of 3) and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 **Best any of the 94 grid models reaches on field A:** 2 fraud misses (bank limit 1), 5.9% misroutes (limit 3%), Rs 18,822 (limit Rs 12,000). 15 models reach 70% auto-routed, and every one of them misses 10 to 20 fraud messages.
 
