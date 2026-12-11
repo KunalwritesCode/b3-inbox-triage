@@ -9,6 +9,7 @@ As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copi
 | `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `7b03258`, but the DEC-014 code is not committed yet. Rerun after committing to correct the stamp; the numbers will not change |
 | `results/train/*` | `python src/train_metrics.py` (new, 11 Dec), scored by `client/accept.py` | Same as above |
 | `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
+| `results/field/b_baseline.*` | `python src/field_b.py` (new, 11 Dec): saved DEC-014 model, no retraining | `3662c6a`; the script is not committed yet |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
 | Neural: `results/val/neural/*`, `results/neural/*` | `src/neural.py` on branch `feat/neural-model` (pull request #19, **not merged**) | `3819914` |
@@ -38,22 +39,22 @@ The PRD targets are those in `docs/PRD.md` "Success measures", revised Fri 11 De
 | Validation | `data/splits/val.csv` | 2,100 (2,000 Banking77 + 100 out-of-scope, DEC-008) | 160 | 100 (4.8%) | 77 intents + out-of-scope | Choose setups and operating points |
 | Out-of-scope for training | `data/oos_train.csv` | 100 | 0 | 100 | — | Only the 12 `intent_oos` grid runs and the neural `mean_oos` model |
 | Field sample A | `data/field_a.csv` | 360 | 90 | 0 | 7 queues | Reject setups; not an independent test of the pick |
-| Field sample B | `data/field_b.csv` | **0** (header only) | — | — | — | Not collected |
+| Field sample B | `data/field_b.csv` | 43 | 5 | 5 | 7 queues + out-of-scope, labelled twice (30 of 43 agree, kappa 0.64) | Scored once; never trained or tuned on |
 | Frozen test | `data/frozen_test.csv` | 3,380 | 240 | 300 (8.9%) | 7 queues + out-of-scope | **Not run** (runs once at `v1-freeze`) |
 
 Queue mix:
 
-| Queue | Training | Validation | Field A | Frozen test |
-|---|---:|---:|---:|---:|
-| CHARGES | 2,048 | 512 | 30 | 680 |
-| CARDS | 1,912 | 478 | 180 | 840 |
-| TRANSFERS | 1,127 | 282 | 30 | 400 |
-| TOPUPS | 951 | 237 | 0 | 360 |
-| ACCOUNT | 811 | 202 | 30 | 360 |
-| FRAUD | 639 | 160 | 90 | 240 |
-| CASH | 515 | 129 | 0 | 200 |
-| OUT_OF_SCOPE | 0 | 100 | 0 | 300 |
-| **Total** | 8,003 | 2,100 | 360 | 3,380 |
+| Queue | Training | Validation | Field A | Field B | Frozen test |
+|---|---:|---:|---:|---:|---:|
+| CHARGES | 2,048 | 512 | 30 | 3 | 680 |
+| CARDS | 1,912 | 478 | 180 | 4 | 840 |
+| TRANSFERS | 1,127 | 282 | 30 | 11 | 400 |
+| TOPUPS | 951 | 237 | 0 | 3 | 360 |
+| ACCOUNT | 811 | 202 | 30 | 9 | 360 |
+| FRAUD | 639 | 160 | 90 | 5 | 240 |
+| CASH | 515 | 129 | 0 | 3 | 200 |
+| OUT_OF_SCOPE | 0 | 100 | 0 | 5 | 300 |
+| **Total** | 8,003 | 2,100 | 360 | 43 | 3,380 |
 
 ---
 
@@ -70,6 +71,7 @@ Queue mix:
 | **Baseline, DEC-014** (char 2–5-grams, C = 5, threshold 0.50, `to_human` 0.1) | Training | 0 of 639 | — | 19 of 7,752 (0.25%) | 96.9% | 251 | Rs 471 | Pass | `results/train/baseline.json` |
 | | **Validation** | **0 of 160** → pass | 4 of 100 | 24 of 1,822 (1.32%) | 86.8% | 278 | **Rs 2,046** → pass | **Pass** | `results/val/baseline.json` |
 | | Field A | **3 of 90** | — | **13 of 194 (6.7%)** | **53.9%** | 166 | **Rs 23,644** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` |
+| | Field B | **1 of 5** | 0 of 5 | **2 of 12 (16.7%)** | **27.9%** | 31 | **Rs 57,023** | Fail (T1, T3, T4, T5) | `results/field/b_baseline.json` |
 | First setting, DEC-007 (word 1–2-grams, C = 10, 0.55, `to_fraud` 0.3), superseded | Validation | 0 of 160 | 5 of 100 | 22 of 1,745 (1.26%) | 83.1% | 355 | Rs 2,448 | Pass | `results/val/baseline.json` at `7b03258` |
 | | Field A | **5 of 90** | — | **15 of 166 (9.0%)** | **46.1%** | 194 | **Rs 35,911** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` at `7b03258` |
 | Closest alternative (word 1-grams + char 2–5-grams, C = 3, 0.55, `to_human` 0.2) | Validation | 0 of 160 | 4 of 100 | 0.83% | 86.2% | — | Rs 1,943 | Pass | `results/val/grid/models.csv` |
@@ -85,6 +87,7 @@ Queue mix:
 
 - **On validation the DEC-014 baseline is the cheapest system that has been scored and reviewed.** It costs Rs 2,046 per 1,000, against Rs 3,474 for the best neural model and Rs 70,693 for the bank's keyword router.
 - **Nothing passes on field A.** Every system fails at least the fraud, misroute and cost terms. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
+- **Field B (people outside the team):** the baseline hands 31 of 43 messages to a person and misroutes 2 of the 12 it routes. Its one fraud miss (B40, sent to CARDS) is Rs 46,512 of the Rs 57,023. The misroute rate is 12.7 times validation's, so PRD evidence rule 3 applies: the client's third claim is not supported.
 - **Training against validation:**
   - The baseline is far more confident on training (96.9% auto-routed, Rs 471) than on validation (86.8%, Rs 2,046). That gap is the expected fit to training data, and validation is the number to quote.
   - The keyword router has no training, so its training and validation numbers are about the same (Rs 62,044 against Rs 70,693).
@@ -241,6 +244,22 @@ Source: `results/field/a_baseline_confusion.csv`. Field A has no TOPUPS, CASH or
 
 None of the 30 ACCOUNT messages is routed correctly: 24 go to a person and 6 to a wrong queue.
 
+### 7.3b DEC-014 baseline: field B (n = 43)
+
+Source: `results/field/b_baseline_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | · | 1 | · | · | · | · | · | 4 | 5 |
+| CARDS | · | **4** | · | · | · | · | · | · | 4 |
+| CHARGES | · | · | · | · | · | · | · | 3 | 3 |
+| TRANSFERS | · | · | · | **3** | 1 | · | · | 7 | 11 |
+| TOPUPS | · | · | · | · | · | · | · | 3 | 3 |
+| ACCOUNT | · | · | · | · | · | **2** | · | 7 | 9 |
+| CASH | · | · | · | · | · | · | **1** | 2 | 3 |
+| OUT_OF_SCOPE | · | · | · | · | · | · | · | 5 | 5 |
+| **Total** | 0 | 5 | 0 | 3 | 1 | 2 | 1 | 31 | 43 |
+
 ### 7.4 First setting, DEC-007: validation (n = 2,100)
 
 Source: `results/val/baseline_confusion.csv` at `7b03258`.
@@ -321,7 +340,7 @@ Source: `results/field/a_keyword_confusion.csv`.
 | Metric | Why not | When |
 |---|---|---|
 | Every system on the frozen test | It runs once per system at the `v1-freeze` tag | Stage 4 |
-| Field sample B, and its two-labeller agreement (percent and Cohen's kappa) | `data/field_b.csv` has only its header | After collection |
+| Keyword router and neural model on field B | Only the baseline has been scored on it | Stage 3 |
 | Neural models on field A | PR #19 writes field A results only in its archive folders | After #19 merges |
 | Neural against the DEC-014 baseline | PR #19 compares against the first setting (Rs 2,448), not Rs 2,046 | After #19 merges |
 | Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
@@ -333,7 +352,8 @@ python src/keyword_router.py      # keyword router: validation and field A
 python src/baseline.py            # DEC-014 baseline: model, validation and field A
 python src/sweep.py               # 98 operating points on validation
 python src/chart.py               # results/val/tradeoff.png
-python src/confusion.py           # confusion matrices, validation and field A
+python src/confusion.py           # confusion matrices, validation, field A and field B
+python src/field_b.py             # DEC-014 baseline on field sample B, with the saved model
 python src/train_metrics.py       # training-set scores and fit (results/train/)
 python src/confusion.py --gold data/splits/train.csv --pred results/train/baseline.csv
 python src/confusion.py --gold data/splits/train.csv --pred results/train/keyword.csv

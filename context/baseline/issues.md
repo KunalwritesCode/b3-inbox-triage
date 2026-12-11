@@ -35,13 +35,13 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 | C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Open |
 | D1 | No neural model | Neural Model Owner | Stage 3 | Partly done |
 | D2 | No `src/predict.py` | Kunal | Stage 4 | Done |
-| D3 | Field sample B not collected | Kunal + all | Stage 3 | Open |
+| D3 | Field sample B not collected | Kunal + all | Stage 3 | Done for the baseline |
 | D4 | No main video | Nitya + all | Stage 3 | Open |
 | D5 | README results blank | Kunal | Stage 4 | Partly done |
 | E1 | Follow-up fixes uncommitted | Rohit | Commit | Done |
 | E2 | Branch not pushed, no pull request | Rohit | Push + PR | Done |
 
-**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open.
+**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open. **Later on 11 Dec:** D3 is done for the baseline (see below).
 
 **Suggested order (original):** A1 → A2 and A3 together with C1 → B1 to B9 in one documentation pass → D3, because field sample B is the only honest check left.
 
@@ -421,6 +421,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 **Recommendation.** (a). The interface doesn't depend on the features. Include C2's confidence fix and the C3 guard rule once decided.
 
 ### D3. Field sample B not collected
+
+**Done for the baseline, Fri 11 Dec.** 43 messages, labelled twice (30 of 43 agree, kappa 0.64), scored once with the saved DEC-014 model: 1 of 5 fraud missed, 2 of 12 misroutes, 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). PRD evidence rule 3 and DEC-014's misroute trigger are met. Still open: keyword router and neural model on B, and a note of how the 13 disagreements were settled. The text below is the issue as first written.
 
 **What is wrong.** `data/field_b.csv` has only its header. There is no `label_1` or `label_2`, no agreement score, and no field B results.
 

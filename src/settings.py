@@ -5,6 +5,7 @@
 TRAIN = "data/splits/train.csv"
 VAL = "data/splits/val.csv"
 FIELD_A = "data/field_a.csv"
+FIELD_B = "data/field_b.csv"
 INTENT_MAP = "client/intent_to_queue.csv"
 KEYWORD_RULES = "client/keyword_rules.csv"
 
