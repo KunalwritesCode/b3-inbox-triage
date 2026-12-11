@@ -92,7 +92,7 @@ The [neural experiment record](context/Neural/README.md) contains the architectu
 
 Field samples A and B both say the baseline's validation pass does not carry over to other people's wording. On B it hands 31 of 43 messages to a person, and its misroute rate among auto-routed messages is 16.7% against 1.32% on validation, more than double, so we do not claim the client's third claim (`docs/PRD.md`, evidence rule 3). B is small (12 auto-routed messages), so this is a warning rather than proof. B was scored once with the saved model and nothing was tuned on it.
 
-The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13. The disagreement-resolution process was not recorded.
+The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13. The disagreements were settled by Kunal and Mohit, who reviewed Nitya's labels and agreed the final label.
 
 The neural ensemble passed the Field A fraud and cost terms and failed automation and misroute rate. It misrouted zero fraud messages and made 17 errors across 244 automated routes. On field B it missed one of five fraud messages and failed misroute, automation, and cost terms. See the [neural field scorer outputs](results/field/a_neural.json) and [field B scorer output](results/field/b_neural.json).
 

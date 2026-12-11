@@ -31,7 +31,7 @@ As of Fri 11 Dec 2026, local branch `baseline_owner_rohit` at `f644460`, after m
 | T4 Messages auto-routed | ≥ 70% | ≥ 70% | ≥ 70% | ≥ 70% | ≥ 72.5% |
 | T5 Cost per 1,000 messages | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 | ≤ Rs 10,000 |
 
-The PRD targets are those in `docs/PRD.md` "Success measures", revised Fri 11 Dec. The field A fraud rule for choosing models is relative: no more than the DEC-014 baseline's 3 of 90 (`docs/DECISIONS.md` DEC-014).
+The PRD targets are those in `docs/PRD.md` "Success measures". The field A fraud rule for choosing models is relative: no more than the DEC-014 baseline's 3 of 90 (`docs/DECISIONS.md` DEC-014).
 
 ## 2. The data sets
 
@@ -367,7 +367,7 @@ Source: `results/field/b_keyword_confusion.csv`.
 | Metric | Why not | When |
 |---|---|---|
 | Neural ensemble on the frozen test | It was merged after the `v1-freeze` run at `7925890`; no neural frozen-test result exists | At the next authorized frozen-test run |
-| Field sample B label resolution | Thirteen disagreements are recorded; how they were settled is not documented | Record the resolution process |
+| Field sample B label resolution | Thirteen disagreements, settled by Kunal and Mohit, who reviewed Nitya's labels; the settled label is in `queue` | Done |
 | Error bars | Baseline and grid results use one split and seed; the neural ensemble averages seeds 42 and 43, but there is no repeated-split uncertainty estimate. Setups within about Rs 100 per 1,000 of each other are tied, and 4 or 5 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
 
 ## 9. Reproduce
