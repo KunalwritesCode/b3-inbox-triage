@@ -1,20 +1,20 @@
 # Final metrics: every system on every set, in one place
 
-As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copied from a result file, and the file is named beside it. For the definitions, the PRD's earlier targets and the history of every change, see `context/baseline/metrics.md`.
+As of Fri 11 Dec 2026, local branch `baseline_owner_rohit` at `f644460`, after merging the neural model in PR #35 and integration PR #36. Every number below is copied from a result file, and the file is named beside it. For metric definitions and history, see `context/baseline/metrics.md`.
 
 **Where the numbers come from**
 
 | Files | Written by | Commit stamped in the file |
 |---|---|---|
-| `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `7b03258`, but the DEC-014 code is not committed yet. Rerun after committing to correct the stamp; the numbers will not change |
+| `results/val/baseline.*`, `results/field/a_baseline.*` | `python src/baseline.py`, scored by `client/accept.py` | `0516186`; the DEC-014 code and saved model are committed, and the result stamps match the rerun |
 | `results/train/*` | `python src/train_metrics.py` (new, 11 Dec), scored by `client/accept.py` | Same as above |
 | `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
-| `results/field/b_baseline.*` | `python src/field_b.py` (new, 11 Dec): saved DEC-014 model, no retraining | `3662c6a`; the script is not committed yet |
-| `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B lines of the script are not committed yet |
-| `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" (line-ending cache only) |
+| `results/field/b_baseline.*` | `python src/field_b.py`: saved DEC-014 model, no retraining | `3662c6a`; scorer output is committed, and the current scoring script is in `src/field_b.py` |
+| `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B scoring code is committed in `src/keyword_router.py` |
+| `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" at run time because of cached line endings; local `v1-freeze` points to this commit |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
-| Neural: `results/val/neural.json`, `results/val/neural/*`, `results/field/a_neural.json` | `src/neural.py` on `feat/neural-model` at `b2c11d0` (**not merged**) | `197a340` |
+| Selected neural ensemble: `results/val/neural.json`, `results/val/neural/*`, `results/field/{a,b}_neural.json` | `src/neural.py`, merged in PR #35; selected weights in `models/neural.pt` | Result JSONs stamped `9855f60`; validation and field A/B; no frozen-test run |
 | First setting (DEC-007) | `results/val/baseline.json`, `results/field/a_baseline.json` **as committed at `7b03258`** | `bd643c3` |
 
 ---
@@ -39,7 +39,7 @@ The PRD targets are those in `docs/PRD.md` "Success measures", revised Fri 11 De
 |---|---|---|---|---|---|---|
 | Training | `data/splits/train.csv` | 8,003 | 639 | 0 | 77 intents → 7 queues | Fit every model |
 | Validation | `data/splits/val.csv` | 2,100 (2,000 Banking77 + 100 out-of-scope, DEC-008) | 160 | 100 (4.8%) | 77 intents + out-of-scope | Choose setups and operating points |
-| Out-of-scope for training | `data/oos_train.csv` | 100 | 0 | 100 | — | Only the 12 `intent_oos` grid runs and the neural `mean_oos` model |
+| Out-of-scope for training | `data/oos_train.csv` | 100 | 0 | 100 | — | The 12 `intent_oos` grid runs and neural training runs that use the designated OOS examples |
 | Field sample A | `data/field_a.csv` | 360 | 90 | 0 | 7 queues | Reject setups; not an independent test of the pick |
 | Field sample B | `data/field_b.csv` | 43 | 5 | 5 | 7 queues + out-of-scope, labelled twice (30 of 43 agree, kappa 0.64) | Scored once; never trained or tuned on |
 | Frozen test | `data/frozen_test.csv` | 3,380 | 240 | 300 (8.9%) | 7 queues + out-of-scope | **Run once per system, 11 Dec** (keyword, baseline) |
@@ -81,8 +81,9 @@ Queue mix:
 | | Field A | **5 of 90** | — | **15 of 166 (9.0%)** | **46.1%** | 194 | **Rs 35,911** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` at `7b03258` |
 | Closest alternative (word 1-grams + char 2–5-grams, C = 3, 0.55, `to_human` 0.2) | Validation | 0 of 160 | 4 of 100 | 0.83% | 86.2% | — | Rs 1,943 | Pass | `results/val/grid/models.csv` |
 | | Field A | **3 of 90** | — | **5.9%** | **52.2%** | — | **Rs 23,622** | Fail (all four) | same |
-| Neural, selected model (word and character, with an out-of-scope class, threshold 0.65, `to_human` 0.05, account guard), not merged | Validation | 0 of 160 | 4 of 100 | 38 of 1,898 (2.0%) | 90.4% | 202 | Rs 1,878 | Pass | `results/val/neural.json` (branch) |
-| | Field A | **9 of 90** | — | **31 of 283 (11.0%)** | 78.6% | 77 | **Rs 56,011** | Fail (T1, T3, T5) | `results/field/a_neural.json` (branch) |
+| Neural ensemble, selected by DEC-016 (word and character networks plus 25% TF-IDF blend; queue 0.625, fraud review 0.05, OOS cutoff 0.01, account guard) | Validation | 0 of 160 | 5 of 100 | 31 of 1,874 (1.65%) | 89.2% | 226 | Rs 1,881.90 | Pass | `results/val/neural.json` |
+| | Field A | 0 of 90 | — | **17 of 244 (6.97%)** | **67.8%** | 116 | Rs 5,755.56 | Fail (T3, T4) | `results/field/a_neural.json` |
+| | Field B | **1 of 5** | 0 of 5 | **2 of 16 (12.5%)** | **37.2%** | 27 | **Rs 55,906.98** | Fail (T1, T3, T4, T5) | `results/field/b_neural.json` |
 
 **Against the PRD's targets on validation:**
 - **Pass:** the DEC-014 baseline, the first setting, the closest alternative and the selected neural model.
@@ -91,9 +92,9 @@ Queue mix:
 **What the table says:**
 
 - **On the frozen test, the one that counts, the baseline passes all five terms** and the keyword router fails three. The baseline costs Rs 2,560 per 1,000 against Rs 2,046 on validation, and auto-routes 22 of 300 out-of-scope messages (7.3%, against 4% on validation).
-- **On validation the unmerged neural model is cheaper than the DEC-014 baseline** (Rs 1,878 against Rs 2,046), but on field A it misses 9 of 90 fraud messages against 3. Its account guard was informed by field A.
-- **Nothing passes on field A.** Every system fails at least the fraud, misroute and cost terms. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
-- **Field B (people outside the team):** the baseline hands 31 of 43 messages to a person and misroutes 2 of the 12 it routes. Its one fraud miss (B40, sent to CARDS) is Rs 46,512 of the Rs 57,023. The misroute rate is 12.7 times validation's, so PRD evidence rule 3 applies: the client's third claim is not supported.
+- **The selected neural ensemble is cheaper than the DEC-014 baseline on validation** (Rs 1,881.90 against Rs 2,045.71) and passes all five terms. It also has fewer fraud misses on Field A (0 vs 3) and lower cost, but fails field A misroute and automation terms. On Field B it misses one of five fraud messages and fails four terms, like the baseline.
+- **No system passes all terms on field A.** The keyword router and DEC-014 baseline fail fraud, misroute and cost terms; the neural ensemble passes fraud and cost, but fails misroute and automation. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
+- **Field B (people outside the team):** the baseline hands 31 of 43 messages to a person and misroutes 2 of the 12 it routes. Its one fraud miss (B40, sent to CARDS) is Rs 46,512 of the Rs 57,023. The neural ensemble hands off 27 and misroutes 2 of its 16 automatic routes. Both exceed twice their validation misroute rates, so PRD evidence rule 3 applies: the client's third claim is not supported.
 - **Training against validation:**
   - The baseline is far more confident on training (96.9% auto-routed, Rs 471) than on validation (86.8%, Rs 2,046). That gap is the expected fit to training data, and validation is the number to quote.
   - The keyword router has no training, so its training and validation numbers are about the same (Rs 62,044 against Rs 70,693).
@@ -134,7 +135,7 @@ Four setups compared:
 
 The mean training accuracy rises with C, from 98.8% at C = 3 to 99.95% at C = 80, while validation stays between 89.4% and 89.8%. A higher C fits the training data more closely and does not help on held-out messages.
 
-### 4.3 Neural models (PR #19, not merged)
+### 4.3 Initial neural experiments (PR #19; superseded by DEC-016)
 
 **Superseded:** these are the earlier mean-embedding models. The branch now selects a different model (section 3).
 
@@ -365,10 +366,9 @@ Source: `results/field/b_keyword_confusion.csv`.
 
 | Metric | Why not | When |
 |---|---|---|
-| Neural model on the frozen test | `feat/neural-model` is not merged | Stage 4 |
-| Neural model on field B | No result committed on the branch | After it merges |
-| Three-system comparison on `dev` | The neural branch is not merged | After it merges |
-| Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
+| Neural ensemble on the frozen test | It was merged after the `v1-freeze` run at `7925890`; no neural frozen-test result exists | At the next authorized frozen-test run |
+| Field sample B label resolution | Thirteen disagreements are recorded; how they were settled is not documented | Record the resolution process |
+| Error bars | Baseline and grid results use one split and seed; the neural ensemble averages seeds 42 and 43, but there is no repeated-split uncertainty estimate. Setups within about Rs 100 per 1,000 of each other are tied, and 4 or 5 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
 
 ## 9. Reproduce
 

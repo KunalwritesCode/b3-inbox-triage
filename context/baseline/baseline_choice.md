@@ -4,7 +4,7 @@ The baseline in `src/baseline.py` is one point in a large design space. This pag
 
 Use it to pick the next change, to fill a `docs/DECISIONS.md` entry (each needs at least three alternatives with numbers), or to answer "why this and not that?" in the viva.
 
-State as of Wed 9 Dec 2026. For the code itself, see `src/baseline.py`. For the reference system it must beat, see `context/baseline/keyword_router.md`.
+Historical setup exploration, state as of Wed 9 Dec 2026. The "current" setup and operating point in the tables refer to DEC-007, which DEC-014 superseded on 11 Dec. The early variant table is explicitly exploratory and not reproducible; the current choice is based on `results/val/grid/models.csv`. For current results see `context/final_metrics.md` and the root README.
 
 ---
 

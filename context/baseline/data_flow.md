@@ -2,7 +2,7 @@
 
 How every message moves through the project: where it comes from, what goes into training, where the out-of-scope (OOS) messages go, what is checked while training, and what is measured on validation.
 
-State as of Wed 9 Dec 2026. Row counts come from the files in `data/`. The code behind each step is named in the step.
+Historical view, state as of Wed 9 Dec 2026. Row counts and pipeline details below reflect the files and code at that point; later work added field sample B scoring, the DEC-014 baseline, and two frozen-test runs. For current outcomes see `context/final_metrics.md` and the root README.
 
 ---
 

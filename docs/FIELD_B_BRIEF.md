@@ -4,7 +4,7 @@ Owner: Product and Field Owner. File: `data/field_b.csv` (columns `id,text,label
 
 ## Target
 
-40 messages for a team of four, 10 gathered by each member. Writers are people outside the team: family, friends, people in other cohorts. Aim for at least five different writers, and some messages in every queue, plus a few that are not about banking.
+The collection target was 40 messages for a team of four, 10 gathered by each member. The committed `data/field_b.csv` contains 43 messages (B01–B43). Writers are people outside the team: family, friends, people in other cohorts. Aim for at least five different writers, and some messages in every queue, plus a few that are not about banking.
 
 ## What to send each writer (copy and paste)
 
@@ -26,3 +26,7 @@ Then run `python client/accept.py agree --file data/field_b.csv`, settle every d
 ## Scoring
 
 After the baseline and neural predictions exist: `python client/accept.py score --gold data/field_b.csv --pred results/field/b_<system>.csv --out results/field/b_<system>.json`. Report it apart from the frozen test.
+
+## Current status, 11 Dec 2026
+
+The keyword router, DEC-014 baseline, and merged neural ensemble have been scored on all 43 messages. The two labellers agree on 30 (70%; Cohen's kappa 0.64); 13 disagreements remain, and the resolution process is not recorded. The baseline auto-routes 12 messages, with 2 misroutes (16.7%), 1 of 5 fraud messages missed, and 27.9% auto-routed overall. The neural ensemble auto-routes 16, with 2 misroutes (12.5%), 1 of 5 fraud messages missed, 0 of 5 OOS messages auto-routed, and cost Rs 55,906.98 per 1,000; it fails four terms. The neural ensemble has no frozen-test result; only the keyword router and baseline were scored at `v1-freeze`. See `results/field/b_baseline.json`, `results/field/b_keyword.json`, `results/field/b_neural.json`, and `context/baseline/issues.md` N18.

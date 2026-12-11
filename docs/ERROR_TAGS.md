@@ -1,6 +1,6 @@
 # Cause tags for the error sheet
 
-Requirement R5 asks you to read 30 validation misroutes, tag each by its cause, and make one change because of what the tags show. Use the tags below so that the team counts the same thing. Give each row one main tag; put a second cause in the note column.
+Requirement R5 asks for 30 validation misroutes to be read, tagged, and used to make one change. The baseline error sheet has 24 validation misroutes, all untagged; there are only 24 baseline errors to review. A separate neural sheet has 30 validation misroutes. Neither sheet was tagged before the `v1-freeze` run and no change was made from them. Use the tags below to keep reviews consistent. Give each row one main tag; put a second cause in the note column. Any later change must be evaluated on validation and field samples and reported as post-freeze work.
 
 | Tag | Use it when |
 |---|---|
@@ -17,7 +17,7 @@ Requirement R5 asks you to read 30 validation misroutes, tag each by its cause, 
 
 ## How to fill the sheet
 
-1. Export the misroutes of your current best system on validation: auto-routed messages whose predicted queue differs from the gold queue. Sort them by confidence, highest first, and take 30 with a fixed rule that you write down (for example the 30 most confident misroutes).
+1. Export the current baseline's validation misroutes: auto-routed messages whose predicted queue differs from the gold queue. There are 24 in `docs/ERROR_SHEET.csv`; review all 24 and record that the original 30-row requirement could not be met from this baseline result. Write down the selection rule.
 2. Two members tag each row independently, then agree a final tag. Put the second member's name in the reviewer column.
 3. Fill every column. A blank cause tag counts as an unread row.
 
@@ -26,5 +26,5 @@ Requirement R5 asks you to read 30 validation misroutes, tag each by its cause, 
 1. Count the tags.
 2. Price them. A tag that hides fraud messages costs far more in the client's money than a tag that swaps two ordinary queues, so the most frequent tag is not automatically the one to fix.
 3. Pick one change that targets the costliest tag you can act on this week. Before you run it, write down which number should move and by how much.
-4. Run it on validation, then record the before and after numbers, their result files and your prediction in `docs/DECISIONS.md`.
+4. For a post-freeze change, run it on validation and field samples, then record the before and after numbers, their result files and your prediction in `docs/DECISIONS.md`. Do not add an unlogged frozen-test run; the next official run belongs at `v2-improved`.
 5. If the number did not move as predicted, record that too. A change that failed for a reason you can explain is evidence, and it counts.

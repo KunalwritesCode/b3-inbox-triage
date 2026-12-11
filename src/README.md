@@ -1,22 +1,21 @@
-# Source code
+# Source code in the current checkout
 
-You write all of it. No model code is supplied. The layout below is a suggestion that keeps ownership clear; change it if you have a better reason, and record the reason in `docs/DECISIONS.md`.
+This inventory describes the merged `baseline_owner_rohit` checkout at `f644460` on 11 Dec 2026. PR #35 added the neural implementation; the root README has runnable commands and current verdicts.
 
-| Module | Owner | What it must do | Serves |
-|---|---|---|---|
-| `data.py` | Data and Evaluation Owner | Load the sources, apply the official map, normalise text by the rule in your data audit, build and save the split with ids and a fixed seed, run the leak check | R1 |
-| `keyword_router.py` | Baseline and Operating-Point Owner | Implement the client's router from `client/keyword_rules.csv` (ordered rules, first match wins, no match means HUMAN) and write a predictions file for any input file | R2 |
-| `baseline.py` | Baseline and Operating-Point Owner | Train TF-IDF plus logistic regression, save the model, write queue probabilities and a predictions file at a given operating point | R2, R4 |
-| `neural.py` | Neural Model Owner | Train a PyTorch text classifier, log train and validation loss every epoch, apply the stopping rule, save the best model and its vocabulary | R3, R4 |
-| `predict.py` | Product and Field Owner | Route one message from the command line with a saved model and its operating point, without retraining; print the queue or HUMAN and the confidence; send empty or nonsense input to HUMAN | R7, D1 to D3 |
-| `chart.py` (or similar) | Baseline and Operating-Point Owner | Regenerate the threshold trade-off chart from saved results with one command | R4, D5 |
-| `confusion.py` | Baseline and Operating-Point Owner | Write a confusion matrix (true queue against the seven queues or HUMAN) as CSV and PNG for the keyword router and the baseline on validation and field A, or for any `--gold`/`--pred` pair; stop if its counts differ from `metrics()` | R2 |
+| Module | Current purpose |
+|---|---|
+| `data.py` | Build the fixed Banking77 split and append the designated out-of-scope validation messages |
+| `settings.py` | Central paths, model options, DEC-014 operating point, and input-file settings |
+| `keyword_router.py` | Apply the client's ordered, case-insensitive rules and score validation plus field samples A and B |
+| `baseline.py` | Train/save the TF-IDF plus logistic regression model and write scored predictions |
+| `predict.py` | Route one message using the saved baseline; empty input goes to HUMAN |
+| `sweep.py` | Score baseline thresholds and fraud rules on validation |
+| `grid.py` | Run and rank the staged baseline model grid |
+| `chart.py` | Regenerate the validation threshold trade-off chart |
+| `confusion.py` | Write confusion matrices for configured prediction and label files |
+| `field_b.py` | Score field sample B with the saved baseline; does not retrain |
+| `final.py` | Write frozen-test predictions; `client/accept.py test` records an official run |
+| `train_metrics.py` | Write training-set metrics for the keyword router and baseline |
+| `neural.py` | Train, score and chart the selected two-seed neural ensemble; routing blends its scores with the saved TF-IDF model |
 
-## Rules for this folder
-
-- Settings that change results (thresholds, any fraud rule, paths, seeds) live in one settings file, not scattered through the code.
-- Every script that produces a number writes a predictions file in the format `client/accept.py` reads; the scorer, never your own code, produces the numbers you report.
-- Fix every random seed and write it down.
-- Never name a file after a Python standard library module, such as `keyword.py`, `random.py` or `json.py`: Python would import your file in its place and break libraries that depend on the original.
-- Notebooks are welcome for exploring, but the pipeline must run from scripts, so that the README commands reproduce every result.
-- Keep functions short enough that their owner can explain each line, because they will be asked to.
+All reported acceptance numbers come from `client/accept.py`. `src/settings.py` holds settings for the baseline and neural operating points. The neural result JSONs are stamped `9855f60`; it has validation and field A/B results but no frozen-test result. Use the root README for setup and execution commands.

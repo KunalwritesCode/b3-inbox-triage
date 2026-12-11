@@ -1,6 +1,6 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Who did what
+
+As of 11 Dec 2026, Rohit, Mohit and Kunal have partial contribution records; Nitya's activity details, reviewer records, and all video chapter times are not recorded in this checkout. `context/baseline/issues.md` tracks the remaining gaps. "Not recorded" means the repository does not establish the detail; it is not a claim that the work was not done.
 
 Marks are individual. Each member's marks rest on that member's own commits, reviews, answers and chapter in the main video. A member whose contribution is thin can score lower than the team. This file is the map that points to that evidence; the evidence itself is the git history.
 
@@ -21,11 +21,11 @@ Marks are individual. Each member's marks rest on that member's own commits, rev
 | Neural Model Owner | `src/neural.py`, the loss log and curve | The stopping rule and the model choice |
 | Product and Field Owner | `src/predict.py`, field sample B scoring, the cost chart, `docs/PRD.md` | Whether to ship, in the client's money |
 
-Team of three: there is no Product and Field Owner. The PRD goes to the Data Owner, `src/predict.py` to the Baseline Owner and the cost chart to the Neural Owner, and all three gather field sample B, which has 30 messages.
+The team has four listed owners. Field sample B's original collection target was 40 messages; the committed file contains 43. Individual review and chapter details remain unrecorded where noted below.
 
 ## Members
 
-Copy one block per member. Each member fills and commits their own block.
+There is one block per member. Each member should complete their own missing details.
 
 ### Rohit (rohitpandeyecon-del)
 
@@ -37,31 +37,31 @@ Copy one block per member. Each member fills and commits their own block.
 | Pull requests I reviewed | None recorded |
 | Decisions I own | DEC-014; DEC-007 with the Product and Field Owner (superseded) |
 | The one number I will defend, and its file | Rs 2,560 per 1,000 on the frozen test, in `results/final/baseline.json` |
-| My chapter in the main video (start time) | |
+| My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |
+
+### Nitya (nitya-555)
+
+| Field | Entry |
+|---|---|
+| Role | Data and Evaluation Owner |
+| Files I own | `src/data.py`, the split, the leak check, and frozen-test runs (role assignment; individual contribution details not recorded here) |
+| Pull requests I authored | Not recorded in this checkout |
+| Pull requests I reviewed | Not recorded in this checkout |
+| Decisions I own | Data-splitting and evaluation decisions (entry numbers/reviews not recorded here) |
+| The one number I will defend, and its file | Not recorded in this checkout |
+| My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |
 
 ### Mohit (MohitPasupuleti)
 
 | Field | Entry |
 |---|---|
 | Role | Neural Model Owner |
-| Files I own | `src/neural.py`, `models/neural.pt`, `tests/test_neural.py`, and the neural scores and loss curves |
-| Pull requests I authored | #19 |
-| Pull requests I reviewed | |
-| Decisions I own | DEC-009 to DEC-012, DEC-015 and DEC-016 |
-| The one number I will defend, and its file | Zero of 160 fraud messages sent to the wrong queue on validation, in `results/val/neural.json` |
-| My chapter in the main video (start time) | |
-
-### <Name> (<GitHub handle>)
-
-| Field | Entry |
-|---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | |
-| Pull requests I reviewed | |
-| Decisions I own | |
-| The one number I will defend, and its file | |
-| My chapter in the main video (start time) | |
+| Files I own | `src/neural.py`, `models/neural.pt`, neural training log, loss curve, and experiment record |
+| Pull requests I authored | PR #19 (initial neural work); PR #35 (merged neural implementation) |
+| Pull requests I reviewed | Not recorded in this checkout |
+| Decisions I own | Neural model and stopping rule; DEC-009 to DEC-016 |
+| The one number I will defend, and its file | Rs 1,881.90 per 1,000 on validation for the selected ensemble, `results/val/neural.json` (stamp `9855f60`) |
+| My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |
 
 ### Kunal Pidiha (KunalwritesCode)
 
@@ -70,7 +70,7 @@ Copy one block per member. Each member fills and commits their own block.
 | Role | Product and Field Owner |
 | Files I own | `docs/PRD.md`, `src/predict.py` and `tests/test_predict.py`, `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007, `context/context.md` |
 | Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), and the pull request adding `src/predict.py` |
-| Pull requests I reviewed | None yet |
+| Pull requests I reviewed | Not recorded in this checkout |
 | Decisions I own | DEC-007 (the baseline's operating point, with the Baseline and Operating-Point Owner); the ship or do not ship call in the client's money |
 | The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (Rs 2,046 on validation with out-of-scope messages, for the setup chosen in DEC-014) |
-| My chapter in the main video (start time) | <mm:ss, filled in after recording> |
+| My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |

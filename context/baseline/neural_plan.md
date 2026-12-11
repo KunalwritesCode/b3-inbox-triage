@@ -1,8 +1,8 @@
 # Neural model plan: candidate architectures and leakage rules
 
-A plan for `src/neural.py` (issue D1, requirement R3). It proposes a small set of PyTorch architectures that fit what the grid already learned, and sets the rules that keep every number honest. Nothing here has been run yet.
+A pre-training plan for `src/neural.py` (issue D1, requirement R3). It proposes a small set of PyTorch architectures that fit what the grid already learned, and sets the rules that keep every number honest. The candidate experiments were completed and the selected neural ensemble was merged in PR #35. It has validation and field A/B results but no frozen-test result. This plan is retained as a historical design record; see `context/final_metrics.md` and DEC-016 for current results.
 
-State as of Wed 9 Dec 2026. Built from `data_flow.md`, `pipeline_overview.md`, `grid_run_1.md`, `baseline_grid.md`, `baseline_choice.md`, `metrics.md`, `issues.md` and `keyword_router.md`, plus the brief's notes in `private/repo_context.md` §8 and §10.
+Plan state as of Wed 9 Dec 2026. Built from `data_flow.md`, `pipeline_overview.md`, `grid_run_1.md`, `baseline_grid.md`, `baseline_choice.md`, `metrics.md`, `issues.md` and `keyword_router.md`, plus the brief's notes in `private/repo_context.md` §8 and §10.
 
 ---
 

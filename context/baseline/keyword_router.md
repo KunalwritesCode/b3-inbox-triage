@@ -2,7 +2,7 @@
 
 The keyword router is the bank's current way of triaging its support inbox, rebuilt in `src/keyword_router.py`. It is the **reference system**: every model in this repo has to beat it on the bank's terms. This page explains everything about it in one read: the rules, the code, how it is scored, the full calculations, and what the numbers mean.
 
-State as of Wed 9 Dec 2026. Numbers come from `results/val/keyword.json` and `results/field/a_keyword.json`, written by the client's scorer `client/accept.py`. The breakdowns in sections 6 and 7 come from `results/val/keyword.csv` and `results/field/a_keyword.csv` joined to the gold labels.
+Historical analysis, state as of Wed 9 Dec 2026. Its detailed breakdown covers validation and field sample A only. The current script also scores field B; the router has frozen-test results at commit `7925890`. See `context/final_metrics.md` and the root README for the current result summary.
 
 ---
 
@@ -108,12 +108,14 @@ Two more examples show how **order** decides the outcome:
 | "I lost my card at the ATM" | FRAUD | rule 1 ("lost my card") is checked before rule 2 ("atm"). Correct. |
 | "Why was I charged for a card transfer?" | TRANSFERS | rule 4 ("transfer") is checked before rule 5 ("charged"), so a fee question lands in TRANSFERS |
 
-### Block 3: route the two evaluation sets
+### Block 3: route the evaluation sets (at the time: validation and field A)
 
 `.apply(route_message)` runs the function on every message's `text`, storing the result in a new column `pred`:
 
 - **validation**, `data/splits/val.csv`: 2,100 messages;
 - **field sample A**, `data/field_a.csv`: 360 messages written by other people.
+
+Field B scoring was added later; the current script also routes `data/field_b.csv`.
 
 The router has nothing to train, so it does not use `data/splits/train.csv`.
 
@@ -123,6 +125,7 @@ The scorer accepts a CSV with exactly the columns `id, queue`, where `queue` is 
 
 - `results/val/keyword.csv`
 - `results/field/a_keyword.csv`
+- `results/field/b_keyword.csv` (added later)
 
 ### Block 5: score with the client's script
 
@@ -133,7 +136,7 @@ subprocess.run([sys.executable, "client/accept.py", "score",
                 "--out", f"{settings.VAL_RESULTS}/keyword.json"], check=True)
 ```
 
-This runs the bank's scorer exactly as a person would type it at the command line. The scorer compares each prediction with the true queue, prints the terms table and saves the numbers as JSON, together with the current git commit. `check=True` stops the script if the scorer refuses the file, for example because of a missing id. The same call scores field sample A into `results/field/a_keyword.json`.
+This runs the bank's scorer exactly as a person would type it at the command line. The scorer compares each prediction with the true queue, prints the terms table and saves the numbers as JSON, together with the current git commit. `check=True` stops the script if the scorer refuses the file, for example because of a missing id. The current script also scores field sample B into `results/field/b_keyword.json`.
 
 **The JSON files are the evidence.** Any number quoted in the README or the decision log must come from them.
 
@@ -355,7 +358,7 @@ The lost-card failure is worse than on validation. People write *"please help me
 1. **The client's first claim is supported.** 22.5% of auto-routed messages land in the wrong queue on validation, about one in five, matching what the agents report.
 2. **The router fails the bank's terms badly.** It fails three of five on validation, and its cost (Rs 70,693 per 1,000) is almost six times today's all-human cost. Its biggest cost is fraud: 64 of 160 fraud messages wait in queues that cannot freeze a card.
 3. **The errors come from fixed phrases and fixed order,** not bad luck. Customers describe fraud in many ways ("stole", "don't remember", "random withdrawal"). An early rule (CASH, TRANSFERS) catches messages that belong to a later one (CHARGES). This is exactly what a learned model that weighs all words together should fix.
-4. **It sets the bar.** The TF-IDF plus logistic regression baseline (`src/baseline.py`) passes all five terms on validation at Rs 2,448 per 1,000, with 0 of 160 fraud missed. See the baseline documentation and `results/val/baseline.json`.
+4. **It sets the bar.** At the time of this analysis, the first TF-IDF baseline setting (DEC-007) passed all five terms on validation at Rs 2,448 per 1,000, with 0 of 160 fraud missed. DEC-014 later selected a different setup at Rs 2,046; it passes validation and the frozen test but fails on field A and B. See `context/final_metrics.md` and the root README.
 
 ---
 
@@ -370,7 +373,7 @@ The lost-card failure is worse than on validation. People write *"please help me
 | `results/val/keyword.json` | validation scores: **the evidence** |
 | `results/field/a_keyword.csv` | field sample A predictions |
 | `results/field/a_keyword.json` | field sample A scores |
+| `results/field/b_keyword.csv`, `.json` | field sample B predictions and scores |
+| `results/final/keyword.csv`, `.json` | frozen-test predictions and score |
 
-**Status:** written and run on branch `baseline_owner_rohit`, **not yet committed**. The JSON files record commit `69757fe`, which does not contain this code. After committing, rerun `python src/keyword_router.py` so the recorded commit matches the code.
-
-**Still to do:** record the ignore-case choice in `docs/DECISIONS.md`. The frozen-test run for this system happens once, at the `v1-freeze` tag, through `python client/accept.py test --pred results/final/keyword.csv --name keyword`.
+**Current status:** `src/keyword_router.py` and its field B scoring are committed. Its frozen-test result is recorded at `results/final/keyword.json` and in `results/test_runs.log`, at commit `7925890`; the local `v1-freeze` tag points to that commit. Remote tag publication could not be verified from this checkout. The case-insensitive matching setting is `KEYWORD_IGNORE_CASE = True` in `src/settings.py`.

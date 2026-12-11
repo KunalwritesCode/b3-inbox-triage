@@ -2,6 +2,10 @@
 
 Owner: Data and Evaluation Owner. Due at the Stage 1 gate, Mon 7 Dec, 23:59 IST.
 
+## Current data status, Fri 11 Dec 2026
+
+The committed data files contain 8,003 training rows, 2,100 validation rows (including 100 out-of-scope messages), 360 field A messages, 43 field B messages, and 3,380 frozen-test messages. The official leak check reports zero validation/training and field-sample/training overlaps; 19 training texts also appear in the frozen test, including one conflicting label. Field B agreement is 30 of 43 (70%; kappa 0.64), and its 13 disagreements' resolution process is not recorded. The keyword router and baseline were each scored once on the frozen test; the merged neural ensemble has validation and field A/B results but no frozen-test result. The local `v1-freeze` tag points to `7925890`. See `context/final_metrics.md` for scores and `context/baseline/issues.md` for open items.
+
 Answer every question below with a number, a table or a short quote from the data, and name the script that produced it. A question you cannot answer yet stays visible with "open" and a date. Nothing here should be guessed.
 
 
@@ -370,7 +374,7 @@ Field Sample B results must be reported separately from frozen-test results.
 
 ### Evaluation scope
 
-Field A contains 360 messages, including 90 messages labelled `FRAUD`. The baseline and keyword-router predictions were both evaluated against `data/field_a.csv`, using outputs generated at commit `bd643c3`.
+Field A contains 360 messages, including 90 messages labelled `FRAUD`. This historical comparison records the baseline and keyword-router predictions generated at commit `bd643c3`; it predates the DEC-014 baseline rerun and the merged neural model. Current DEC-014 and neural results are summarized in `context/final_metrics.md`.
 
 These results are reported separately from the validation set and frozen test set. Field A results must not be used to tune thresholds or select model changes.
 

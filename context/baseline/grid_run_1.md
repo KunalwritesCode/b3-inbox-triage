@@ -1,6 +1,6 @@
 # Grid run 1: the principles behind the pick, and what we found
 
-Run 1 of the staged baseline grid (`src/grid.py`, plan in `context/baseline/baseline_grid.md`), Wed 9 Dec 2026. **94 models** of TF-IDF plus logistic regression, trained in 17.5 minutes, 3 at a time, with no interruptions. Each model was scored at 126 operating points with the client's own scorer and checked on field sample A.
+Historical record of run 1 of the staged baseline grid (`src/grid.py`, plan in `context/baseline/baseline_grid.md`), Wed 9 Dec 2026. **94 models** of TF-IDF plus logistic regression, trained in 17.5 minutes, 3 at a time, with no interruptions. Each model was scored at 126 operating points with the client's own scorer and checked on field sample A. The proposed pick was later adopted as DEC-014; its analysis and next-step recommendations below are historical. Current scores are in `context/final_metrics.md` and the root README.
 
 This page has three parts:
 
@@ -398,4 +398,4 @@ The pick's confidence drops sharply on unfamiliar text (0.81 → 0.57), so it ha
 - **Field A has been used to reject 71 models and to filter the stage 2 seeds,** so it is no longer a fully independent test. The pick's field A numbers are somewhat optimistic, and field B is the next honest check.
 - **Field A's fraud misses are almost all one intent** (`freeze_account`). Its fraud measure is narrow, not a general test of fraud safety.
 - **Some reasons are inferred, not proven:** findings 5, 7, 8 and 10 are marked "likely" or "partly understood", and finding 4 holds only for setups with character features. Findings 2, 3, 6, 9, 11 and 12 rest on direct measurements.
-- **Not yet committed:** `src/grid.py` and `results/val/grid/` are not on GitHub yet. Commit them together.
+- **Commit status at the time of this analysis:** the grid code and results were not yet committed. They are now present in this checkout; see `context/baseline/issues.md` for current release status.

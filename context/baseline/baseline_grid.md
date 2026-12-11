@@ -1,6 +1,6 @@
 # Baseline grid: a staged search over the TF-IDF plus logistic regression choices
 
-**Status: finished Wed 9 Dec 2026 (94 models, 17.5 minutes). Results in section 9.** The result sections at the end will be filled in from the grid's output files after it runs.
+**Status: finished Wed 9 Dec 2026 (94 models, 17.5 minutes). Results in section 9.** The results were filled from the grid's output files. This is the search record, not the current decision: DEC-014 selected character 2–5-grams, C = 5, threshold 0.50, `to_human` at 0.1. The draft in section 9.8 was superseded by `docs/DECISIONS.md` DEC-014. Current scores and frozen-test results are in `context/final_metrics.md` and the root README.
 
 This page sets out a systematic search over the choices listed in `context/baseline/baseline_choice.md`. It covers what is searched, why the search is staged instead of exhaustive, how the winner is picked, how the run survives interruption, and where every number is written.
 

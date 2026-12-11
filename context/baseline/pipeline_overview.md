@@ -2,7 +2,7 @@
 
 One walk through the project from the bank's brief to the verdict, as a chain of small DAGs. Each block says what goes in, what happens, what comes out and which file holds the detail. Read top to bottom: every block feeds the next.
 
-State as of Wed 9 Dec 2026. Built from the other pages in `context/`. Where numbers are quoted, the source page is named, and that page names the result file.
+Historical overview, state as of Wed 9 Dec 2026. Several blocks describe the pre-DEC-014 baseline and pre-freeze status. Later work selected DEC-014, scored field sample B, and ran the keyword router and baseline on the frozen test. Use `context/final_metrics.md`, `context/baseline/issues.md`, and the root README for current outcomes.
 
 | Block | Question it answers | Detail in |
 |---|---|---|

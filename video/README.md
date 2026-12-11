@@ -2,6 +2,10 @@
 
 Your team commits two videos to this folder.
 
+## Current status, 11 Dec 2026
+
+Neither `video/main.mp4` nor `video/topup.mp4` is present in this checkout. The main-video deadline (9 Dec) has passed. The top-up deadline is Sun 13 Dec. The local `v1-freeze` tag points to `7925890`; the keyword router and baseline have frozen-test results, while the neural model does not. If the main video is recorded late, describe the current post-freeze state accurately rather than saying the frozen test has not been run. No chapter times or top-up changes are recorded yet.
+
 | Video | File | Length | Due | Requirement |
 |---|---|---|---|---|
 | Main video | `video/main.mp4` | 8 to 10 minutes | Wed 9 Dec 2026, 23:59 IST, with the Stage 3 gate | R9 |
@@ -9,20 +13,18 @@ Your team commits two videos to this folder.
 
 ## The main video
 
-The main video shows the system as it stands at the Stage 3 gate, so every number in it comes from validation or the field samples. The frozen test has not been run yet.
+The original main-video brief called for a Stage 3, pre-freeze snapshot using validation and field-sample numbers only. That deadline has passed; use the current-status note above when preparing any late recording.
 
 Every member has a chapter and explains their own part: what they built, one decision they took and the number behind it, and one limitation. A member who does not appear has no chapter to be credited for.
 
 | Chapter | Content | Rough length |
 |---|---|---|
-| 1 | The client's problem in its money: the five terms and what a fraud message in a wrong queue costs | 1 min |
-| 2 | Data, split and the leak check | 1 to 2 min |
-| 3 | Keyword router and baseline, and how the operating point was chosen | 1 to 2 min |
-| 4 | The neural model, its loss curve and stopping rule, and how it compares at its own threshold | 1 to 2 min |
-| 5 | Field samples A and B, the labellers' agreement, and what the samples say about the client's third claim | 1 to 2 min |
-| 6 | Where you stand against the terms on validation, what the misroutes read so far suggest, and the change you plan for Thursday | 1 min |
+| 1 | Client problem, costs, five terms, and whether the field evidence supports the client's claims | 2 min |
+| 2 | Data sources, split, leak check, field labels and frozen-test discipline | 2 min |
+| 3 | Keyword router, DEC-014 TF-IDF baseline and why the operating point was chosen | 2 to 3 min |
+| 4 | Selected neural ensemble, loss curve, stopping rule, validation and field results, limitations and current recommendation | 2 to 3 min |
 
-Assign chapters to members to match their roles; a team of three merges two chapters. Each member can record their own chapter as soon as their part is merged, and one member joins the chapters into one file.
+Assign one chapter to each of the four listed members, matched to their roles. Each member can record their chapter as soon as their part is merged, then one member joins the chapters into one file.
 
 ## The top-up video
 
