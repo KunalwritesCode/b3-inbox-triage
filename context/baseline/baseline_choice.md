@@ -35,6 +35,8 @@ queue or HUMAN
 
 ## 2. How the choices were measured
 
+**Exploratory, not reproducible (issue C4, 11 Dec).** These variants came from a script that is not in the repository, on the first setup. Cite the committed grid (`results/val/grid/models.csv`) instead; DEC-014 uses only grid numbers.
+
 Every variant in this page was measured the same way, so the numbers are comparable:
 
 1. **Train** on `data/splits/train.csv` (8,003 messages), changing **one thing** from the current setup.
