@@ -339,6 +339,9 @@ if __name__ == '__main__':
     stage1 = []
     for prep in STAGE1_PREP:
         for feat in FEATURE_ORDER:
+            # Character features read the raw text, so 'lemma' with character features only repeats the 'none' run (issue C5)
+            if prep == 'lemma' and FEATURES[feat][0] is None:
+                continue
             for C in STAGE1_C:
                 stage1.append(base_cfg('s1', prep, feat, C))
     print(f"Stage 1: {len(stage1)} models", flush=True)

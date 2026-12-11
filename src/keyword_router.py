@@ -49,39 +49,55 @@ def route_message(text):
     return 'HUMAN'
 
 
-print(route_message("There's a payment on my card I don't recognise."))
-print(route_message("Will it rain in Goa this weekend?"))
-print(route_message(float('nan')))
-print(route_message('   '))
-print(route_message(12345))
+def main():
+    print(route_message("There's a payment on my card I don't recognise."))
+    print(route_message("Will it rain in Goa this weekend?"))
+    print(route_message(float('nan')))
+    print(route_message('   '))
+    print(route_message(12345))
 
-# 3. Route validation and field sample A
-val = pd.read_csv(settings.VAL)
-val['pred'] = val['text'].apply(route_message)
+    # 3. Route validation and field samples A and B
+    val = pd.read_csv(settings.VAL)
+    val['pred'] = val['text'].apply(route_message)
 
-field_a = pd.read_csv(settings.FIELD_A)
-field_a['pred'] = field_a['text'].apply(route_message)
+    field_a = pd.read_csv(settings.FIELD_A)
+    field_a['pred'] = field_a['text'].apply(route_message)
 
-# 4. Write the predictions in the scorer's format: id, queue
-val_pred = val[['id', 'pred']].rename(columns={'pred': 'queue'})
-val_pred.to_csv(f"{settings.VAL_RESULTS}/keyword.csv", index=False)
+    field_b = pd.read_csv(settings.FIELD_B)
+    field_b['pred'] = field_b['text'].apply(route_message)
 
-field_a_pred = field_a[['id', 'pred']].rename(columns={'pred': 'queue'})
-field_a_pred.to_csv(f"{settings.FIELD_RESULTS}/a_keyword.csv", index=False)
+    # 4. Write the predictions in the scorer's format: id, queue
+    val_pred = val[['id', 'pred']].rename(columns={'pred': 'queue'})
+    val_pred.to_csv(f"{settings.VAL_RESULTS}/keyword.csv", index=False)
 
-# 5. Score both with the client's script, unchanged
-subprocess.run([sys.executable, "client/accept.py", "score",
-                "--gold", settings.VAL,
-                "--pred", f"{settings.VAL_RESULTS}/keyword.csv",
-                "--out", f"{settings.VAL_RESULTS}/keyword.json"], check=True)
+    field_a_pred = field_a[['id', 'pred']].rename(columns={'pred': 'queue'})
+    field_a_pred.to_csv(f"{settings.FIELD_RESULTS}/a_keyword.csv", index=False)
 
-subprocess.run([sys.executable, "client/accept.py", "score",
-                "--gold", settings.FIELD_A,
-                "--pred", f"{settings.FIELD_RESULTS}/a_keyword.csv",
-                "--out", f"{settings.FIELD_RESULTS}/a_keyword.json"], check=True)
+    field_b_pred = field_b[['id', 'pred']].rename(columns={'pred': 'queue'})
+    field_b_pred.to_csv(f"{settings.FIELD_RESULTS}/b_keyword.csv", index=False)
 
-# 6. The client's first claim: about one message in five lands in the wrong queue
-auto = val[val['pred'] != 'HUMAN'].copy()
-auto['is_misrouted'] = (auto['pred'] != auto['queue']).astype(int)
-print('Auto-routed:', len(auto), 'of', len(val))
-print('Misrouted among auto-routed (%):', round(auto['is_misrouted'].mean()*100, 1))
+    # 5. Score all three with the client's script, unchanged
+    subprocess.run([sys.executable, "client/accept.py", "score",
+                    "--gold", settings.VAL,
+                    "--pred", f"{settings.VAL_RESULTS}/keyword.csv",
+                    "--out", f"{settings.VAL_RESULTS}/keyword.json"], check=True)
+
+    subprocess.run([sys.executable, "client/accept.py", "score",
+                    "--gold", settings.FIELD_A,
+                    "--pred", f"{settings.FIELD_RESULTS}/a_keyword.csv",
+                    "--out", f"{settings.FIELD_RESULTS}/a_keyword.json"], check=True)
+
+    subprocess.run([sys.executable, "client/accept.py", "score",
+                    "--gold", settings.FIELD_B,
+                    "--pred", f"{settings.FIELD_RESULTS}/b_keyword.csv",
+                    "--out", f"{settings.FIELD_RESULTS}/b_keyword.json"], check=True)
+
+    # 6. The client's first claim: about one message in five lands in the wrong queue
+    auto = val[val['pred'] != 'HUMAN'].copy()
+    auto['is_misrouted'] = (auto['pred'] != auto['queue']).astype(int)
+    print('Auto-routed:', len(auto), 'of', len(val))
+    print('Misrouted among auto-routed (%):', round(auto['is_misrouted'].mean()*100, 1))
+
+
+if __name__ == '__main__':
+    main()

@@ -10,6 +10,75 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ---
 
+## Current open issues, Fri 11 Dec 2026
+
+Checked against local `baseline_owner_rohit` at `52c8b45` and, as last fetched, `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. Pull request reviews on GitHub could not be checked from this machine. Numbers keep their IDs, so closed ones are listed at the end.
+
+### Do first
+
+| # | Issue | Owner |
+|---|---|---|
+| N25 | The latest commits and the `v1-freeze` tag are only on one laptop. Push `baseline_owner_rohit`, `release_to_main` and `v1-freeze` | Baseline |
+| N9 | `main` holds no code or results, so no gate counts. A plain merge would delete 10 files (the revert in PR #6); open the pull request from `release_to_main`, which has that resolved, and have a teammate review it | Team |
+| N14 | No `video/main.mp4` | Data, all |
+
+### Decisions and results to deal with
+
+| # | Issue | Owner |
+|---|---|---|
+| N3 | DEC-014 is open for review: its field B misroute trigger is met | Baseline, Product |
+| N4 | The unmerged neural model is cheaper on validation (Rs 1,878 against Rs 2,046), which may meet another DEC-014 trigger. It has 2.0% misroutes against 1.32%, so "the same margins" is a judgement. It misses 9 of 90 fraud on field A, over the PRD's limit of 3 | Neural, Baseline |
+| N2 | The client's third claim cannot be made (PRD evidence rule 3). The README says so; the presentation must too | Product |
+| N1 | Field B fails. Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233 | Team |
+| N5 | No system meets the bank's terms on field A. The baseline's fraud misses are "freeze my account" messages (C3) | Team |
+
+### Neural model
+
+| # | Issue | Owner |
+|---|---|---|
+| N8 | Not merged into `dev` (it merged without conflicts when last checked) | Neural |
+| N11 | No field B or frozen test result. Score field B on the 43-message file | Neural, Data |
+| N10 | No three-system comparison against the DEC-014 baseline on `dev` | Baseline, Neural |
+
+### Deliverables and process
+
+| # | Issue | Owner |
+|---|---|---|
+| N12 | `docs/ERROR_SHEET.csv` lists all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them. The one change is not made, and would now come after the frozen test, so report it that way. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
+| N16 | Decision entries have no named reviewer or pull request number | All |
+| N13 | README: video lengths and chapters and the other members' AI use are blank | Product, all |
+| N15 | `docs/CONTRIBUTIONS.md` has only two members' blocks and keeps its TEMPLATE line. `docs/FEEDBACK_LOG.md` is filled after presenting | All |
+| N17 | Only the Baseline Owner's session is recorded in `ai/` on this branch | All |
+| N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
+
+### Code and environment
+
+| # | Issue | Owner |
+|---|---|---|
+| N23 | C3 ("freeze my account") is open. C5: the stricter out-of-scope rule is still a decision | Baseline |
+| N24 | `git fetch` and push fail in the shell because it signs in as a different GitHub account; run `git credential-manager github login` as `rohitpandeyecon-del` | Baseline |
+
+### Known limitations: report, do not fix
+
+| # | Limitation |
+|---|---|
+| N19 | Field B is small (5 fraud, 12 auto-routed by the baseline), so its rates are weak evidence |
+| N22 | 19 training texts also appear in the frozen test (DEC-001) |
+| N26 | The frozen test has been run and both log lines say "dirty": Git held old line endings in its cache, while the files matched `7925890` byte for byte |
+
+### Closed on 11 Dec
+
+| # | What was closed |
+|---|---|
+| N6 | `.gitattributes` now keeps the line endings of `frozen_test.csv` |
+| N7 | Frozen test run once for the keyword router and the baseline (baseline passes all five terms); local tag `v1-freeze` at `7925890`. The neural run is under N11 |
+| N20 | Baseline results re-stamped `0516186`, values unchanged |
+| N21 | PRD risk row, `context.md`, `grid_run_1.md` and the neural rows of `final_metrics.md` updated |
+| C4 | Variant table marked exploratory; cite the grid |
+| C5 (part) | Duplicate lemma plus character-only grid runs are now skipped |
+
+---
+
 ## Summary
 
 | # | Issue | Owner | Size | Status, 11 Dec |
@@ -31,17 +100,17 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 | C1 | Code still runs the original baseline (code part done; settings switch waits on A2) | Rohit | Settings + rerun | Done |
 | C2 | Confidence column wrong after a fraud override | Rohit | Small code | Done |
 | C3 | "Freeze my account" messages missed | Rohit, Kunal | Design + change request | Open |
-| C4 | Variant comparison not tied to a commit | Rohit | Commit a script | Open |
-| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Open |
+| C4 | Variant comparison not tied to a commit | Rohit | Commit a script | Done |
+| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Partly done |
 | D1 | No neural model | Neural Model Owner | Stage 3 | Partly done |
 | D2 | No `src/predict.py` | Kunal | Stage 4 | Done |
-| D3 | Field sample B not collected | Kunal + all | Stage 3 | Open |
+| D3 | Field sample B not collected | Kunal + all | Stage 3 | Done for the baseline |
 | D4 | No main video | Nitya + all | Stage 3 | Open |
-| D5 | README results blank | Kunal | Stage 4 | Partly done |
+| D5 | README results blank | Kunal | Stage 4 | Mostly done |
 | E1 | Follow-up fixes uncommitted | Rohit | Commit | Done |
 | E2 | Branch not pushed, no pull request | Rohit | Push + PR | Done |
 
-**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open.
+**Rechecked Fri 11 Dec 2026** against `baseline_owner_rohit`: A1–A3, B1–B11, C1, C2, D2, E1 and E2 are done (the decision entries still need review); D1 and D5 are partly done; C3–C5, D3 and D4 are open. **Later on 11 Dec:** D3 is done for the baseline (see below).
 
 **Suggested order (original):** A1 → A2 and A3 together with C1 → B1 to B9 in one documentation pass → D3, because field sample B is the only honest check left.
 
@@ -421,6 +490,8 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 **Recommendation.** (a). The interface doesn't depend on the features. Include C2's confidence fix and the C3 guard rule once decided.
 
 ### D3. Field sample B not collected
+
+**Done for the baseline, Fri 11 Dec.** 43 messages, labelled twice (30 of 43 agree, kappa 0.64), scored once with the saved DEC-014 model: 1 of 5 fraud missed, 2 of 12 misroutes, 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). PRD evidence rule 3 and DEC-014's misroute trigger are met. Keyword router scored on B too. Still open: the neural model on B, and a note of how the 13 disagreements were settled. The text below is the issue as first written.
 
 **What is wrong.** `data/field_b.csv` has only its header. There is no `label_1` or `label_2`, no agreement score, and no field B results.
 

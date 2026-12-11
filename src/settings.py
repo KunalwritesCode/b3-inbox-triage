@@ -5,12 +5,15 @@
 TRAIN = "data/splits/train.csv"
 VAL = "data/splits/val.csv"
 FIELD_A = "data/field_a.csv"
+FIELD_B = "data/field_b.csv"
+FROZEN_TEST = "data/frozen_test.csv"
 INTENT_MAP = "client/intent_to_queue.csv"
 KEYWORD_RULES = "client/keyword_rules.csv"
 
 # Results and models
 VAL_RESULTS = "results/val"
 FIELD_RESULTS = "results/field"
+FINAL_RESULTS = "results/final"
 BASELINE_MODEL = "models/baseline.pkl"
 
 QUEUES = ['FRAUD', 'CARDS', 'CHARGES', 'TRANSFERS', 'TOPUPS', 'ACCOUNT', 'CASH']
