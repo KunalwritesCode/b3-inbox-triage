@@ -1,1 +1,44 @@
-id,text,label_1,label_2,queue
+id,label_1,label_2,queue,text
+B01,TRANSFERS,ACCOUNT,TRANSFERS,"Mera standing instruction cancel karna hai, net banking mein option nahi dikh raha."
+B02,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE,"Mutual fund SIP kaise start karte hain beginners ke liye, koi simple tareeka batao?"
+B03,ACCOUNT,ACCOUNT,ACCOUNT,"Mobile banking app update ke baad open hi nahi ho rahi, bar bar crash ho jaati hai."
+B04,ACCOUNT,ACCOUNT,ACCOUNT,"Interest certificate download karna hai financial year ke liye, kahan milega?"
+B05,ACCOUNT,TRANSFERS,ACCOUNT,"Joint account mein second holder ka naam add karwana hai, process batao."
+B06,TRANSFERS,TRANSFERS,TRANSFERS,"Insurance premium ka auto-pay fail ho gaya, dobara kaise karu?"
+B07,CASH,CASH,CASH,Cash withdrawal ke time machine se sirf 500 aaye jabki 1500 ki entry kat gayi.
+B08,FRAUD,FRAUD,FRAUD,"Mere account se 9000 nikal gaye jo maine kabhi withdraw nahi kiye, turant check karo."
+B09,TRANSFERS,ACCOUNT,TRANSFERS,"RTGS ka status check karna hai, 2 ghante ho gaye reference number mil gaya hai."
+B10,ACCOUNT,ACCOUNT,ACCOUNT,"Mera savings account dormant dikha raha hai, usse active kaise karwau?"
+B11,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE,Weekend ke liye paneer butter masala ki recipe bata do.
+B12,TRANSFERS,TRANSFERS,TRANSFERS,"Dost ko 1500 GPay kiye the, mere account se paise kat gaye par usko credit nahi hue."
+B13,CARDS,CARDS,CARDS,"Debit card ka expiry date nikal gaya, naya card kab tak aayega?"
+B14,ACCOUNT,ACCOUNT,ACCOUNT,"Nominee add karna tha net banking se, but option grayed out hai."
+B15,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE,"Python mein list ko sort kaise karte hain, example ke saath samjhao."
+B16,ACCOUNT,TRANSFERS,ACCOUNT,"Account closure ka request daala tha, abhi tak confirmation nahi mila."
+B17,FRAUD,FRAUD,FRAUD,"Ek banda khud ko bank manager bata kar CVV maang raha tha, ye scam hai na?"
+B18,CASH,CASH,CASH,"CDM mein 10000 jama kiye the, receipt mili par account mein entry nahi dikh rahi."
+B19,CARDS,CARDS,CARDS,"Card ka contactless payment band karna hai, kaise karu?"
+B20,FRAUD,FRAUD,FRAUD,"Refund ke naam par call aaya aur screen share karwayi, ab app mein weird activity dikh rahi hai."
+B21,ACCOUNT,ACCOUNT,ACCOUNT,Net banking ka profile password reset karte waqt OTP nahi aa raha.
+B22,CHARGES,CHARGES,CHARGES,"SMS alert ke 15 rupaye har mahine kat rahe hain, ise band kaise karu?"
+B23,TRANSFERS,TRANSFERS,TRANSFERS,Fastag recharge kiya 500 ka but account se deduct hua aur tag mein add nahi hua.
+B24,CARDS,FRAUD,CARDS,"Naya credit card activate nahi ho raha, app mein activation button kaam nahi kar raha."
+B25,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE,Gandhinagar se Udaipur ke liye train ki timing kya hai?
+B26,ACCOUNT,ACCOUNT,ACCOUNT,"Address change karwana hai account mein, kaun se documents lagenge?"
+B27,TRANSFERS,TRANSFERS,TRANSFERS,IMPS transfer fail ho gaya lekin paisa wapas account mein nahi aaya.
+B28,TRANSFERS,TRANSFERS,TRANSFERS,"NEFT se 25000 bheje the kal, beneficiary ke account mein abhi tak nahi pahunche."
+B29,CHARGES,CHARGES,CHARGES,"Debit card AMC ke naam par 354 rupaye kaate gaye, bata do ye normal hai kya?"
+B30,ACCOUNT,ACCOUNT,ACCOUNT,"Email ID update kiya tha branch mein, fir bhi statements purani ID par aa rahe hain."
+B31,CASH,TRANSFERS,CASH,"ATM mein card phans gaya aur machine ne wapas nahi diya, ab kya karu?"
+B32,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE,"Raat ko neend nahi aati, koi gharelu upay batao."
+B33,FRAUD,FRAUD,FRAUD,"Mere naam par kisi ne loan le liya jiska mujhe kuch pata nahi, please complaint lo."
+B34,TRANSFERS,TRANSFERS,TRANSFERS,"Cheque bounce ho gaya jabki account mein balance tha, reason kya hai?"
+B35,CHARGES,ACCOUNT,CHARGES,Cheque book issue karne ka charge kyu laga jabki maine request hi nahi kiya tha?
+B36,TRANSFERS,TRANSFERS,TRANSFERS,Paytm wallet se bank mein paise transfer kiye but abhi tak balance update nahi hua.
+B37,TRANSFERS,ACCOUNT,TRANSFERS,"Credit card ki EMI auto-debit ho gayi do baar, ek reverse kar do."
+B38,CARDS,FRAUD,CARDS,"Credit card ki limit badhane ke liye mera card kuch din ke liye block karna hai, please jaldi karo."
+B39,TRANSFERS,ACCOUNT,TRANSFERS,"UPI payment ke time server error aaya, paisa kat gaya aur merchant ko bhi nahi mila."
+B40,FRAUD,FRAUD,FRAUD,"Kisi ne WhatsApp pe link bheja bolke KYC expire ho gaya, maine click kar diya. Ab kya karu?"
+B41,TOPUPS,TRANSFERS,TOPUPS,"Mere bank ke prepaid card mein net banking se 2000 load kiye the, paise account se kat gaye par card balance abhi bhi same dikha raha hai. Kab tak update hoga?"
+B42,TOPUPS,CARDS,TOPUPS,"Mere prepaid card pe top-up nahi ho raha, UPI se load karte waqt ""transaction failed"" aa raha hai. Kya limit ka issue hai?"
+B43,TOPUPS,CASH,TOPUPS,"Hello, mere bank account mein cash add karne ke liye kya process hai? App mein ""Add Money"" ka option nahi mil raha."
