@@ -7,7 +7,7 @@ Every metric used to judge the triage system, gathered for review:
 - what the **code actually checks**, in `src/sweep.py` and `src/grid.py`;
 - **everything else** we measure or are required to report.
 
-State as of Wed 9 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/baseline/issues.md` has the fixes.
+State as of Fri 11 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/baseline/issues.md` has the fixes.
 
 ---
 
@@ -76,10 +76,10 @@ Set in `client/accept.py` (`verdicts()`). **They are judged on the frozen test.*
 
 **How the scorer applies the limits to other files.** T1 and T2 are rates, so the scorer scales them to the file's own counts and rounds **down**. Where a file has no fraud or no out-of-scope messages, that term is shown as `n/a` and left out of the overall pass.
 
-| Term | Validation (2,100) | Field A (360) | Field B (about 40) |
+| Term | Validation (2,100) | Field A (360) | Field B (43) |
 |---|---|---|---|
-| T1 fraud | at most **2 of 160** | at most **1 of 90** | depends on how many fraud messages are collected |
-| T2 out-of-scope | at most **10 of 100** | **n/a** (no out-of-scope messages) | depends on how many are collected |
+| T1 fraud | at most **2 of 160** | at most **1 of 90** | at most **0 of 5** |
+| T2 out-of-scope | at most **10 of 100** | **n/a** (no out-of-scope messages) | at most **0 of 5** |
 | T3 misroutes | ≤ 3% | ≤ 3% | ≤ 3% |
 | T4 auto-routed | ≥ 70% | ≥ 70% | ≥ 70% |
 | T5 cost | < Rs 12,000 | < Rs 12,000 | < Rs 12,000 |
@@ -103,11 +103,11 @@ From `docs/PRD.md`. These are the team's own proposals, not client requirements.
 
 | Term | Bank's limit, scaled to validation | **PRD target on validation** |
 |---|---|---|
-| T1 fraud | ≤ 2 of 160 | **≤ 1 of 160** (0.6%) |
-| T2 out-of-scope | ≤ 10 of 100 | **≤ 7 of 100** |
-| T3 misroutes | ≤ 3% | **≤ 2%** |
-| T4 auto-routed | ≥ 70% | **≥ 75%** |
-| T5 cost | < Rs 12,000 | **≤ Rs 6,000** |
+| T1 fraud | ≤ 2 of 160 | **≤ 2 of 160** (1.25%) |
+| T2 out-of-scope | ≤ 10 of 100 | **≤ 8 of 100** |
+| T3 misroutes | ≤ 3% | **≤ 2.5%** |
+| T4 auto-routed | ≥ 70% | **≥ 72.5%** |
+| T5 cost | < Rs 12,000 | **≤ Rs 10,000** |
 
 ### 4.2 "Evidence that would change the decision": the PRD's refusal rules
 
@@ -188,10 +188,10 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | **Training intent accuracy** | Predicted intent = true intent on the rows each grid model was fitted on (training, plus the out-of-scope training rows in the 12 `intent_oos` runs) | `train_intent_acc` in `results/val/grid/models.csv`, from `fit_one` in `src/grid.py`; beside it, `val_intent_acc` (the Banking77 part of validation, as above) | Shows how closely each setup fits its training data. Reported only, never used to rank | All 94 models: 96.6% to 100% (median 99.75%), against 87.1% to 90.85% on validation. Pick 98.4% (validation 89.25%); closest alternative 98.94% (90.0%); baseline setup 99.91% (88.25%); validation-cheapest 100% (90.1%). 29 models reach at least 99.9%. Raising C pushes training accuracy from 98.8% (C = 3) to 99.95% (C = 80) on average, while validation stays at 89.4% to 89.8% |
 | **Keyword router misroute rate** | T3 for the bank's own router | `results/val/keyword.json` | **Client's claim 1:** "about one message in five lands in the wrong queue" | 22.5% on validation: **supports the claim** |
 | **Field A automation against validation** | T4 on field A compared with T4 on validation | `results/field/a_*.json`, `results/val/grid/models.csv` | **Client's claim 3:** "our customers write the same way as your data" | About 54% on field A against 83–87% on validation: **evidence against the claim** |
-| **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | Not measured: `field_b.csv` is empty |
-| **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | Not measured |
+| **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | 30 of 43 (70%), kappa 0.64 |
+| **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | 16.7% (2 of 12) against 1.32%: 12.7 times, so **E3 is triggered** |
 | **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` (not written) | Requirement R3, with a stopping rule written before training | Not measured |
-| **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 0 |
+| **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 2 (one per system, 11 Dec) |
 | **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the baseline sweep: 38 of 98 |
 | **Margin to each limit** | Distance between a result and its limit | `context/baseline/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
 | **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/baseline/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
@@ -214,7 +214,7 @@ On **validation** (2,100 messages):
 | First setting, DEC-007 (word 1–2, C = 10, 0.55, `to_fraud` 0.3) | 0 | 5 | 1.3% | 83.1% | Rs 2,448 | Pass | Pass |
 | **Baseline since DEC-014: the grid pick** (char 2–5, C = 5, 0.50, `to_human` 0.1) | 0 | 4 | 1.3% | 86.8% | Rs 2,046 | Pass | Pass |
 | Closest alternative (word 1 + char 2–5, C = 3) | 0 | 4 | 0.8% | 86.2% | Rs 1,943 | Pass | Pass |
-| Validation-cheapest (word 1–2 + char 2–5, C = 80) | 0 | **10** | 1.8% | 91.6% | Rs 1,659 | Pass, at the T2 limit | **Fail** (T2 above 7) |
+| Validation-cheapest (word 1–2 + char 2–5, C = 80) | 0 | **10** | 1.8% | 91.6% | Rs 1,659 | Pass, at the T2 limit | **Fail** (T2 above 8) |
 
 On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 
@@ -230,11 +230,27 @@ On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 
 **Best any of the 94 grid models reaches on field A:** 2 fraud misses (bank limit 1), 5.9% misroutes (limit 3%), Rs 18,822 (limit Rs 12,000). 15 models reach 70% auto-routed, and every one of them misses 10 to 20 fraud messages.
 
-On the **frozen test**: not run, by design. It runs once per system at the `v1-freeze` tag.
+On **field sample B** (43 messages, 5 fraud, 5 out-of-scope), scored once with the saved DEC-014 model (`python src/field_b.py`, `results/field/b_baseline.json`). The neural model has not been scored on it.
+
+| System | T1 fraud (of 5) | T2 out-of-scope (of 5) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms |
+|---|---|---|---|---|---|---|
+| Keyword router | **2** | 0 | **36.8%** (7 of 19) | **44.2%** (19 of 43) | **Rs 106,233** | **Fail** (T1, T3, T4, T5) |
+| **Baseline since DEC-014** | **1** | 0 | **16.7%** (2 of 12) | **27.9%** (12 of 43) | **Rs 57,023** | **Fail** (T1, T3, T4, T5) |
+
+The one fraud miss is Rs 46,512 of the Rs 57,023; without it the cost would be Rs 10,512. With 43 messages one error moves T5 by Rs 930 (misroute), Rs 279 (hand-over) or Rs 47,442 (a fraud message in a wrong queue, with its misroute).
+
+On the **frozen test** (3,380 messages, 240 fraud, 300 out-of-scope), run once per system:
+
+| System | T1 fraud (of 240) | T2 out-of-scope (of 300) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms |
+|---|---|---|---|---|---|---|
+| Keyword router | **84** | 9 | **22.6%** (547 of 2,418) | 71.5% (2,418) | **Rs 59,593** | **Fail** (T1, T3, T5) |
+| **Baseline since DEC-014** | **0** | 22 | 1.6% (45 of 2,809) | 83.1% (2,809) | Rs 2,560 | **Pass** |
+
+Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" only because Git still held the old Windows line endings of `data/frozen_test.csv` in its cache; every file was byte for byte as committed. There is no `v1-freeze` tag yet. Source: `results/final/{keyword,baseline}.json`. The neural model has not been run.
 
 ### Confusion matrices
 
-Each table crosses the true queue (rows) with the routing decision (columns). `python src/confusion.py` regenerates them from the saved per-message predictions, set against the gold `queue` column. It writes `results/val/{keyword,baseline}_confusion.{csv,png}` and `results/field/a_{keyword,baseline}_confusion.{csv,png}`, and stops if its counts differ from `metrics()`. **Bold** marks a correct auto-route, `·` is zero, and the HUMAN column is the hand-overs. In every table, `auto`, `mis`, `fraud_missed` and `oos_auto` match the scorer's JSON for that file exactly.
+Each table crosses the true queue (rows) with the routing decision (columns). `python src/confusion.py` regenerates them from the saved per-message predictions, set against the gold `queue` column. It writes `results/val/{keyword,baseline}_confusion.{csv,png}` `results/field/a_{keyword,baseline}_confusion.{csv,png}` and `results/field/b_{keyword,baseline}_confusion.{csv,png}`, and stops if its counts differ from `metrics()`. **Bold** marks a correct auto-route, `·` is zero, and the HUMAN column is the hand-overs. In every table, `auto`, `mis`, `fraud_missed` and `oos_auto` match the scorer's JSON for that file exactly.
 
 How to read the bank's terms off a table:
 
@@ -273,6 +289,38 @@ Source: `results/field/a_baseline.csv`. auto 194, mis 13, fraud_missed 3, oos_au
 | TRANSFERS | · | · | · | **13** | · | · | · | 17 | 30 |
 | ACCOUNT | 1 | 1 | · | 3 | 1 | · | · | 24 | 30 |
 | **Total** | 36 | 120 | 15 | 18 | 1 | 4 | 0 | 166 | 360 |
+
+#### Field B: baseline since DEC-014 (n = 43)
+
+Source: `results/field/b_baseline.csv`. auto 12, mis 2, fraud_missed 1, oos_auto 0. The two misroutes are B34 (TRANSFERS sent to TOPUPS) and B40 (FRAUD sent to CARDS).
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | · | 1 | · | · | · | · | · | 4 | 5 |
+| CARDS | · | **4** | · | · | · | · | · | · | 4 |
+| CHARGES | · | · | · | · | · | · | · | 3 | 3 |
+| TRANSFERS | · | · | · | **3** | 1 | · | · | 7 | 11 |
+| TOPUPS | · | · | · | · | · | · | · | 3 | 3 |
+| ACCOUNT | · | · | · | · | · | **2** | · | 7 | 9 |
+| CASH | · | · | · | · | · | · | **1** | 2 | 3 |
+| OUT_OF_SCOPE | · | · | · | · | · | · | · | 5 | 5 |
+| **Total** | 0 | 5 | 0 | 3 | 1 | 2 | 1 | 31 | 43 |
+
+#### Field B: keyword router (n = 43)
+
+Source: `results/field/b_keyword.csv`. auto 19, mis 7, fraud_missed 2, oos_auto 0.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | · | · | 1 | · | · | · | 1 | 3 | 5 |
+| CARDS | · | **4** | · | · | · | · | · | · | 4 |
+| CHARGES | · | 1 | **1** | · | · | · | · | 1 | 3 |
+| TRANSFERS | · | 1 | 1 | **3** | · | · | · | 6 | 11 |
+| TOPUPS | · | 1 | · | · | **1** | · | 1 | · | 3 |
+| ACCOUNT | · | · | · | · | · | **1** | · | 8 | 9 |
+| CASH | · | · | · | · | · | · | **2** | 1 | 3 |
+| OUT_OF_SCOPE | · | · | · | · | · | · | · | 5 | 5 |
+| **Total** | 0 | 7 | 3 | 3 | 1 | 1 | 4 | 24 | 43 |
 
 #### Validation: first setting, DEC-007 (n = 2,100)
 
@@ -357,8 +405,8 @@ Source: `results/field/a_keyword.csv`. auto 261, mis 30, fraud_missed 26, oos_au
 | # | Conflict | Sources | See |
 |---|---|---|---|
 | 1 | **Field A fraud limit:** 1 (the bank's rate), 2 (PRD and DEC-007's 3%), 5 (the grid) | `accept.py`, `docs/PRD.md:90`, `docs/DECISIONS.md:77`, `src/grid.py:57` | **Resolved 11 Dec by DEC-014:** relative rule of at most 3 for choosing models (PRD E1 and `src/grid.py:58`); the bank's rate (1 of 90) is reported, and no model meets it |
-| 2 | **The PRD's targets and its refusal rules differ.** The targets say at most 1 of 160 fraud and 7 of 100 out-of-scope; the refusal rules allow 2 of 160 and 10 of 100. It is not stated which one decides | `docs/PRD.md` "Success measures" against "Evidence that would change the decision" | New; decide which one governs |
-| 3 | **The code passes a point on the bank's limits, not the PRD's targets.** A setup at 10 of 100 out-of-scope passes the grid but misses the PRD target of 7 | `src/sweep.py`, `src/grid.py` `passes()` against `docs/PRD.md` | Decide whether the grid should enforce the PRD targets, or the proposed at-most-4 rule (`issues.md` C5) |
+| 2 | **The PRD's targets and its refusal rules differ.** Since the 11 Dec revision they agree on fraud (2 of 160) but not on out-of-scope (target 8 of 100, refusal 10 of 100) | `docs/PRD.md` "Success measures" against "Evidence that would change the decision" | The PRD now says a target is an aim and a refusal rule is a hard stop |
+| 3 | **The code passes a point on the bank's limits, not the PRD's targets.** A setup at 10 of 100 out-of-scope passes the grid but misses the PRD target of 8 | `src/sweep.py`, `src/grid.py` `passes()` against `docs/PRD.md` | Decide whether the grid should enforce the PRD targets, or the proposed at-most-4 rule (`issues.md` C5) |
 | 4 | **The grid ranks on cost but does not check the PRD's cost target.** All candidates are far below Rs 6,000 on validation, so it does not matter today | `src/grid.py` against `docs/PRD.md` | No action needed now |
 | 5 | **The fraud guardrail's wording assumes `to_fraud`.** The PRD says "FRAUD queue, never a non-fraud queue"; the grid's pick uses `to_human`, which sends fraud-looking messages to HUMAN | `docs/PRD.md` guardrails against the pick | **Resolved 11 Dec:** the PRD guardrail now reads HUMAN under `to_human` (DEC-014) |
 | 6 | **Intent accuracy is reported but measures something different.** It is out of 2,000 intents, while every bank term is out of 2,100 routing decisions. Not a bug, but easy to misread | `src/baseline.py` step 6 | State it beside every intent-accuracy figure |
@@ -391,3 +439,8 @@ Entries are never edited or deleted; a correction is a new entry.
 | Fri 11 Dec 2026 | **Confidence column (issue C2).** `confidence` in the predictions files was the top queue's probability for every message → the probability of the queue actually chosen (P(FRAUD) after a fraud override; the top queue's probability for HUMAN). Scoring ignores this column, so no term changed. `src/predict.py` now uses the same function | `src/baseline.py` (`chosen_confidence`), `src/predict.py` | None needed (no term changed) |
 | Fri 11 Dec 2026 | **Validation size recorded (DEC-008).** No value changed: the decision log now records that validation is 2,100 messages (2,000 Banking77 + 100 out-of-scope), which every metric already used | `docs/DECISIONS.md` DEC-008 | None needed |
 | Fri 11 Dec 2026 | **Training-set metrics added** (new reported values; no limit, definition or validation value changed). DEC-014 baseline on `data/splits/train.csv`: 0 of 639 fraud missed, 0.25% misroutes, 96.9% auto-routed, Rs 471 per 1,000; intent accuracy 98.40% and log loss 0.2794 on training against 89.25% and 0.5646 on the Banking77 part of validation. Keyword router on training: 209 of 639 fraud missed, 22.9% misroutes, 77.4% auto-routed, Rs 62,044. All metrics for every system and set gathered in `context/final_metrics.md` | `src/train_metrics.py` (new); `results/train/{baseline,keyword}.{csv,json}`, `results/train/baseline_fit.json`, `results/train/*_confusion.*` | None (collected in `context/final_metrics.md`) |
+| Fri 11 Dec 2026 | **Field sample B scored for the first time** (new reported values; no limit, definition, setting or earlier value changed). Saved DEC-014 model, no retraining: 43 messages, 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000; fails T1, T3, T4, T5. Labeller agreement 30 of 43 (70%), kappa 0.64. **PRD rule E3 and DEC-014's reopen trigger on the misroute rate are met** (16.7% against 1.32% on validation) | `src/field_b.py` (new), `src/settings.py` (`FIELD_B`), `src/confusion.py` (`RUNS`); `data/field_b.csv` from `dev` at `3662c6a`; `results/field/b_baseline*`; `results/leak_check_output.txt`; `README.md`, `docs/DECISIONS.md` DEC-014 | 3 (field B column), 6, 7 (field B table and matrix) |
+| Fri 11 Dec 2026 | **Keyword router scored on field sample B** (new reported values only): 2 of 5 fraud missed, 7 of 19 misroutes (36.8%), 44.2% auto-routed, 0 of 5 out-of-scope, Rs 106,233 per 1,000. Validation and field A values unchanged | `src/keyword_router.py`, `src/confusion.py` (`RUNS`); `results/field/b_keyword*` | 7 (field B table and matrix) |
+| Fri 11 Dec 2026 | **Page brought into line with the PRD targets revised on 11 Dec** (this page still showed the first ones): fraud ≤ 1 → ≤ 2 of 160, out-of-scope ≤ 7 → ≤ 8 of 100, misroutes ≤ 2% → ≤ 2.5%, auto-routed ≥ 75% → ≥ 72.5%, cost ≤ Rs 6,000 → ≤ Rs 10,000. No system's pass or fail in section 7 changes | `docs/PRD.md` "Success measures" | 4.1, 7, 8 (rows 2 and 3) |
+| Fri 11 Dec 2026 | **Frozen test run, once each** (new reported values; no limit, definition or setting changed). Keyword router: 84 of 240 fraud missed, 9 of 300 out-of-scope, 22.6% misroutes, 71.5% auto-routed, Rs 59,593, fails T1, T3, T5. DEC-014 baseline: 0 of 240, 22 of 300, 1.6%, 83.1%, Rs 2,560, passes all five. Run at `7925890`, before any `v1-freeze` tag and before the error-sheet change. **Any later change to either system is made after seeing the test and must be reported so** | `src/final.py`; `results/final/*`; `results/test_runs.log`; `README.md` | 6, 7 |
+| Fri 11 Dec 2026 | Baseline result files re-stamped by rerunning `src/baseline.py` on a clean tree: commit `7b03258` → `0516186`. **Every metric value unchanged** | `results/val/baseline.json`, `results/field/a_baseline.json` | None needed |

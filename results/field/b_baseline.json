@@ -1,0 +1,22 @@
+{
+  "gold": "data/field_b.csv",
+  "pred": "results/field/b_baseline.csv",
+  "commit": "3662c6a",
+  "n": 43,
+  "auto": 12,
+  "mis": 2,
+  "fraud": 5,
+  "fraud_missed": 1,
+  "oos": 5,
+  "oos_auto": 0,
+  "humans": 31,
+  "cost": 57023.26,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": false,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": false,
+    "Messages auto-routed": false,
+    "Cost per 1,000 messages": false
+  },
+  "all_terms_pass": false
+}

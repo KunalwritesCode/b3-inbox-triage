@@ -27,16 +27,16 @@ Team of three: there is no Product and Field Owner. The PRD goes to the Data Own
 
 Copy one block per member. Each member fills and commits their own block.
 
-### <Name> (<GitHub handle>)
+### Rohit (rohitpandeyecon-del)
 
 | Field | Entry |
 |---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | <#n, #n> |
-| Pull requests I reviewed | <#n, #n> |
-| Decisions I own | <DEC-00n, DEC-00n> |
-| The one number I will defend, and its file | |
+| Role | Baseline and Operating-Point Owner |
+| Files I own | `src/baseline.py`, `src/keyword_router.py`, `src/sweep.py`, `src/chart.py`, `src/grid.py`, `src/confusion.py`, `src/field_b.py`, `src/final.py`, `src/train_metrics.py`, `src/settings.py`, `context/baseline/` |
+| Pull requests I authored | #9 to #15, #17, #27, #31 |
+| Pull requests I reviewed | None recorded |
+| Decisions I own | DEC-014; DEC-007 with the Product and Field Owner (superseded) |
+| The one number I will defend, and its file | Rs 2,560 per 1,000 on the frozen test, in `results/final/baseline.json` |
 | My chapter in the main video (start time) | |
 
 ### <Name> (<GitHub handle>)

@@ -1,5 +1,3 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Rough plan for the week
 
 A starting plan, rough on purpose. Adjust the tasks, keep the gates. Durations are estimates for planning; write your own beside them and compare at the end of each day. Every gate closes at 23:59 IST and is checked by the strict PM the next morning.

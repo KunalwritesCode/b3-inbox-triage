@@ -169,7 +169,7 @@ The Field A evidence does not support replacing the grid baseline in use.
 | **Saved weighted model with account guard** | **0.65** | **0.05** | **0.01** | **90.4%** | **2.00%** | **0** | **4** | **1,878.10** |
 
 Alternatives come from `results/val/neural/weighted_tuned/sweep.csv`.
-`docs/ERROR_SHEET.csv` lists the 30 highest-confidence validation misroutes
+`docs/NEURAL_ERROR_SHEET.csv` lists the 30 highest-confidence validation misroutes
 from the unguarded point, ordered by decreasing confidence then ID. Cause
 tags, notes, and reviewer names are pending the team's independent review.
 The account-lock rule came from the Field A failure pattern.
@@ -231,3 +231,5 @@ Supersedes DEC-007, which stays as the record of the first setting. Draft in `co
   6. The original setup at its own cheapest passing point (0.45, `to_human` 0.1): Rs 2,384.76, but 2.05% misroutes and 10 of 100 out-of-scope, no margin.
 - **E, Explain and record:** ship the pick. Rs 402 per 1,000 cheaper than DEC-007 on validation, with margin on every term (fraud 0 of 160 against 2; out-of-scope 4 of 100 against 10; misroutes 1.32% against 3%; auto-routed 86.8% against 70%), a third cheaper on field A with 3 fraud misses instead of 5, one vectorizer and no new dependency. `to_human` beats `to_fraud` for 75 of 94 grid models: a fraud-looking message sent to a person costs Rs 12, a wrong FRAUD route Rs 40.
 - **What would change this decision:** more than 2 of 160 validation fraud messages or more than 10 of 100 out-of-scope messages auto-routed at this point; field sample B showing more fraud misses or more than double the validation misroute rate; the 30-error reading pointing at a cause character n-grams cannot address; or the neural model beating Rs 2,046 per 1,000 at its own operating point with the same margins.
+- **Field sample B, scored 11 Dec (after this decision):** 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). **The misroute trigger above is met:** 16.7% is more than double validation's 1.32%. The decision is therefore **open for review**; 12 auto-routed messages are a small sample (PRD evidence rule 3). The fraud-miss trigger has not been checked, because only this setup has been scored on field B, and no setting is to be tuned on it.
+- **Frozen test, run once on 11 Dec at `7925890`:** 0 of 240 fraud missed, 22 of 300 out-of-scope auto-routed, 1.6% misroutes, 83.1% auto-routed, Rs 2,560 per 1,000; passes all five terms (`results/final/baseline.json`). This is a report of the decision, not a reason to retune it: any later change to this setup is made after seeing the test and must say so.
