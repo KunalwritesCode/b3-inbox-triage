@@ -28,8 +28,8 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 
 | # | Issue | Owner |
 |---|---|---|
-| N6 | `data/frozen_test.csv` has Windows line endings on this machine, so `accept.py test` rejects it. Fix the file (and consider a `.gitattributes` rule) before the run | Data |
-| N7 | The frozen test has not been run and there is no `v1-freeze` tag (due Thu 10 Dec) | Data |
+| N6 | `frozen_test.csv` line endings: fixed in this checkout on 11 Dec; other Windows checkouts will still convert it, so add a `.gitattributes` rule | Data |
+| N7 | Frozen test run for keyword and baseline on 11 Dec (baseline passes all five terms). Still open: no `v1-freeze` tag, no neural run, and the error-sheet change was not made first | Data |
 | N8 | The neural model is not merged into `dev`. It merges without conflicts | Neural |
 | N9 | `main` holds no code or results, so no gate counts yet | Team |
 | N10 | No three-system comparison table against the DEC-014 baseline on `dev` | Baseline, Neural |

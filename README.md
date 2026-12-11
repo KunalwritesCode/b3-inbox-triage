@@ -6,12 +6,12 @@ Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineerin
 
 ## Verdict on the frozen test
 
-Frozen-test runs at tag `<v1-freeze>`, commit `<hash>`, written by `client/accept.py test`. Copy the numbers from `results/final/*.json`; never type them from memory.
+Frozen-test runs at commit `7925890`, written by `client/accept.py test` (`results/final/*.json`, `results/test_runs.log`). The log marks them "dirty" only because Git still held the old Windows line endings of `data/frozen_test.csv` in its cache; every file was byte for byte as committed. There is no `v1-freeze` tag yet. The PyTorch model has not been run.
 
 | System | Fraud missed (of 240), limit 4 | Out-of-scope auto-routed (of 300), limit 30 | Misroutes among auto-routed, limit 3% | Auto-routed, at least 70% | Cost per 1,000, below Rs 12,000 | Verdict |
 |---|---|---|---|---|---|---|
-| Keyword router (the client's) | | | | | | |
-| TF-IDF plus logistic regression | | | | | | |
+| Keyword router (the client's) | 84 | 9 | 22.6% | 71.5% | Rs 59,593 | **Fail** (fraud, misroutes, cost) |
+| TF-IDF plus logistic regression | 0 | 22 | 1.6% | 83.1% | Rs 2,560 | **Pass** (all five) |
 | PyTorch model | | | | | | |
 
 <One sentence: which system you recommend the bank ships, and the single number that decides it.>
@@ -25,6 +25,7 @@ python src/predict.py "my card was stolen"   # route one message with the saved 
 python src/keyword_router.py && python src/baseline.py && python src/sweep.py   # reproduce the keyword and baseline result files
 python src/chart.py               # regenerate the threshold trade-off chart
 python src/field_b.py             # score field sample B with the saved model
+python src/final.py               # frozen-test predictions; score with client/accept.py test
 ```
 
 Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 35 seconds (the DEC-014 setup, re-timed Fri 11 Dec), `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.

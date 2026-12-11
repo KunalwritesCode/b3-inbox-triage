@@ -191,7 +191,7 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | 30 of 43 (70%), kappa 0.64 |
 | **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | 16.7% (2 of 12) against 1.32%: 12.7 times, so **E3 is triggered** |
 | **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` (not written) | Requirement R3, with a stopping rule written before training | Not measured |
-| **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 0 |
+| **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 2 (one per system, 11 Dec) |
 | **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the baseline sweep: 38 of 98 |
 | **Margin to each limit** | Distance between a result and its limit | `context/baseline/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
 | **Out-of-scope interval** | A likely range for the true out-of-scope leak rate, given the count on 100 messages | `context/baseline/grid_run_1.md` section 2.2 | 100 messages is coarse | 4 of 100 ≈ 1.6% to 9.8%, so 5 to 30 of 300 on the frozen test |
@@ -239,7 +239,14 @@ On **field sample B** (43 messages, 5 fraud, 5 out-of-scope), scored once with t
 
 The one fraud miss is Rs 46,512 of the Rs 57,023; without it the cost would be Rs 10,512. With 43 messages one error moves T5 by Rs 930 (misroute), Rs 279 (hand-over) or Rs 47,442 (a fraud message in a wrong queue, with its misroute).
 
-On the **frozen test**: not run, by design. It runs once per system at the `v1-freeze` tag.
+On the **frozen test** (3,380 messages, 240 fraud, 300 out-of-scope), run once per system:
+
+| System | T1 fraud (of 240) | T2 out-of-scope (of 300) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms |
+|---|---|---|---|---|---|---|
+| Keyword router | **84** | 9 | **22.6%** (547 of 2,418) | 71.5% (2,418) | **Rs 59,593** | **Fail** (T1, T3, T5) |
+| **Baseline since DEC-014** | **0** | 22 | 1.6% (45 of 2,809) | 83.1% (2,809) | Rs 2,560 | **Pass** |
+
+Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" only because Git still held the old Windows line endings of `data/frozen_test.csv` in its cache; every file was byte for byte as committed. There is no `v1-freeze` tag yet. Source: `results/final/{keyword,baseline}.json`. The neural model has not been run.
 
 ### Confusion matrices
 
@@ -435,3 +442,4 @@ Entries are never edited or deleted; a correction is a new entry.
 | Fri 11 Dec 2026 | **Field sample B scored for the first time** (new reported values; no limit, definition, setting or earlier value changed). Saved DEC-014 model, no retraining: 43 messages, 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000; fails T1, T3, T4, T5. Labeller agreement 30 of 43 (70%), kappa 0.64. **PRD rule E3 and DEC-014's reopen trigger on the misroute rate are met** (16.7% against 1.32% on validation) | `src/field_b.py` (new), `src/settings.py` (`FIELD_B`), `src/confusion.py` (`RUNS`); `data/field_b.csv` from `dev` at `3662c6a`; `results/field/b_baseline*`; `results/leak_check_output.txt`; `README.md`, `docs/DECISIONS.md` DEC-014 | 3 (field B column), 6, 7 (field B table and matrix) |
 | Fri 11 Dec 2026 | **Keyword router scored on field sample B** (new reported values only): 2 of 5 fraud missed, 7 of 19 misroutes (36.8%), 44.2% auto-routed, 0 of 5 out-of-scope, Rs 106,233 per 1,000. Validation and field A values unchanged | `src/keyword_router.py`, `src/confusion.py` (`RUNS`); `results/field/b_keyword*` | 7 (field B table and matrix) |
 | Fri 11 Dec 2026 | **Page brought into line with the PRD targets revised on 11 Dec** (this page still showed the first ones): fraud ≤ 1 → ≤ 2 of 160, out-of-scope ≤ 7 → ≤ 8 of 100, misroutes ≤ 2% → ≤ 2.5%, auto-routed ≥ 75% → ≥ 72.5%, cost ≤ Rs 6,000 → ≤ Rs 10,000. No system's pass or fail in section 7 changes | `docs/PRD.md` "Success measures" | 4.1, 7, 8 (rows 2 and 3) |
+| Fri 11 Dec 2026 | **Frozen test run, once each** (new reported values; no limit, definition or setting changed). Keyword router: 84 of 240 fraud missed, 9 of 300 out-of-scope, 22.6% misroutes, 71.5% auto-routed, Rs 59,593, fails T1, T3, T5. DEC-014 baseline: 0 of 240, 22 of 300, 1.6%, 83.1%, Rs 2,560, passes all five. Run at `7925890`, before any `v1-freeze` tag and before the error-sheet change. **Any later change to either system is made after seeing the test and must be reported so** | `src/final.py`; `results/final/*`; `results/test_runs.log`; `README.md` | 6, 7 |

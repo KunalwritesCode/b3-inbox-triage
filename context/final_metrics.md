@@ -11,6 +11,7 @@ As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copi
 | `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
 | `results/field/b_baseline.*` | `python src/field_b.py` (new, 11 Dec): saved DEC-014 model, no retraining | `3662c6a`; the script is not committed yet |
 | `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B lines of the script are not committed yet |
+| `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" (line-ending cache only) |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
 | Neural: `results/val/neural/*`, `results/neural/*` | `src/neural.py` on branch `feat/neural-model` (pull request #19, **not merged**) | `3819914` |
@@ -41,7 +42,7 @@ The PRD targets are those in `docs/PRD.md` "Success measures", revised Fri 11 De
 | Out-of-scope for training | `data/oos_train.csv` | 100 | 0 | 100 | — | Only the 12 `intent_oos` grid runs and the neural `mean_oos` model |
 | Field sample A | `data/field_a.csv` | 360 | 90 | 0 | 7 queues | Reject setups; not an independent test of the pick |
 | Field sample B | `data/field_b.csv` | 43 | 5 | 5 | 7 queues + out-of-scope, labelled twice (30 of 43 agree, kappa 0.64) | Scored once; never trained or tuned on |
-| Frozen test | `data/frozen_test.csv` | 3,380 | 240 | 300 (8.9%) | 7 queues + out-of-scope | **Not run** (runs once at `v1-freeze`) |
+| Frozen test | `data/frozen_test.csv` | 3,380 | 240 | 300 (8.9%) | 7 queues + out-of-scope | **Run once per system, 11 Dec** (keyword, baseline) |
 
 Queue mix:
 
@@ -70,10 +71,12 @@ Queue mix:
 | | Validation | **64 of 160** | 2 of 100 | **353 of 1,572 (22.5%)** | 74.9% | 528 | **Rs 70,693** | Fail (T1, T3, T5) | `results/val/keyword.json` |
 | | Field A | **26 of 90** | — | **30 of 261 (11.5%)** | 72.5% | 99 | **Rs 151,078** | Fail (T1, T3, T5) | `results/field/a_keyword.json` |
 | | Field B | **2 of 5** | 0 of 5 | **7 of 19 (36.8%)** | **44.2%** | 24 | **Rs 106,233** | Fail (T1, T3, T4, T5) | `results/field/b_keyword.json` |
+| | **Frozen test** | **84 of 240** | 9 of 300 | **547 of 2,418 (22.6%)** | 71.5% | 962 | **Rs 59,593** | Fail (T1, T3, T5) | `results/final/keyword.json` |
 | **Baseline, DEC-014** (char 2–5-grams, C = 5, threshold 0.50, `to_human` 0.1) | Training | 0 of 639 | — | 19 of 7,752 (0.25%) | 96.9% | 251 | Rs 471 | Pass | `results/train/baseline.json` |
 | | **Validation** | **0 of 160** → pass | 4 of 100 | 24 of 1,822 (1.32%) | 86.8% | 278 | **Rs 2,046** → pass | **Pass** | `results/val/baseline.json` |
 | | Field A | **3 of 90** | — | **13 of 194 (6.7%)** | **53.9%** | 166 | **Rs 23,644** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` |
 | | Field B | **1 of 5** | 0 of 5 | **2 of 12 (16.7%)** | **27.9%** | 31 | **Rs 57,023** | Fail (T1, T3, T4, T5) | `results/field/b_baseline.json` |
+| | **Frozen test** | **0 of 240** | 22 of 300 | 45 of 2,809 (1.6%) | 83.1% | 571 | Rs 2,560 | **Pass** | `results/final/baseline.json` |
 | First setting, DEC-007 (word 1–2-grams, C = 10, 0.55, `to_fraud` 0.3), superseded | Validation | 0 of 160 | 5 of 100 | 22 of 1,745 (1.26%) | 83.1% | 355 | Rs 2,448 | Pass | `results/val/baseline.json` at `7b03258` |
 | | Field A | **5 of 90** | — | **15 of 166 (9.0%)** | **46.1%** | 194 | **Rs 35,911** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` at `7b03258` |
 | Closest alternative (word 1-grams + char 2–5-grams, C = 3, 0.55, `to_human` 0.2) | Validation | 0 of 160 | 4 of 100 | 0.83% | 86.2% | — | Rs 1,943 | Pass | `results/val/grid/models.csv` |
@@ -87,6 +90,7 @@ Queue mix:
 
 **What the table says:**
 
+- **On the frozen test, the one that counts, the baseline passes all five terms** and the keyword router fails three. The baseline costs Rs 2,560 per 1,000 against Rs 2,046 on validation, and auto-routes 22 of 300 out-of-scope messages (7.3%, against 4% on validation).
 - **On validation the DEC-014 baseline is the cheapest system that has been scored and reviewed.** It costs Rs 2,046 per 1,000, against Rs 3,474 for the best neural model and Rs 70,693 for the bank's keyword router.
 - **Nothing passes on field A.** Every system fails at least the fraud, misroute and cost terms. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
 - **Field B (people outside the team):** the baseline hands 31 of 43 messages to a person and misroutes 2 of the 12 it routes. Its one fraud miss (B40, sent to CARDS) is Rs 46,512 of the Rs 57,023. The misroute rate is 12.7 times validation's, so PRD evidence rule 3 applies: the client's third claim is not supported.
@@ -359,7 +363,7 @@ Source: `results/field/b_keyword_confusion.csv`.
 
 | Metric | Why not | When |
 |---|---|---|
-| Every system on the frozen test | It runs once per system at the `v1-freeze` tag | Stage 4 |
+| Neural model on the frozen test | `feat/neural-model` is not merged | Stage 4 |
 | Neural model on field B | `feat/neural-model` is not merged and has no field B result | After it merges |
 | Neural models on field A | PR #19 writes field A results only in its archive folders | After #19 merges |
 | Neural against the DEC-014 baseline | PR #19 compares against the first setting (Rs 2,448), not Rs 2,046 | After #19 merges |
