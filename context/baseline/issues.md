@@ -31,7 +31,7 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 | N6 | Done 11 Dec: `.gitattributes` keeps `frozen_test.csv` line endings | Data |
 | N7 | Frozen test run for keyword and baseline on 11 Dec; local tag `v1-freeze` at `7925890`, not pushed. No neural run, and the error-sheet change was not made first | Data |
 | N8 | The neural model is not merged into `dev`. It merges without conflicts | Neural |
-| N9 | `main` holds no code or results, so no gate counts yet | Team |
+| N9 | `main` holds no code or results. A plain merge into it would delete 10 files (the revert in PR #6), so open the pull request from the local branch `release_to_main`, which has that resolved | Team |
 | N10 | No three-system comparison table against the DEC-014 baseline on `dev` | Baseline, Neural |
 
 ### Missing deliverables
