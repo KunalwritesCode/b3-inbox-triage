@@ -10,6 +10,56 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ---
 
+## Current open issues, Fri 11 Dec 2026
+
+Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. GitHub pull request reviews could not be checked from this machine.
+
+### Results that change a decision
+
+| # | Issue | Owner |
+|---|---|---|
+| N1 | **Field B fails.** Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233 | Team |
+| N2 | **The client's third claim cannot be made** (PRD evidence rule 3): baseline misroutes on B are more than double validation's 1.32%. The README says so; the presentation must too | Product |
+| N3 | **DEC-014 is open for review:** its field B misroute trigger is met | Baseline, Product |
+| N4 | **The neural model on its branch is cheaper than the baseline on validation** (Rs 1,878 against Rs 2,046), which may meet another DEC-014 trigger (it has 2.0% misroutes against 1.32%, so "the same margins" is a judgement). On field A it misses 9 of 90 fraud, over the PRD's refusal limit of 3, so it should not ship as it stands | Neural, Baseline |
+| N5 | **Field A:** no system meets the bank's terms. The baseline's fraud misses are "freeze my account" messages (C3) | Team |
+
+### Blocks the freeze and the verdict
+
+| # | Issue | Owner |
+|---|---|---|
+| N6 | `data/frozen_test.csv` has Windows line endings on this machine, so `accept.py test` rejects it. Fix the file (and consider a `.gitattributes` rule) before the run | Data |
+| N7 | The frozen test has not been run and there is no `v1-freeze` tag (due Thu 10 Dec) | Data |
+| N8 | The neural model is not merged into `dev`. It merges without conflicts | Neural |
+| N9 | `main` holds no code or results, so no gate counts yet | Team |
+| N10 | No three-system comparison table against the DEC-014 baseline on `dev` | Baseline, Neural |
+
+### Missing deliverables
+
+| # | Issue | Owner |
+|---|---|---|
+| N11 | Neural model has no field B result, and its branch last held the 40-message file; score it on the 43-message one | Neural |
+| N12 | `docs/ERROR_SHEET.csv` is a header only on `dev` (30 rows on the neural branch). The one change from the errors is not recorded | Baseline, Neural |
+| N13 | README: product name, summary, frozen-test verdict table, architecture, decisions, AI use and video chapters are still blank | Product, all |
+| N14 | No `video/main.mp4` | Data, all |
+| N15 | `docs/CONTRIBUTIONS.md` still has its TEMPLATE line and unfilled blocks; so do `docs/SCRUM_PLAN.md` and `docs/FEEDBACK_LOG.md` (TEMPLATE line) | All |
+| N16 | Decision entries have no named reviewer or pull request number | All |
+| N17 | No saved AI chats in `ai/` on `dev` | All |
+
+### Code, data and documents
+
+| # | Issue | Owner |
+|---|---|---|
+| N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
+| N19 | Field B is small (5 fraud, 12 auto-routed by the baseline), so its rates are weak evidence | Known limitation |
+| N20 | `results/val/baseline.json` and `results/field/a_baseline.json` are stamped `7b03258`, older than the DEC-014 code. Rerun `src/baseline.py` | Baseline |
+| N21 | Stale text: `docs/PRD.md` risk row ("0 of 40 collected"), `context/context.md` (dated 10 Dec), `context/baseline/grid_run_1.md` ("field_b.csv is still empty"), `context/final_metrics.md` (neural rows show PR #19's earlier models) | Product, Baseline |
+| N22 | 19 training texts also appear in the frozen test (DEC-001) | Known limitation |
+| N23 | C3 ("freeze my account"), C4 (variant comparison script) and C5 (grid trimming, stricter out-of-scope rule) are still open | Baseline |
+| N24 | `git fetch` fails from this machine's shell ("Repository not found") | Baseline |
+
+---
+
 ## Summary
 
 | # | Issue | Owner | Size | Status, 11 Dec |
@@ -422,7 +472,7 @@ These are outside the Baseline Owner's role, but they decide the Stage 3 gate.
 
 ### D3. Field sample B not collected
 
-**Done for the baseline, Fri 11 Dec.** 43 messages, labelled twice (30 of 43 agree, kappa 0.64), scored once with the saved DEC-014 model: 1 of 5 fraud missed, 2 of 12 misroutes, 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). PRD evidence rule 3 and DEC-014's misroute trigger are met. Still open: keyword router and neural model on B, and a note of how the 13 disagreements were settled. The text below is the issue as first written.
+**Done for the baseline, Fri 11 Dec.** 43 messages, labelled twice (30 of 43 agree, kappa 0.64), scored once with the saved DEC-014 model: 1 of 5 fraud missed, 2 of 12 misroutes, 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). PRD evidence rule 3 and DEC-014's misroute trigger are met. Keyword router scored on B too. Still open: the neural model on B, and a note of how the 13 disagreements were settled. The text below is the issue as first written.
 
 **What is wrong.** `data/field_b.csv` has only its header. There is no `label_1` or `label_2`, no agreement score, and no field B results.
 

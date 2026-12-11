@@ -10,6 +10,7 @@ As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copi
 | `results/train/*` | `python src/train_metrics.py` (new, 11 Dec), scored by `client/accept.py` | Same as above |
 | `results/val/keyword.*`, `results/field/a_keyword.*` | `python src/keyword_router.py` | `bd643c3` |
 | `results/field/b_baseline.*` | `python src/field_b.py` (new, 11 Dec): saved DEC-014 model, no retraining | `3662c6a`; the script is not committed yet |
+| `results/field/b_keyword.*` | `python src/keyword_router.py` | `0b4cf57`; the field B lines of the script are not committed yet |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
 | Neural: `results/val/neural/*`, `results/neural/*` | `src/neural.py` on branch `feat/neural-model` (pull request #19, **not merged**) | `3819914` |
@@ -68,6 +69,7 @@ Queue mix:
 | Keyword router (the bank's) | Training | **209 of 639** | — | **1,422 of 6,198 (22.9%)** | 77.4% | 1,805 | **Rs 62,044** | Fail (T1, T3, T5) | `results/train/keyword.json` |
 | | Validation | **64 of 160** | 2 of 100 | **353 of 1,572 (22.5%)** | 74.9% | 528 | **Rs 70,693** | Fail (T1, T3, T5) | `results/val/keyword.json` |
 | | Field A | **26 of 90** | — | **30 of 261 (11.5%)** | 72.5% | 99 | **Rs 151,078** | Fail (T1, T3, T5) | `results/field/a_keyword.json` |
+| | Field B | **2 of 5** | 0 of 5 | **7 of 19 (36.8%)** | **44.2%** | 24 | **Rs 106,233** | Fail (T1, T3, T4, T5) | `results/field/b_keyword.json` |
 | **Baseline, DEC-014** (char 2–5-grams, C = 5, threshold 0.50, `to_human` 0.1) | Training | 0 of 639 | — | 19 of 7,752 (0.25%) | 96.9% | 251 | Rs 471 | Pass | `results/train/baseline.json` |
 | | **Validation** | **0 of 160** → pass | 4 of 100 | 24 of 1,822 (1.32%) | 86.8% | 278 | **Rs 2,046** → pass | **Pass** | `results/val/baseline.json` |
 | | Field A | **3 of 90** | — | **13 of 194 (6.7%)** | **53.9%** | 166 | **Rs 23,644** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` |
@@ -335,12 +337,30 @@ Source: `results/field/a_keyword_confusion.csv`.
 
 ---
 
+### 7.9 Keyword router: field B (n = 43)
+
+Source: `results/field/b_keyword_confusion.csv`.
+
+| True ↓ / Predicted → | FRAUD | CARDS | CHARGES | TRANSFERS | TOPUPS | ACCOUNT | CASH | HUMAN | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FRAUD | · | · | 1 | · | · | · | 1 | 3 | 5 |
+| CARDS | · | **4** | · | · | · | · | · | · | 4 |
+| CHARGES | · | 1 | **1** | · | · | · | · | 1 | 3 |
+| TRANSFERS | · | 1 | 1 | **3** | · | · | · | 6 | 11 |
+| TOPUPS | · | 1 | · | · | **1** | · | 1 | · | 3 |
+| ACCOUNT | · | · | · | · | · | **1** | · | 8 | 9 |
+| CASH | · | · | · | · | · | · | **2** | 1 | 3 |
+| OUT_OF_SCOPE | · | · | · | · | · | · | · | 5 | 5 |
+| **Total** | 0 | 7 | 3 | 3 | 1 | 1 | 4 | 24 | 43 |
+
+---
+
 ## 8. Not measured yet
 
 | Metric | Why not | When |
 |---|---|---|
 | Every system on the frozen test | It runs once per system at the `v1-freeze` tag | Stage 4 |
-| Keyword router and neural model on field B | Only the baseline has been scored on it | Stage 3 |
+| Neural model on field B | `feat/neural-model` is not merged and has no field B result | After it merges |
 | Neural models on field A | PR #19 writes field A results only in its archive folders | After #19 merges |
 | Neural against the DEC-014 baseline | PR #19 compares against the first setting (Rs 2,448), not Rs 2,046 | After #19 merges |
 | Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |

@@ -1,7 +1,7 @@
 # Multi-class confusion matrices: true queue (rows) against the routing decision, the seven queues or HUMAN (columns)
 # Reads saved predictions files only, so nothing is retrained. Each matrix is cross-checked against the client's metrics().
 # Run from the repository root, after src/keyword_router.py, src/baseline.py and src/field_b.py:
-#   python src/confusion.py                       keyword router and baseline on validation and field A, baseline on field B
+#   python src/confusion.py                       keyword router and baseline on validation and field samples A and B
 #   python src/confusion.py --gold G --pred P     any other labelled file and predictions file (for example a grid model)
 
 import argparse
@@ -26,6 +26,7 @@ RUNS = [('validation', settings.VAL, f"{settings.VAL_RESULTS}/keyword.csv"),
         ('validation', settings.VAL, f"{settings.VAL_RESULTS}/baseline.csv"),
         ('field A', settings.FIELD_A, f"{settings.FIELD_RESULTS}/a_keyword.csv"),
         ('field A', settings.FIELD_A, f"{settings.FIELD_RESULTS}/a_baseline.csv"),
+        ('field B', settings.FIELD_B, f"{settings.FIELD_RESULTS}/b_keyword.csv"),
         ('field B', settings.FIELD_B, f"{settings.FIELD_RESULTS}/b_baseline.csv")]
 
 
