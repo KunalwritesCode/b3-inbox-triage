@@ -258,7 +258,7 @@ Rohit asked where `issues.md` has been addressed. Almost none of it has. §1–6
 ### 7.5 New gaps in PR #19 (neural)
 
 - **The policy was chosen after seeing results.** DEC-013 fixed an adoption rule before training. The first run failed it (10 of 100 out-of-scope auto-routed). A different, non-cheapest policy was then picked from the same run. The entry must say this plainly, or the choice must be re-made on a rule fixed in advance.
-- **The comparison isn't like for like.** DEC-009 trains on 7,003 messages against the baseline's 8,003.
+- **Correction, 11 Dec:** this line said the neural model trains on 7,003 messages. That was true only of DEC-009, which the final model supersedes. The current model in PR #19 trains on 8,103 (8,003 banking messages plus 100 out-of-scope), so the point no longer applies. Its remaining comparison problem is the out-of-scope loss and policy, both tuned on the same 100 validation messages.
 - **Wording.** DEC-013 says "at the user's request", which reads as chat text, not a team decision. Reword it.
 - **Merge conflict risk.** PR #19 edits `src/settings.py`, and so will C1.
 
