@@ -12,51 +12,70 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ## Current open issues, Fri 11 Dec 2026
 
-Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. GitHub pull request reviews could not be checked from this machine.
+Checked against local `baseline_owner_rohit` at `52c8b45` and, as last fetched, `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. Pull request reviews on GitHub could not be checked from this machine. Numbers keep their IDs, so closed ones are listed at the end.
 
-### Results that change a decision
-
-| # | Issue | Owner |
-|---|---|---|
-| N1 | **Field B fails.** Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233 | Team |
-| N2 | **The client's third claim cannot be made** (PRD evidence rule 3): baseline misroutes on B are more than double validation's 1.32%. The README says so; the presentation must too | Product |
-| N3 | **DEC-014 is open for review:** its field B misroute trigger is met | Baseline, Product |
-| N4 | **The neural model on its branch is cheaper than the baseline on validation** (Rs 1,878 against Rs 2,046), which may meet another DEC-014 trigger (it has 2.0% misroutes against 1.32%, so "the same margins" is a judgement). On field A it misses 9 of 90 fraud, over the PRD's refusal limit of 3, so it should not ship as it stands | Neural, Baseline |
-| N5 | **Field A:** no system meets the bank's terms. The baseline's fraud misses are "freeze my account" messages (C3) | Team |
-
-### Blocks the freeze and the verdict
+### Do first
 
 | # | Issue | Owner |
 |---|---|---|
-| N6 | Done 11 Dec: `.gitattributes` keeps `frozen_test.csv` line endings | Data |
-| N7 | Frozen test run for keyword and baseline on 11 Dec; local tag `v1-freeze` at `7925890`, not pushed. No neural run, and the error-sheet change was not made first | Data |
-| N8 | The neural model is not merged into `dev`. It merges without conflicts | Neural |
-| N9 | `main` holds no code or results. A plain merge into it would delete 10 files (the revert in PR #6), so open the pull request from the local branch `release_to_main`, which has that resolved | Team |
-| N10 | No three-system comparison table against the DEC-014 baseline on `dev` | Baseline, Neural |
-
-### Missing deliverables
-
-| # | Issue | Owner |
-|---|---|---|
-| N11 | Neural model has no field B result, and its branch last held the 40-message file; score it on the 43-message one | Neural |
-| N12 | `docs/ERROR_SHEET.csv` holds all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them; the one change is not made. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
-| N13 | README: product name, summary, frozen-test verdict table, architecture, decisions, AI use and video chapters are still blank | Product, all |
+| N25 | The latest commits and the `v1-freeze` tag are only on one laptop. Push `baseline_owner_rohit`, `release_to_main` and `v1-freeze` | Baseline |
+| N9 | `main` holds no code or results, so no gate counts. A plain merge would delete 10 files (the revert in PR #6); open the pull request from `release_to_main`, which has that resolved, and have a teammate review it | Team |
 | N14 | No `video/main.mp4` | Data, all |
-| N15 | `docs/CONTRIBUTIONS.md` still has its TEMPLATE line and unfilled blocks; so do `docs/SCRUM_PLAN.md` and `docs/FEEDBACK_LOG.md` (TEMPLATE line) | All |
-| N16 | Decision entries have no named reviewer or pull request number | All |
-| N17 | Partly done: Baseline Owner's session recorded in `ai/`; others to add theirs | All |
 
-### Code, data and documents
+### Decisions and results to deal with
 
 | # | Issue | Owner |
 |---|---|---|
+| N3 | DEC-014 is open for review: its field B misroute trigger is met | Baseline, Product |
+| N4 | The unmerged neural model is cheaper on validation (Rs 1,878 against Rs 2,046), which may meet another DEC-014 trigger. It has 2.0% misroutes against 1.32%, so "the same margins" is a judgement. It misses 9 of 90 fraud on field A, over the PRD's limit of 3 | Neural, Baseline |
+| N2 | The client's third claim cannot be made (PRD evidence rule 3). The README says so; the presentation must too | Product |
+| N1 | Field B fails. Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233 | Team |
+| N5 | No system meets the bank's terms on field A. The baseline's fraud misses are "freeze my account" messages (C3) | Team |
+
+### Neural model
+
+| # | Issue | Owner |
+|---|---|---|
+| N8 | Not merged into `dev` (it merged without conflicts when last checked) | Neural |
+| N11 | No field B or frozen test result. Score field B on the 43-message file | Neural, Data |
+| N10 | No three-system comparison against the DEC-014 baseline on `dev` | Baseline, Neural |
+
+### Deliverables and process
+
+| # | Issue | Owner |
+|---|---|---|
+| N12 | `docs/ERROR_SHEET.csv` lists all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them. The one change is not made, and would now come after the frozen test, so report it that way. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
+| N16 | Decision entries have no named reviewer or pull request number | All |
+| N13 | README: video lengths and chapters and the other members' AI use are blank | Product, all |
+| N15 | `docs/CONTRIBUTIONS.md` has only two members' blocks and keeps its TEMPLATE line. `docs/FEEDBACK_LOG.md` is filled after presenting | All |
+| N17 | Only the Baseline Owner's session is recorded in `ai/` on this branch | All |
 | N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
-| N19 | Field B is small (5 fraud, 12 auto-routed by the baseline), so its rates are weak evidence | Known limitation |
-| N20 | Done 11 Dec: baseline results re-stamped `0516186`, values unchanged | Baseline |
-| N21 | Done 11 Dec: PRD risk row, `context.md`, `grid_run_1.md` and the neural rows of `final_metrics.md` updated | Product, Baseline |
-| N22 | 19 training texts also appear in the frozen test (DEC-001) | Known limitation |
-| N23 | C4 closed (variant table marked exploratory; cite the grid). C5: duplicate runs now skipped; the stricter out-of-scope rule is still a decision. C3 open | Baseline |
-| N24 | `git fetch` fails in the shell because it signs in as a different GitHub account; run `git credential-manager github login` as `rohitpandeyecon-del` | Baseline |
+
+### Code and environment
+
+| # | Issue | Owner |
+|---|---|---|
+| N23 | C3 ("freeze my account") is open. C5: the stricter out-of-scope rule is still a decision | Baseline |
+| N24 | `git fetch` and push fail in the shell because it signs in as a different GitHub account; run `git credential-manager github login` as `rohitpandeyecon-del` | Baseline |
+
+### Known limitations: report, do not fix
+
+| # | Limitation |
+|---|---|
+| N19 | Field B is small (5 fraud, 12 auto-routed by the baseline), so its rates are weak evidence |
+| N22 | 19 training texts also appear in the frozen test (DEC-001) |
+| N26 | The frozen test has been run and both log lines say "dirty": Git held old line endings in its cache, while the files matched `7925890` byte for byte |
+
+### Closed on 11 Dec
+
+| # | What was closed |
+|---|---|
+| N6 | `.gitattributes` now keeps the line endings of `frozen_test.csv` |
+| N7 | Frozen test run once for the keyword router and the baseline (baseline passes all five terms); local tag `v1-freeze` at `7925890`. The neural run is under N11 |
+| N20 | Baseline results re-stamped `0516186`, values unchanged |
+| N21 | PRD risk row, `context.md`, `grid_run_1.md` and the neural rows of `final_metrics.md` updated |
+| C4 | Variant table marked exploratory; cite the grid |
+| C5 (part) | Duplicate lemma plus character-only grid runs are now skipped |
 
 ---
 
@@ -81,13 +100,13 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 | C1 | Code still runs the original baseline (code part done; settings switch waits on A2) | Rohit | Settings + rerun | Done |
 | C2 | Confidence column wrong after a fraud override | Rohit | Small code | Done |
 | C3 | "Freeze my account" messages missed | Rohit, Kunal | Design + change request | Open |
-| C4 | Variant comparison not tied to a commit | Rohit | Commit a script | Open |
-| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Open |
+| C4 | Variant comparison not tied to a commit | Rohit | Commit a script | Done |
+| C5 | Grid needs trimming and a stricter out-of-scope rule | Rohit | Small code | Partly done |
 | D1 | No neural model | Neural Model Owner | Stage 3 | Partly done |
 | D2 | No `src/predict.py` | Kunal | Stage 4 | Done |
 | D3 | Field sample B not collected | Kunal + all | Stage 3 | Done for the baseline |
 | D4 | No main video | Nitya + all | Stage 3 | Open |
-| D5 | README results blank | Kunal | Stage 4 | Partly done |
+| D5 | README results blank | Kunal | Stage 4 | Mostly done |
 | E1 | Follow-up fixes uncommitted | Rohit | Commit | Done |
 | E2 | Branch not pushed, no pull request | Rohit | Push + PR | Done |
 
