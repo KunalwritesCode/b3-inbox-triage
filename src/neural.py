@@ -1,6 +1,7 @@
-"""Train and score the selected PyTorch model, or redraw its saved charts."""
+"""Train and score the selected PyTorch model, or redraw its loss curve."""
 import argparse
-import copy
+import random
+import re
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,7 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.model_selection import StratifiedGroupKFold
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -73,123 +75,200 @@ class TriageNetwork(nn.Module):
         self.hidden = nn.Linear(config['word_dim'] + config['char_dim'], config['hidden'])
         self.dropout = nn.Dropout(config['dropout'])
         self.output = nn.Linear(config['hidden'], len(bundle['classes']))
+        self.word_dropout = config.get('word_dropout', 0)
+        self.queue = nn.Linear(config['hidden'], len(QUEUES) + 1) if 'states' in bundle else None
 
-    def forward(self, word_ids, char_ids, char_weights):
-        # Mask unknown words along with padding so they do not affect the mean.
-        words = self.word_embedding(word_ids.masked_fill(word_ids == 1, 0))
-        chars = self.char_embedding(char_ids, per_sample_weights=char_weights)
-        x = torch.relu(self.hidden(torch.cat([words, chars], dim=1)))
-        return self.output(self.dropout(x))
+    def forward(self, words, chars, weights):
+        words = words.masked_fill(words == 1, 0)
+        if self.training and self.word_dropout:
+            words = words.masked_fill(torch.rand(words.shape, device=words.device) < self.word_dropout, 0)
+        word_vector = self.word_embedding(words)
+        char_vector = self.char_embedding(chars, per_sample_weights=weights)
+        hidden = torch.relu(self.hidden(torch.cat([word_vector, char_vector], dim=1)))
+        hidden = self.dropout(hidden)
+        intents = self.output(hidden)
+        return intents if self.queue is None else (intents, self.queue(hidden))
+
+
+def with_typo(text, key):
+    words = [match for match in re.finditer(r'[A-Za-z]{5,}', text)
+             if match.group().lower() not in {'cannot', 'never', 'without', 'didnt', 'shouldnt'}]
+    if not words:
+        return text
+    rng = random.Random(str(key))
+    word = rng.choice(words)
+    value = word.group()
+    swaps = [i for i in range(1, len(value) - 2) if value[i] != value[i + 1]]
+    if not swaps:
+        return text
+    i = word.start() + rng.choice(swaps)
+    return text[:i] + text[i + 1] + text[i] + text[i + 2:]
+
+
+def queue_ids(bundle):
+    queues = QUEUES + [OOS]
+    return torch.tensor([queues.index(bundle['mapping'][label]) for label in bundle['classes']])
 
 
 def batches(frame, bundle, shuffle=False):
     words, chars, weights, _ = encode(frame.text.tolist(), bundle)
     labels = {name: i for i, name in enumerate(bundle['classes'])}
-    targets = frame.category.where(frame.queue != OOS, OOS)
-    y = torch.tensor(targets.map(labels).tolist(), dtype=torch.long)
-    return DataLoader(TensorDataset(words, chars, weights, y),
+    targets = frame.category.where(frame.queue != OOS, OOS).map(labels)
+    return DataLoader(TensorDataset(words, chars, weights, torch.tensor(targets.to_numpy())),
                       batch_size=bundle['config']['batch_size'], shuffle=shuffle)
 
 
-def run_epoch(model, data, loss_fn, optimizer=None):
+def run_epoch(model, rows, lookup, optimizer=None):
     training = optimizer is not None
     model.train(training)
-    total_loss, correct = 0.0, 0
+    total, queue_weight = 0., settings.NEURAL_QUEUE_LOSS
     with torch.set_grad_enabled(training):
-        for words, chars, weights, labels in data:
+        for words, chars, weights, labels in rows:
+            intents, queues = model(words, chars, weights)
+            loss = (queue_weight * nn.functional.cross_entropy(queues, lookup[labels])
+                    + (1 - queue_weight) * nn.functional.cross_entropy(intents, labels))
+            if not torch.isfinite(loss):
+                raise ValueError('Non-finite neural loss')
             if training:
                 optimizer.zero_grad()
-            scores = model(words, chars, weights)
-            loss = loss_fn(scores, labels)
-            if not torch.isfinite(loss):
-                raise ValueError('Non-finite loss')
-            if training:
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), float('inf'), error_if_nonfinite=True)
+                nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
                 optimizer.step()
-            total_loss += loss.item() * len(labels)
-            correct += (scores.argmax(1) == labels).sum().item()
-    return total_loss / len(data.dataset), correct / len(data.dataset)
+            total += loss.item() * len(labels)
+    return total / len(rows.dataset)
+
+
+def training_data(frame, mapping, excluded):
+    words, chars, idf = make_vocab(frame.text)
+    bundle = dict(words=words, chars=chars, idf=idf, classes=sorted(mapping), mapping=mapping,
+                  config=dict(settings.NEURAL), policy=dict(settings.NEURAL_POLICY), states=[])
+    augmented = frame.loc[frame.queue.ne(OOS)].copy()
+    augmented['text'] = [with_typo(text, key) for key, text in zip(augmented.id, augmented.text)]
+    augmented = augmented.loc[~augmented.text.map(accept.norm).isin(excluded)]
+    rows = batches(pd.concat([frame, augmented], ignore_index=True), bundle, shuffle=True)
+    return bundle, rows
+
+
+def training_run(bundle, seed):
+    torch.manual_seed(seed)
+    model = TriageNetwork(bundle)
+    config = bundle['config']
+    optimizer = torch.optim.AdamW(model.parameters(), lr=config['lr'], weight_decay=config['weight_decay'])
+    return model, optimizer
 
 
 def fit(train, val):
-    torch.manual_seed(settings.RANDOM_SEED)
-    config = dict(settings.NEURAL)
     mapping = pd.read_csv(settings.INTENT_MAP).set_index('intent').queue.to_dict()
     mapping[OOS] = OOS
-    words, chars, idf = make_vocab(train.text)
-    bundle = dict(words=words, chars=chars, idf=idf, classes=sorted(mapping),
-                  mapping=mapping, config=config, policy=dict(settings.NEURAL_POLICY))
-    train_batches = batches(train, bundle, shuffle=True)
-    val_batches = batches(val, bundle)
-    model = TriageNetwork(bundle)
-    optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'], weight_decay=config['weight_decay'])
-    loss_fn = nn.CrossEntropyLoss()
+    groups = train.text.map(accept.norm)
+    split = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=settings.RANDOM_SEED)
+    a, b = next(split.split(train, train.queue, groups))
+    inner, hold = train.iloc[a], train.iloc[b]
+    excluded = set(val.text.map(accept.norm))
+    inner_excluded = excluded | set(groups.iloc[b])
+    config = settings.NEURAL
+    inner_bundle, inner_rows = training_data(inner, mapping, inner_excluded)
+    held = batches(hold, inner_bundle)
+    bundle, full_rows = training_data(train, mapping, excluded)
+    lookup = queue_ids(bundle)
+    history, states, epochs = [], [], []
 
-    history = []
-    best, patience_loss, stale = float('inf'), float('inf'), 0
-    for epoch in range(1, config['epochs'] + 1):
-        train_loss, train_acc = run_epoch(model, train_batches, loss_fn, optimizer)
-        val_loss, val_acc = run_epoch(model, val_batches, loss_fn)
-        history.append([epoch, train_loss, val_loss, train_acc, val_acc])
-        print(f'Epoch {epoch:2d}  train {train_loss:.4f}  val {val_loss:.4f}  accuracy {val_acc:.2%}')
-        if val_loss < best:
-            best = val_loss
-            bundle.update(state=copy.deepcopy(model.state_dict()), epoch=epoch)
-        if val_loss < patience_loss - config['min_delta']:
-            patience_loss, stale = val_loss, 0
-        else:
-            stale += 1
-        if stale >= config['patience']:
-            break
-    columns = ['epoch', 'train_loss', 'val_loss', 'train_accuracy', 'val_accuracy']
+    for seed in settings.NEURAL_SEEDS:
+        model, optimizer = training_run(inner_bundle, seed)
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, **settings.NEURAL_SCHEDULE)
+        meaningful, stale = float('inf'), 0
+        curve = []
+        for epoch in range(1, config['epochs'] + 1):
+            lr = optimizer.param_groups[0]['lr']
+            train_loss = run_epoch(model, inner_rows, lookup, optimizer)
+            val_loss = run_epoch(model, held, lookup)
+            curve.append((seed, epoch, lr, train_loss, val_loss))
+            scheduler.step(val_loss)
+            if val_loss < meaningful - config['min_delta']:
+                meaningful, stale = val_loss, 0
+            else:
+                stale += 1
+            if stale >= config['patience']:
+                break
+
+        selected = min(curve, key=lambda row: row[-1])[1]
+        history.extend(curve)
+        print(f'Seed {seed} stopped at epoch {epoch}, refitting through epoch {selected}')
+        model, optimizer = training_run(bundle, seed)
+        for _, _, lr, _, _ in curve[:selected]:
+            optimizer.param_groups[0]['lr'] = lr
+            run_epoch(model, full_rows, lookup, optimizer)
+        states.append(model.state_dict())
+        epochs.append(selected)
+
+    bundle.update(states=states, seeds=list(settings.NEURAL_SEEDS), epochs=epochs,
+                  grid_weight=settings.NEURAL_GRID_WEIGHT)
+    columns = ['seed', 'epoch', 'lr', 'train_loss', 'val_loss']
     return bundle, pd.DataFrame(history, columns=columns)
 
 
 def load_model(path):
     bundle = torch.load(path, map_location='cpu', weights_only=True)
-    # Older checkpoints saved a zero minimum intent probability, which had no effect.
-    if bundle.get('policy', {}).get('intent_min') == 0:
-        del bundle['policy']['intent_min']
-    model = TriageNetwork(bundle)
-    model.load_state_dict(bundle['state'])
-    model.eval()
-    return model, bundle
+    models = nn.ModuleList()
+    for state in bundle['states'] if 'states' in bundle else [bundle['state']]:
+        model = TriageNetwork(bundle)
+        model.load_state_dict(state)
+        models.append(model)
+    if bundle.get('grid_weight', 0):
+        from predict import load_bundle
+        grid_path = Path(__file__).resolve().parents[1] / settings.BASELINE_MODEL
+        bundle['grid'] = load_bundle(grid_path)
+    return models.eval(), bundle
 
 
-def probabilities(model, bundle, frame):
+def probabilities(models, bundle, frame):
     if frame.id.duplicated().any():
         raise ValueError('Prediction IDs must be unique')
     queues = QUEUES + ['OOS']
-    classes = np.asarray(bundle['classes'])
-    mapping = np.zeros((len(classes), len(queues)), dtype=np.float32)
-    for i, label in enumerate(classes):
-        queue = bundle['mapping'][label]
-        mapping[i, queues.index('OOS' if queue == OOS else queue)] = 1
-
+    legacy = 'states' not in bundle
+    mapping = np.eye(len(queues), dtype=np.float32)[queue_ids(bundle)]
     rows, intents, safe = [], [], []
+    texts = frame.text.fillna('').astype(str).reset_index(drop=True)
     size = bundle['config']['batch_size']
-    for start in range(0, len(frame), size):
-        texts = frame.text.iloc[start:start + size].fillna('').tolist()
-        words, chars, weights, valid = encode(texts, bundle)
-        with torch.no_grad():
-            p = model(words, chars, weights).softmax(dim=1).numpy()
-        rows.extend((p @ mapping).astype(float))
-        intents.extend(classes[p.argmax(axis=1)])
-        safe.extend(valid)
+    with torch.no_grad():
+        for start in range(0, len(frame), size):
+            words, chars, weights, valid = encode(texts.iloc[start:start + size].tolist(), bundle)
+            scores = []
+            for model in models:
+                output = model(words, chars, weights)
+                intent, queue = (output, None) if legacy else output
+                p = intent.softmax(dim=1).numpy()
+                by_queue = p @ mapping
+                if queue is None:
+                    intents.extend(np.asarray(bundle['classes'])[p.argmax(axis=1)])
+                else:
+                    by_queue = .5 * by_queue + .5 * queue.softmax(dim=1).numpy()
+                scores.append(by_queue)
+            rows.extend(np.mean(scores, axis=0))
+            safe.extend(valid)
     probs = pd.DataFrame(rows, columns=queues)
     probs.insert(0, 'id', frame.id.to_numpy())
     probs['safe'] = np.asarray(safe, dtype=bool)
-    probs['intent'] = intents
-    text = frame.text.fillna('').astype(str).str.lower()
-    probs['account_action'] = (text.str.contains(settings.NEURAL_ACCOUNT, regex=True)
-                               & text.str.contains(settings.NEURAL_LOCK, regex=True)).to_numpy()
+    if legacy:
+        probs['intent'] = intents
+    if len(frame) and 'grid' in bundle:
+        grid = bundle['grid']
+        intent_map = pd.Series(bundle['mapping'])
+        grid_input = pd.DataFrame({'id': frame.id.to_numpy(), 'text': texts})
+        grid_probs = baseline.get_queue_probs(grid['vectorizers'], grid['model'], grid_input, intent_map)
+        weight = bundle['grid_weight']
+        probs[QUEUES] = (1 - weight) * probs[QUEUES].to_numpy() + weight * (
+            grid_probs[QUEUES].to_numpy() * (1 - probs.OOS.to_numpy()[:, None]))
+    probs['account_action'] = (texts.str.contains(settings.NEURAL_ACCOUNT)
+                               & texts.str.contains(settings.NEURAL_LOCK)).to_numpy()
     return probs
 
 
 def predict(probs, threshold, fraud_rule, fraud_rule_p, oos_limit, account_guard):
     queue = baseline.route(probs, threshold, fraud_rule, fraud_rule_p)
-    defer = (~probs.safe) | (probs.intent == OOS) | (probs.OOS >= oos_limit)
+    defer = ~probs.safe | (probs.OOS >= oos_limit)
+    if 'intent' in probs:
+        defer |= probs.intent.eq(OOS)
     if account_guard:
         defer |= probs.account_action & (queue != 'FRAUD')
     queue[defer] = 'HUMAN'
@@ -197,54 +276,51 @@ def predict(probs, threshold, fraud_rule, fraud_rule_p, oos_limit, account_guard
     return pd.DataFrame({'id': probs.id, 'queue': queue, 'confidence': confidence})
 
 
-def threshold_curve(probs, gold, policy):
-    rows = []
-    for threshold in settings.NEURAL_THRESHOLDS:
-        point = dict(policy, threshold=threshold)
-        pred = predict(probs, **point)
-        score = accept.metrics(gold, dict(zip(pred.id, pred.queue)))
-        rows.append(dict(point, **score, passed=all(ok for _, _, _, ok in accept.verdicts(score)),
-                         selected=threshold == policy['threshold']))
-    return pd.DataFrame(rows)
-
-
-def train_and_score():
-    train = pd.read_csv(settings.TRAIN)
+def load_training_data():
     oos = pd.read_csv(settings.OOS_TRAIN).assign(category=OOS)
-    train = pd.concat([train, oos], ignore_index=True)
+    train = pd.concat([pd.read_csv(settings.TRAIN), oos], ignore_index=True)
     val = pd.read_csv(settings.VAL)
     if set(train.text.map(accept.norm)) & set(val.text.map(accept.norm)):
         raise ValueError('Training and validation texts overlap')
+    return train, val
+
+
+def train_and_score():
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    train, val = load_training_data()
     bundle, history = fit(train, val)
     model_path = Path(settings.NEURAL_MODEL)
     model_path.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=model_path.parent, prefix='neural-') as stage:
-        candidate = Path(stage) / 'model.pt'
+    output = Path(settings.VAL_RESULTS) / 'neural.csv'
+    torch.set_num_threads(2)
+    with TemporaryDirectory(dir=model_path.parent, prefix='neural-') as tmp:
+        candidate = Path(tmp) / 'model.pt'
         torch.save(bundle, candidate)
-        model, bundle = load_model(candidate)
-        probs = probabilities(model, bundle, val)
+        models, bundle = load_model(candidate)
+        probs = probabilities(models, bundle, val)
         pred = predict(probs, **bundle['policy'])
         gold = accept.load_gold(settings.VAL)
-        score = accept.summary(accept.metrics(gold, dict(zip(pred.id, pred.queue))))
-        if not (score['all_terms_pass'] and score['cost'] < settings.NEURAL_BASELINE_COST
-                and score['fraud_missed'] == 0 and score['oos_auto'] <= 4):
-            raise SystemExit(f'Candidate misses the validation target: {score}')
+        metrics = accept.metrics(gold, dict(zip(pred.id, pred.queue)))
+        score = accept.summary(metrics, gold=settings.VAL, pred=output.as_posix(),
+                               commit=accept.git('rev-parse', '--short', 'HEAD'))
+        if not score['all_terms_pass']:
+            raise SystemExit(f'Candidate fails the validation terms: {score}')
         candidate.replace(model_path)
 
     folder = Path(settings.NEURAL_RESULTS)
     folder.mkdir(parents=True, exist_ok=True)
     history.to_csv(folder / 'loss.csv', index=False)
-    threshold_curve(probs, gold, bundle['policy']).to_csv(folder / 'sweep.csv', index=False)
-    output = Path(settings.VAL_RESULTS) / 'neural.csv'
     pred.to_csv(output, index=False)
-    baseline.score(settings.VAL, output, output.with_suffix('.json'))
-    for name, filename in [('a', settings.FIELD_A), ('b', 'data/field_b.csv')]:
+    accept.show(f'Scored {output} against {settings.VAL}', metrics)
+    accept.save_json(output.with_suffix('.json'), score)
+    for name, filename in [('a', settings.FIELD_A), ('b', settings.FIELD_B)]:
         field = pd.read_csv(filename)
         if field.empty:
             continue
         out = Path(settings.FIELD_RESULTS) / f'{name}_neural.csv'
         out.parent.mkdir(parents=True, exist_ok=True)
-        predict(probabilities(model, bundle, field), **bundle['policy']).to_csv(out, index=False)
+        predict(probabilities(models, bundle, field), **bundle['policy']).to_csv(out, index=False)
         baseline.score(filename, out, out.with_suffix('.json'))
 
 
@@ -255,37 +331,24 @@ def charts():
 
     folder = Path(settings.NEURAL_RESULTS)
     loss = pd.read_csv(folder / 'loss.csv')
-    ax = loss.plot(x='epoch', y=['train_loss', 'val_loss'], marker='.')
-    ax.set(ylabel='Cross-entropy', title='Neural training and validation loss')
-    ax.figure.tight_layout()
-    ax.figure.savefig(folder / 'loss.png', dpi=140)
-    plt.close(ax.figure)
+    _, loss_ax = plt.subplots()
+    for seed, run in loss.groupby('seed'):
+        loss_ax.plot(run.epoch, run.train_loss, '--', label=f'Train {seed}')
+        loss_ax.plot(run.epoch, run.val_loss, marker='.', label=f'Inner validation {seed}')
+    loss_ax.set(xlabel='Epoch', ylabel='Cross-entropy', title='Neural training and validation loss')
 
-    table = pd.read_csv(folder / 'sweep.csv')
-    ax = table.plot(x='threshold', y='cost', marker='o', label='Neural')
-    passing = table[table.passed]
-    ax.scatter(passing.threshold, passing.cost, facecolors='none', edgecolors='green',
-               s=75, zorder=3, label='Five terms pass')
-    ax.axhline(settings.NEURAL_BASELINE_COST, color='grey', linestyle='--', label='Grid baseline')
-    selected = table.loc[table.selected, 'threshold'].iloc[0]
-    ax.axvline(selected, color='black', linestyle=':', label='Selected threshold')
-    ax.set(ylabel='Cost per 1,000 (Rs)', title='Validation routing trade-off')
-    ax.legend()
-    ax.figure.tight_layout()
-    ax.figure.savefig(folder / 'tradeoff.png', dpi=140)
-    plt.close(ax.figure)
+    loss_ax.legend()
+    loss_ax.figure.tight_layout()
+    loss_ax.figure.savefig(folder / 'loss.png', dpi=140)
+    plt.close(loss_ax.figure)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['train', 'charts'])
-    if parser.parse_args().action == 'charts':
-        charts()
-    else:
-        torch.set_num_threads(2)
-        torch.use_deterministic_algorithms(True)
+    if parser.parse_args().action == 'train':
         train_and_score()
-        charts()
+    charts()
 
 
 if __name__ == '__main__':

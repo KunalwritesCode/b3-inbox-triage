@@ -39,16 +39,16 @@ Copy one block per member. Each member fills and commits their own block.
 | The one number I will defend, and its file | Rs 2,560 per 1,000 on the frozen test, in `results/final/baseline.json` |
 | My chapter in the main video (start time) | |
 
-### <Name> (<GitHub handle>)
+### Mohit (MohitPasupuleti)
 
 | Field | Entry |
 |---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | |
+| Role | Neural Model Owner |
+| Files I own | `src/neural.py`, `models/neural.pt`, `tests/test_neural.py`, and the neural scores and loss curves |
+| Pull requests I authored | #19 |
 | Pull requests I reviewed | |
-| Decisions I own | |
-| The one number I will defend, and its file | |
+| Decisions I own | DEC-009 to DEC-012, DEC-015 and DEC-016 |
+| The one number I will defend, and its file | Zero of 160 fraud messages sent to the wrong queue on validation, in `results/val/neural.json` |
 | My chapter in the main video (start time) | |
 
 ### <Name> (<GitHub handle>)

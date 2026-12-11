@@ -22,6 +22,8 @@ Rules:
 | DEC-011 | 11 Dec 2026 | Send account-lock requests for human review | Neural Model Owner | Pending |
 | DEC-012 | 11 Dec 2026 | Retain the lowest-cost qualifying neural workflow | Neural Model Owner | Pending |
 | DEC-014 | 11 Dec 2026 | Baseline is the grid's pick: character 2–5-grams, C = 5, threshold 0.50 with `to_human` at 0.1; field A fraud rule for choosing models is relative (at most 3 of 90) | Baseline and Operating-Point Owner | Pending |
+| DEC-015 | 11 Dec 2026 | Compare hidden depth and dropout | Neural Model Owner | Pending |
+| DEC-016 | 11 Dec 2026 | Select the queue-and-intent ensemble | Neural Model Owner | Pending |
 
 Numbering: DEC-002 to DEC-006 were never used. DEC-009 to DEC-012 record the current neural rebuild. DEC-013 remains reserved from the earlier neural work in pull request #19.
 
@@ -199,8 +201,8 @@ policy met the tighter OOS target.
 The combined model at dropout 0.30 had the lowest qualifying cost, Rs 167.61
 below the grid baseline. It also reproduced the previously saved operating
 point. The higher-dropout run had lower cross-entropy, but its routing cost
-was Rs 148.57 higher. Full comparison rows, selected thresholds, and the
-number of qualifying points are in `results/val/neural/comparison.csv`.
+was Rs 148.57 higher. Full comparison rows and selected thresholds are in the
+[neural experiment record](../context/Neural/README.md).
 
 Keep the winning checkpoint, canonical predictions and scorer JSON, training
 curve, threshold chart, and Field A before-and-after scores. Earlier
@@ -233,3 +235,49 @@ Supersedes DEC-007, which stays as the record of the first setting. Draft in `co
 - **What would change this decision:** more than 2 of 160 validation fraud messages or more than 10 of 100 out-of-scope messages auto-routed at this point; field sample B showing more fraud misses or more than double the validation misroute rate; the 30-error reading pointing at a cause character n-grams cannot address; or the neural model beating Rs 2,046 per 1,000 at its own operating point with the same margins.
 - **Field sample B, scored 11 Dec (after this decision):** 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000 (`results/field/b_baseline.json`). **The misroute trigger above is met:** 16.7% is more than double validation's 1.32%. The decision is therefore **open for review**; 12 auto-routed messages are a small sample (PRD evidence rule 3). The fraud-miss trigger has not been checked, because only this setup has been scored on field B, and no setting is to be tuned on it.
 - **Frozen test, run once on 11 Dec at `7925890`:** 0 of 240 fraud missed, 22 of 300 out-of-scope auto-routed, 1.6% misroutes, 83.1% auto-routed, Rs 2,560 per 1,000; passes all five terms (`results/final/baseline.json`). This is a report of the decision, not a reason to retune it: any later change to this setup is made after seeing the test and must say so.
+
+### DEC-015 Compare hidden depth and dropout, 11 December 2026
+
+Keep the existing data, embeddings, seed 42, Adam settings, and stopping rule
+from DEC-009 and DEC-012. Train each variant from scratch. First compare the
+96-unit reference, 96–48, and 96–48–24 at dropout 0.30. Then try 0.00, 0.15,
+and 0.45 on the reference and on the best deeper configuration, 96–48. Place
+dropout before the output layer in every run. Check the same 1,540 routing
+policies on the 2,100 validation IDs for every fit, keeping the account-lock guard.
+Rank by client cost among policies that pass all five terms with zero fraud
+misroutes and no more than four OOS auto-routes.
+
+| Hidden units | Dropout | Validation loss | Fraud misroutes | OOS auto-routes | Rs per 1,000 |
+|---|---:|---:|---:|---:|---:|
+| **96** | **0.30** | **0.5227** | **0** | **4** | **1,878.10** |
+| 96 | 0.00 | 0.5499 | 0 | 3 | 2,405.71 |
+| 96 | 0.15 | 0.5262 | 0 | 3 | 2,201.90 |
+| 96 | 0.45 | 0.5156 | 0 | 4 | 2,026.67 |
+| 96–48 | 0.30 | 0.6718 | 0 | 4 | 2,975.24 |
+| 96–48 | 0.00 | 0.7093 | 1 | 8 | 3,760.00 |
+| 96–48 | 0.15 | 0.6799 | 0 | 4 | 3,099.05 |
+| 96–48 | 0.45 | 0.6525 | 0 | 1 | 2,622.86 |
+| 96–48–24 | 0.30 | 0.8471 | 0 | 3 | 3,449.52 |
+
+The 96–48 run with zero dropout had no policy that met our tighter safety
+target. The table shows its cheapest policy that passed the client terms.
+The best two-layer run cost Rs 744.76 more than the reference and automated
+80.5% of validation messages versus 90.4%. Retain the reference. Its rerun
+reproduced the saved weights, policy, and all validation predictions.
+
+The [neural experiment record](../context/Neural/README.md) contains the nine
+runs, selected routing settings, and Field A results.
+
+The original 40-message Field B sample was scored after validation selection. The saved model misrouted
+2 of 5 fraud messages and auto-routed 0 of 5 OOS messages. It automated 14 of
+40 messages, with 5 misroutes among those 14. The client scorer reports Rs
+112,800 per 1,000 and four failed terms in `results/field/b_neural.json`.
+Field B remains evaluation evidence. Its labels did not select the model or
+threshold. These results do not support deployment.
+
+### DEC-016 Select the queue-and-intent ensemble, 11 December 2026
+
+- **Partition and reference.** Keep the project splits. The 8,103 training rows include 100 designated OOS examples. Use grouped inner validation for stopping, project validation for the policy, and Fields A and B for scoring. The grid costs Rs 2,045.71 per 1,000 on validation (`results/val/baseline.json`).
+- **Selection.** Keep one dual-head workflow with seed 42 and 43 weights in `models/neural.pt`. Use queue threshold 0.625, fraud review at 0.05, the account guard, and a 25% blend with `models/baseline.pkl`. On validation, OOS cutoffs 0.04 and 0.02 both auto-routed 10 OOS messages and cost Rs 1,897.14 and Rs 1,937.14 respectively. The 0.005 cutoff auto-routed five at Rs 1,939.05. Choose 0.01, with five OOS auto-routes, zero fraud misroutes, 1.65% misroutes among automated, 89.24% automation, and Rs 1,881.90 per 1,000 (`results/val/neural.json`).
+- **Field verification.** Field A costs Rs 5,755.56 with 0/90 fraud misroutes and fails automation and misroute rate. The 43-row Field B costs Rs 55,906.98 with 1/5 fraud misroutes and fails four terms (`results/field/a_neural.json`, `results/field/b_neural.json`). The ensemble is the neural demo and validation candidate. The official neural frozen-test run remains pending.
+- **Reproduce.** Run `python src/neural.py train` with the data and baseline from the branch containing `9855f60`. The training log and curve are under `results/val/neural/`.

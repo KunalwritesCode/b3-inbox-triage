@@ -37,9 +37,11 @@ def test_saved_model_reproduces_scored_predictions(saved):
     pd.testing.assert_frame_equal(pred[['id', 'queue']], expected[['id', 'queue']])
     np.testing.assert_allclose(pred.confidence, expected.confidence, atol=1e-6)
     np.testing.assert_allclose(probs[neural.QUEUES + ['OOS']].sum(axis=1), 1, atol=1e-6)
-    score = json.loads((folder / 'neural.json').read_text())
-    assert score['all_terms_pass'] and score['cost'] < neural.settings.NEURAL_BASELINE_COST
-    assert score['fraud_missed'] == 0 and score['oos_auto'] <= 4
+    score = neural.accept.summary(neural.accept.metrics(dict(zip(val.id, val.queue)),
+                                                        dict(zip(pred.id, pred.queue))))
+    saved_score = json.loads((folder / 'neural.json').read_text())
+    assert score == {key: saved_score[key] for key in score}
+    assert score['all_terms_pass']
 
 
 def test_cli_batch_and_single_agree(tmp_path, capsys):

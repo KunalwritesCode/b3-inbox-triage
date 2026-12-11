@@ -64,20 +64,23 @@ GRID_MODELS = "results/val/grid/models.csv"
 LEMMA_CACHE = "results/val/grid/cache_lemma.csv"
 OOS_TRAIN = "data/oos_train.csv"
 
-# Selected neural model (DEC-009 through DEC-011).
+# Selected neural ensemble (DEC-016).
 NEURAL_MODEL = 'models/neural.pt'
 NEURAL_RESULTS = 'results/val/neural'
 NEURAL = {
     'batch_size': 64, 'word_dim': 100, 'char_dim': 48, 'hidden': 96,
-    'dropout': 0.3, 'lr': 0.003, 'weight_decay': 0.00001,
-    'epochs': 45, 'patience': 5, 'min_delta': 0.001, 'max_tokens': 96,
+    'dropout': 0.30, 'word_dropout': 0.15, 'lr': 0.003, 'weight_decay': 0.0001,
+    'epochs': 28, 'patience': 5, 'min_delta': 0.001, 'max_tokens': 96,
 }
-NEURAL_BASELINE_COST = 2045.71
+NEURAL_SEEDS = (42, 43)
+NEURAL_QUEUE_LOSS = 0.55
+NEURAL_GRID_WEIGHT = 0.25
+NEURAL_SCHEDULE = {'factor': 0.5, 'patience': 2, 'threshold': 0.001,
+                   'threshold_mode': 'abs', 'min_lr': 0.00025}
 NEURAL_CHAR_LIMIT = 16000
 NEURAL_POLICY = {
-    'threshold': 0.65, 'fraud_rule': 'to_human', 'fraud_rule_p': 0.05,
+    'threshold': 0.625, 'fraud_rule': 'to_human', 'fraud_rule_p': 0.05,
     'oos_limit': 0.01, 'account_guard': True,
 }
-NEURAL_THRESHOLDS = [i / 40 for i in range(20, 40)]
 NEURAL_ACCOUNT = r'\baccounts?\b'
 NEURAL_LOCK = r'\b(?:freez\w*|lock\w*|block\w*|suspend\w*|restrict\w*|disabl\w*)\b'

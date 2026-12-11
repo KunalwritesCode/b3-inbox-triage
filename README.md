@@ -28,7 +28,7 @@ python src/field_b.py             # score field sample B with the saved model
 python src/final.py               # frozen-test predictions; score with client/accept.py test
 python src/predict.py --model models/neural.pt "my card was stolen"
 python src/predict.py --model models/neural.pt ""
-python src/neural.py charts        # regenerate neural loss and threshold charts
+python src/neural.py charts        # regenerate the neural loss curve
 ```
 
 Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` about 1 second, `keyword_router.py` under 1 second, `baseline.py` about 35 seconds (the DEC-014 setup, re-timed Fri 11 Dec), `sweep.py` and `chart.py` under 1 second each. Tests: `python -m pytest tests -q`.
@@ -54,47 +54,49 @@ The model gives a probability for each of 77 intents, and these are added up int
 
 ### Neural model
 
-With the saved neural model, `predict.py` turns words and character fragments into two pooled embedding vectors. A small PyTorch network predicts 77 banking intents and an out-of-scope class. The router sums the intent probabilities by queue and applies the saved thresholds and account-lock guard to decide between a queue and HUMAN. The client scorer checks saved predictions against labelled messages.
+The saved neural model averages two small PyTorch networks. Each predicts intents and queues from pooled word and character embeddings. Routing blends their scores with the existing TF-IDF checkpoint and applies the thresholds saved in the neural bundle.
 
 | Model on validation | Fraud misroutes | OOS auto-routes | Misroutes among automated | Automation | Rs per 1,000 | Client terms |
 |---|---:|---:|---:|---:|---:|---|
 | Keyword router | 64/160 | 2/100 | 22.46% | 74.86% | 70,693.33 | Fail |
 | Original TF-IDF baseline | 0/160 | 5/100 | 1.26% | 83.10% | 2,447.62 | Pass |
 | Grid-pick TF-IDF baseline | 0/160 | 4/100 | 1.32% | 86.76% | 2,045.71 | Pass |
-| Saved PyTorch model | 0/160 | 4/100 | 2.00% | 90.38% | 1,878.10 | Pass |
+| Saved neural ensemble | 0/160 | 5/100 | 1.65% | 89.24% | 1,881.90 | Pass |
 
-The saved neural model correctly predicted the specific intent for 88.0% of the 2,000 Banking77 validation messages. The routing results above include all 2,100 messages. Scores are in [results/val](results/val) and the grid pick is documented in [grid_run_1.md](context/baseline/grid_run_1.md).
+The routing results include all 2,100 validation messages. See the [neural scorer output](results/val/neural.json).
 
-This command trains the selected architecture on the committed splits and writes the predictions, scores, and charts using the policy in `src/settings.py`.
+This command trains the selected architecture on the committed splits and writes the predictions, scores, and loss curve using the policy in `src/settings.py`.
 
 ```bash
 python src/neural.py train
 ```
 
-The [model comparison](results/val/neural/comparison.csv) records four runs on the same validation set. The [decision log](docs/DECISIONS.md#dec-012-keep-one-neural-training-workflow-11-december-2026) describes the test plan and why the combined word and character model won.
+The [neural experiment record](context/Neural/README.md) contains the architecture comparisons, routing policies, and field results.
 
 ## Decisions that shaped the system
 
 | Decision | Alternatives eliminated, with numbers | Entry |
 |---|---|---|
 | Baseline: character 2 to 5 grams, C = 5, threshold 0.50, `to_human` 0.1 | Word 1 + character 2 to 5 grams: Rs 1,943 on validation but needs a second vectorizer. Word 1 to 2 + character 2 to 5, C = 80: Rs 1,659 but 16 of 90 fraud missed on field A. Balanced class weights: 9 to 13 of 90 fraud missed on field A | `docs/DECISIONS.md` DEC-014 |
-| Neural: threshold 0.65, `to_human` 0.05, OOS cutoff 0.01 | Word-only model: Rs 2,400, 10 of 100 out-of-scope. Character-only: Rs 2,543. Higher dropout: Rs 2,027. Chosen: Rs 1,878 | [DEC-009 through DEC-012](docs/DECISIONS.md) |
+| Neural ensemble with queue threshold 0.625, competing fraud review at 0.05 and OOS cutoff 0.01 | The earlier OOS cutoff of 0.04 automatically routed 10 of 100 OOS messages. The final cutoff reduced that to five. | [DEC-016](docs/DECISIONS.md#dec-016-select-the-queue-and-intent-ensemble-11-december-2026) |
 | The one change from the error sheet: not made yet | The 24 baseline validation misroutes are listed in `docs/ERROR_SHEET.csv`, still untagged | |
 
-**Stopping rule for the neural model:** stop after five epochs without a cumulative validation cross-entropy improvement of 0.001, or after 45 epochs. The selected run stopped at epoch 14 and restored epoch 9. See [the neural learning curves](results/val/neural).
+**Neural stopping rule.** Stop after five epochs without an inner-validation loss improvement of 0.001 or at 28 epochs. Both runs stopped at epoch 9. The full-training refits used four epochs for seed 42 and five for seed 43. See the [loss curve](results/val/neural/loss.png).
 
 ## Field samples
 
 | Sample | What it is | Result | Evidence |
 |---|---|---|---|
 | A | 360 banking and card messages written for another dataset | Both systems fail. Keyword router: 26 of 90 fraud missed, 11.5% misroutes, Rs 151,078 per 1,000. Baseline (DEC-014 setup): 3 of 90 fraud missed, 53.9% auto-routed, 6.7% misroutes, Rs 23,644 per 1,000; the first setting (DEC-007) missed 5 and cost Rs 35,911 | `results/field/a_keyword.json`, `results/field/a_baseline.json` |
-| B | 43 messages written by people outside the team, labelled twice (agreement 30 of 43, 70%; Cohen's kappa 0.64) | Baseline (DEC-014 setup) fails four of five terms: 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router fails the same four terms: 2 of 5 fraud missed, 0 of 5 out-of-scope, 7 of 19 misroutes (36.8%), 44.2% auto-routed, Rs 106,233. Neural score pending for this revision | `results/field/b_baseline.json`, `results/field/b_keyword.json` |
+| B | 43 messages written by people outside the team, labelled twice (agreement 30 of 43, 70%; Cohen's kappa 0.64) | Baseline (DEC-014 setup) fails four of five terms: 1 of 5 fraud missed, 0 of 5 out-of-scope auto-routed, 2 of 12 misroutes (16.7%), 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router fails the same four terms: 2 of 5 fraud missed, 0 of 5 out-of-scope, 7 of 19 misroutes (36.8%), 44.2% auto-routed, Rs 106,233. Neural ensemble: 1 of 5 fraud missed, 2 of 16 misroutes (12.5%), 37.2% automated, Rs 55,906.98 per 1,000 | `results/field/b_baseline.json`, `results/field/b_keyword.json`, `results/field/b_neural.json` |
 
 Field samples A and B both say the baseline's validation pass does not carry over to other people's wording. On B it hands 31 of 43 messages to a person, and its misroute rate among auto-routed messages is 16.7% against 1.32% on validation, more than double, so we do not claim the client's third claim (`docs/PRD.md`, evidence rule 3). B is small (12 auto-routed messages), so this is a warning rather than proof. B was scored once with the saved model and nothing was tuned on it.
 
 The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13.
 
-The saved neural model failed Field A with 9 of 90 fraud misroutes and 31 errors across 283 automated routes. The score is in [results/field/a_neural.json](results/field/a_neural.json).
+The neural ensemble passed the Field A fraud and cost terms and failed automation and misroute rate. It misrouted zero of 90 fraud messages and made 17 errors across 244 automated routes. See the [Field A scorer output](results/field/a_neural.json).
+
+Earlier neural Field B scores use the 40-message sample and are recorded in the [neural experiment record](context/Neural/README.md).
 
 ## Known limitations
 
@@ -102,11 +104,11 @@ The saved neural model failed Field A with 9 of 90 fraud misroutes and 31 errors
 - Every field A fraud miss is a "freeze my account" message; Banking77 has no such intent (`context/baseline/issues.md` C3).
 - On field sample B only 12 of 43 messages are auto-routed, and none of its 5 fraud messages reaches the FRAUD queue: 4 go to a person and 1 to CARDS.
 - Out-of-scope is measured on only 100 validation messages; 4 or 5 of 100 is weak evidence for the frozen test's 300.
-- One split and one seed, no error bars: setups within about Rs 100 per 1,000 of each other are tied.
+- The baseline uses one split and one seed. Its setups within about Rs 100 per 1,000 are effectively tied.
 - Field A was used to filter models in the grid (`src/grid.py`), so it is not an independent test of the grid's pick.
 - No Indian context in training: 0 of 8,003 messages mention UPI, KYC, rupees, NEFT or IMPS; Hinglish is absent (`docs/PRD.md`).
 - 19 training texts also appear in the frozen test, one with a conflicting label (`docs/DECISIONS.md` DEC-001).
-- No model meets the bank's fraud rate on field A (4 of 240, so 1 of 90): the baseline misses 3 of 90 (`docs/DECISIONS.md` DEC-014).
+- The grid baseline exceeds the bank's fraud rate on Field A: it misses 3 of 90, above the limit of 1 of 90 (`docs/DECISIONS.md` DEC-014).
 
 ## Team and roles
 
