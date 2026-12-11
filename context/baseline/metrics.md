@@ -7,7 +7,7 @@ Every metric used to judge the triage system, gathered for review:
 - what the **code actually checks**, in `src/sweep.py` and `src/grid.py`;
 - **everything else** we measure or are required to report.
 
-State as of Fri 11 Dec 2026. Numbers come from the files named next to them. Where the sources disagree, section 8 lists the conflicts, and `context/baseline/issues.md` has the fixes.
+State as of Fri 11 Dec 2026, including the PR #35 neural merge. Numbers come from the files named next to them. The current all-model comparison, including the selected neural ensemble and its Field A/B results, is in `context/final_metrics.md`; the detailed tables below retain the baseline study and its historical comparisons.
 
 ---
 
@@ -190,7 +190,7 @@ Both route validation at every combination of threshold and fraud rule, score ea
 | **Field A automation against validation** | T4 on field A compared with T4 on validation | `results/field/a_*.json`, `results/val/grid/models.csv` | **Client's claim 3:** "our customers write the same way as your data" | About 54% on field A against 83–87% on validation: **evidence against the claim** |
 | **Field B agreement** | Percent agreement and Cohen's kappa between `label_1` and `label_2` | `accept.py agree` | Requirement R6: the agreement figure goes in the README | 30 of 43 (70%), kappa 0.64 |
 | **Field B misroutes against validation** | Misroutes among auto-routed on B, divided by the same on validation | PRD rule E3 | Tests claim 3 on real writing | 16.7% (2 of 12) against 1.32%: 12.7 times, so **E3 is triggered** |
-| **Train and validation loss per epoch** | Cross-entropy for the neural model | `src/neural.py` on `feat/neural-model` (not merged into this branch) | Requirement R3, with a stopping rule written before training | Measured on the unmerged branch; see `context/final_metrics.md` section 4.3 |
+| **Train and validation loss per epoch** | Cross-entropy for the neural model | Merged `src/neural.py`; training log and curve under `results/val/neural/` | Requirement R3, with a stopping rule written before training | Measured for the selected ensemble; see DEC-016 and `context/Neural/README.md` |
 | **Frozen-test runs on record** | Lines in `results/test_runs.log` | `accept.py test` | Many runs, or runs before Thu 10 Dec, signal tuning on the test | 2 (one per system, 11 Dec) |
 | **Passing points per model** | How many of the 126 points pass all five terms | `n_pass` in `results/val/grid/models.csv` | Separates a robust model from one that passes at a single point | In `models.csv`; the DEC-014 baseline sweep: 43 of 98 |
 | **Margin to each limit** | Distance between a result and its limit | `context/baseline/grid_run_1.md` | A pass by a hair can be luck | Pick: fraud 0 against 2, out-of-scope 4 against 10, misroutes 1.3% against 3%, auto 86.8% against 70% |
@@ -213,6 +213,7 @@ On **validation** (2,100 messages):
 | Keyword router | **64** | 2 | **22.5%** | 74.9% | **Rs 70,693** | **Fail** (T1, T3, T5) | Fail |
 | First setting, DEC-007 (word 1–2, C = 10, 0.55, `to_fraud` 0.3) | 0 | 5 | 1.3% | 83.1% | Rs 2,448 | Pass | Pass |
 | **Baseline since DEC-014: the grid pick** (char 2–5, C = 5, 0.50, `to_human` 0.1) | 0 | 4 | 1.3% | 86.8% | Rs 2,046 | Pass | Pass |
+| **Neural ensemble, DEC-016** (two networks plus 25% TF-IDF blend; threshold 0.625) | 0 | 5 | 1.65% | 89.2% | Rs 1,881.90 | Pass | Pass |
 | Closest alternative (word 1 + char 2–5, C = 3) | 0 | 4 | 0.8% | 86.2% | Rs 1,943 | Pass | Pass |
 | Validation-cheapest (word 1–2 + char 2–5, C = 80) | 0 | **10** | 1.8% | 91.6% | Rs 1,659 | Pass, at the T2 limit | **Fail** (T2 above 8) |
 
@@ -223,6 +224,7 @@ On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 | Keyword router | **26** | 11.5% | 72.5% | Rs 151,078 | Fail (T1, T3, T5) | Fail | Fail |
 | First setting, DEC-007 | **5** | 9.0% | 46.1% | Rs 35,911 | **Fail** (T1, T3, T4, T5) | **Fail** | **Rejected** (passed the old ≤ 5) |
 | **Baseline since DEC-014: grid pick** | **3** | 6.7% | 53.9% | Rs 23,644 | **Fail** (T1, T3, T4, T5) | Pass | Pass |
+| Neural ensemble, DEC-016 | 0 | **6.97%** | **67.8%** | Rs 5,755.56 | **Fail** (T3, T4) | Pass | Pass |
 | Closest alternative | 3 | 5.9% | 52.2% | Rs 23,622 | Fail (all four) | Pass | Pass |
 | Validation-cheapest | **16** | 14.1% | 68.9% | Rs 96,511 | Fail (all four) | Fail | **Rejected** |
 
@@ -230,12 +232,13 @@ On **field sample A** (360 messages, 90 fraud, no out-of-scope):
 
 **Best any of the 94 grid models reaches on field A:** 2 fraud misses (bank limit 1), 5.9% misroutes (limit 3%), Rs 18,822 (limit Rs 12,000). 15 models reach 70% auto-routed, and every one of them misses 10 to 20 fraud messages.
 
-On **field sample B** (43 messages, 5 fraud, 5 out-of-scope), scored once with the saved DEC-014 model (`python src/field_b.py`, `results/field/b_baseline.json`). The neural model has not been scored on it.
+On **field sample B** (43 messages, 5 fraud, 5 out-of-scope), the saved DEC-014 model and the selected neural ensemble have both been scored (`results/field/b_baseline.json`, `results/field/b_neural.json`). The neural model was not part of the `v1-freeze` run.
 
 | System | T1 fraud (of 5) | T2 out-of-scope (of 5) | T3 misroutes | T4 auto-routed | T5 cost per 1,000 | Bank's terms |
 |---|---|---|---|---|---|---|
 | Keyword router | **2** | 0 | **36.8%** (7 of 19) | **44.2%** (19 of 43) | **Rs 106,233** | **Fail** (T1, T3, T4, T5) |
 | **Baseline since DEC-014** | **1** | 0 | **16.7%** (2 of 12) | **27.9%** (12 of 43) | **Rs 57,023** | **Fail** (T1, T3, T4, T5) |
+| Neural ensemble (DEC-016) | **1** | 0 | **12.5%** (2 of 16) | **37.2%** (16 of 43) | **Rs 55,906.98** | **Fail** (T1, T3, T4, T5) |
 
 The one fraud miss is Rs 46,512 of the Rs 57,023; without it the cost would be Rs 10,512. With 43 messages one error moves T5 by Rs 930 (misroute), Rs 279 (hand-over) or Rs 47,442 (a fraud message in a wrong queue, with its misroute).
 
@@ -246,7 +249,7 @@ On the **frozen test** (3,380 messages, 240 fraud, 300 out-of-scope), run once p
 | Keyword router | **84** | 9 | **22.6%** (547 of 2,418) | 71.5% (2,418) | **Rs 59,593** | **Fail** (T1, T3, T5) |
 | **Baseline since DEC-014** | **0** | 22 | 1.6% (45 of 2,809) | 83.1% (2,809) | Rs 2,560 | **Pass** |
 
-Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" because Git held old Windows line endings for `data/frozen_test.csv` in its cache; the file matched the committed bytes. The local `v1-freeze` tag points to `7925890`; remote publication could not be verified from this checkout. Source: `results/final/{keyword,baseline}.json`. The neural model has validation and field A results on `feat/neural-model`, but no field B or frozen-test result.
+Both runs were made on Fri 11 Dec at 11:41 IST at commit `7925890`. The log marks them "dirty" because Git held old Windows line endings for `data/frozen_test.csv` in its cache; the file matched the committed bytes. The local `v1-freeze` tag points to `7925890`; remote publication could not be verified from this checkout. Source: `results/final/{keyword,baseline}.json`. The neural ensemble was merged afterward and has validation and Field A/B results, but no frozen-test result.
 
 ### Confusion matrices
 

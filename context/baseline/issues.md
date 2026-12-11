@@ -1,6 +1,6 @@
 # Open issues
 
-Everything still to be addressed after the repo review (`private/repo_review_observations.md`, `private/repo_review_comments.md`) and the follow-up fixes of Wed 9 Dec 2026. Each item was checked against the files at that date. For each issue this page says **what is wrong**, **why it matters**, the **options** for fixing it, and a **recommendation**.
+Everything still to be addressed after the repo review (`private/repo_review_observations.md`, `private/repo_review_comments.md`) and the follow-up fixes of Wed 9 Dec 2026. Each item was checked against the files at that date. The detailed issue analyses and summary table below preserve that review-time snapshot; use the current-status section for today's state. For each issue this page says **what was wrong**, **why it mattered**, the **options** for fixing it, and a **recommendation**.
 
 **Already fixed, not listed below:**
 
@@ -12,7 +12,9 @@ Everything still to be addressed after the repo review (`private/repo_review_obs
 
 ## Current open issues, Fri 11 Dec 2026
 
-Checked against local `baseline_owner_rohit` at `3ae9bf5` and, as last fetched, `origin/feat/neural-model` at `b2c11d0`. This list supersedes the summary table below, which stays as the history. Pull request reviews on GitHub could not be checked from this machine. `origin/baseline_owner_rohit` matches the local branch, but `git ls-remote origin` failed with "Repository not found", so remote release-branch and tag publication could not be verified. Numbers keep their IDs, so closed ones are listed at the end.
+Checked against local `baseline_owner_rohit` at `f644460`, `origin/dev` at `13b11c8`, and `origin/baseline_owner_rohit` at `f644460`, after PRs #35 and #36 were merged. This list supersedes the summary table below, which stays as the earlier history. Pull request reviews on GitHub could not be checked from this machine. The local `v1-freeze` tag is verified at `7925890`; remote tag publication and the separate release-to-main state remain unverified. Numbers keep their IDs, so closed ones are listed at the end.
+
+Sections A–E below retain the issue-by-issue analysis from the earlier repository review. Treat any status there as a historical snapshot; the current state is summarized in this section.
 
 ### Do first
 
@@ -27,28 +29,24 @@ Checked against local `baseline_owner_rohit` at `3ae9bf5` and, as last fetched, 
 | # | Issue | Owner |
 |---|---|---|
 | N3 | DEC-014 is open for review: its field B misroute trigger is met | Baseline, Product |
-| N4 | The unmerged neural model is cheaper on validation (Rs 1,878 against Rs 2,046), which may meet another DEC-014 trigger. It has 2.0% misroutes against 1.32%, so "the same margins" is a judgement. It misses 9 of 90 fraud on field A, over the PRD's limit of 3 | Neural, Baseline |
+| N4 | DEC-016 selected the merged neural ensemble. It passes all validation terms at Rs 1,881.90 versus Rs 2,045.71 for DEC-014, with 0 fraud misses, 5 OOS auto-routes, 1.65% misroutes and 89.24% automation. Field A is 0/90 fraud misses but fails misroute and automation; Field B is 1/5 and fails four terms. No frozen-test result exists, so the release decision and comparison with DEC-014 remain open | Neural, Baseline |
 | N2 | The client's third claim cannot be made (PRD evidence rule 3). The README says so; the presentation must too | Product |
-| N1 | Field B fails. Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233 | Team |
+| N1 | Field B fails. Baseline: 1 of 5 fraud missed, 16.7% misroutes, 27.9% auto-routed, Rs 57,023 per 1,000. Keyword router: 2 of 5, 36.8%, 44.2%, Rs 106,233. Neural ensemble: 1 of 5, 12.5%, 37.2%, Rs 55,906.98; it also fails four terms | Team |
 | N5 | No system meets the bank's terms on field A. The baseline's fraud misses are "freeze my account" messages (C3) | Team |
 
-### Neural model
+### Neural model status
 
-| # | Issue | Owner |
-|---|---|---|
-| N8 | Not merged into `dev` (it merged without conflicts when last checked) | Neural |
-| N11 | No field B or frozen test result. Score field B on the 43-message file | Neural, Data |
-| N10 | No three-system comparison against the DEC-014 baseline on `dev` | Baseline, Neural |
+PR #35 merged `src/neural.py`, `models/neural.pt`, and the selected ensemble in DEC-016. Validation and both field samples are scored and summarized in `context/final_metrics.md`. The ensemble has no `v1-freeze` result because it merged after that run.
 
 ### Deliverables and process
 
 | # | Issue | Owner |
 |---|---|---|
-| N12 | `docs/ERROR_SHEET.csv` lists all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them. The one change is not made, and would now come after the frozen test, so report it that way. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
+| N12 | `docs/ERROR_SHEET.csv` lists all 24 baseline validation misroutes (there are not 30), untagged. `docs/NEURAL_ERROR_SHEET.csv` lists 30 neural validation misroutes, also awaiting review. No change was made before `v1-freeze`; any change now is post-freeze and needs validation and field scoring with before/after numbers | Baseline, Neural |
 | N16 | Decision entries have no named reviewer or pull request number | All |
-| N13 | README now records that video files/chapter times are absent and other members' AI use is not recorded; complete these when supplied | Product, all |
-| N15 | `docs/CONTRIBUTIONS.md` has four blocks but only Rohit's and Kunal's are partly detailed; `docs/FEEDBACK_LOG.md` has no feedback entries | All |
-| N17 | Only the Baseline Owner's session is recorded in `ai/` on this branch | All |
+| N13 | README records that video files/chapter times are absent and that two members' AI sessions are unrecorded; update when evidence is supplied | Product, all |
+| N15 | `docs/CONTRIBUTIONS.md` has four blocks, with Nitya's details still unrecorded; `docs/FEEDBACK_LOG.md` has no feedback entries | All |
+| N17 | Two sessions are recorded in `ai/` (baseline owner Claude Code and neural owner Codex); the other members' AI use is not recorded | All |
 | N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
 
 ### Code and environment
@@ -56,7 +54,7 @@ Checked against local `baseline_owner_rohit` at `3ae9bf5` and, as last fetched, 
 | # | Issue | Owner |
 |---|---|---|
 | N23 | C3 ("freeze my account") is open. C5: the stricter out-of-scope rule is still a decision | Baseline |
-| N24 | `git fetch` and push fail in the shell because it signs in as a different GitHub account; run `git credential-manager github login` as `rohitpandeyecon-del` | Baseline |
+| N24 | Remote access remains partially unverified: local tracking refs for the current branch exist, but `git ls-remote origin` last failed with "Repository not found"; confirm account access before publishing the release branch or tag | Baseline |
 
 ### Known limitations: report, do not fix
 
@@ -71,7 +69,10 @@ Checked against local `baseline_owner_rohit` at `3ae9bf5` and, as last fetched, 
 | # | What was closed |
 |---|---|
 | N6 | `.gitattributes` now keeps the line endings of `frozen_test.csv` |
-| N7 | Frozen test run once for the keyword router and the baseline (baseline passes all five terms); local tag `v1-freeze` at `7925890`. The neural run is under N11 |
+| N7 | Frozen test run once for the keyword router and the baseline (baseline passes all five terms); local tag `v1-freeze` at `7925890`. The neural ensemble merged after the run and has no frozen result |
+| N8 | Neural implementation merged into `dev` in PR #35 and into the current baseline branch in PR #36 |
+| N10 | Current README and `context/final_metrics.md` compare the keyword router, DEC-014 baseline and neural ensemble on validation and field samples |
+| N11 | Neural ensemble scored on the 43-message field B file; its frozen-test result remains absent at `v1-freeze` |
 | N20 | Baseline results re-stamped `0516186`, values unchanged |
 | N21 | PRD risk row, `context.md`, `grid_run_1.md` and the neural rows of `final_metrics.md` updated |
 | C4 | Variant table marked exploratory; cite the grid |

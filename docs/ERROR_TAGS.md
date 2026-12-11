@@ -1,6 +1,6 @@
 # Cause tags for the error sheet
 
-Requirement R5 asks for 30 validation misroutes to be read, tagged, and used to make one change. The current error sheet has 24 baseline validation misroutes, all untagged; there are only 24 to review. No change was made before the `v1-freeze` run. Use the tags below to keep the review consistent. Give each row one main tag; put a second cause in the note column. Any later change must be evaluated on validation and field samples and reported as post-freeze work.
+Requirement R5 asks for 30 validation misroutes to be read, tagged, and used to make one change. The baseline error sheet has 24 validation misroutes, all untagged; there are only 24 baseline errors to review. A separate neural sheet has 30 validation misroutes. Neither sheet was tagged before the `v1-freeze` run and no change was made from them. Use the tags below to keep reviews consistent. Give each row one main tag; put a second cause in the note column. Any later change must be evaluated on validation and field samples and reported as post-freeze work.
 
 | Tag | Use it when |
 |---|---|

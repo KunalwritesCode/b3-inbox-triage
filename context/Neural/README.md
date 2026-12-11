@@ -1,5 +1,7 @@
 # Neural model experiments
 
+**Current status, 11 Dec 2026:** this file records earlier neural experiments and field follow-ups; the initial checkpoint described below was superseded. PR #35 merged the selected two-seed queue-and-intent ensemble (DEC-016), which uses a 25% blend with the TF-IDF baseline and costs Rs 1,881.90 per 1,000 on validation. The current ensemble scores 0/90 fraud misses on field A (but fails misroute and automation terms) and 1/5 on the 43-message field B sample (fails four terms). It was not scored at `v1-freeze`. Current result JSONs are `results/val/neural.json`, `results/field/a_neural.json`, and `results/field/b_neural.json`; the intermediate 40-message field B results below are historical.
+
 The original checkpoint in this experiment record uses a 100-dimensional mean word embedding and a 48-dimensional weighted character embedding. It beat the grid baseline on validation at ₹1,878.10 versus ₹2,045.71 per 1,000 messages. It failed Field A with 9/90 fraud misroutes and Field B with 2/5. The tables record the architecture trials and policy replays that led to this checkpoint and the follow-ups.
 
 [Jump to the isolated field follow-up](#isolated-field-follow-up).

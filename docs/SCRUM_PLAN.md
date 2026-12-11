@@ -4,9 +4,9 @@ A starting plan, rough on purpose. Adjust the tasks, keep the gates. Durations a
 
 ## Status as of Fri 11 Dec 2026
 
-This plan's past-gate checklists describe the original requirements; they are not a current completion record. The baseline and keyword router have validation, field A/B, and frozen-test results. The local `v1-freeze` tag points to `7925890`; only those two systems were scored on the frozen test. The neural model is on an unmerged branch and has no field B or frozen-test result. `src/predict.py` exists. The 24-row error sheet is untagged and no change was made before the freeze. `video/main.mp4` is absent, contributions are incomplete, and the remote release branch/tag status is unverified. See `context/baseline/issues.md` and `context/final_metrics.md` for evidence and open issues.
+This plan's past-gate checklists describe the original requirements; they are not a current completion record. The keyword router and baseline have validation, field A/B, and frozen-test results. The selected neural ensemble was merged in PR #35 and has validation and field A/B scores. The local `v1-freeze` tag points to `7925890`; only the keyword router and baseline were scored on the frozen test. `src/predict.py` exists. The 24-row error sheet is untagged and no change was made before the freeze. `video/main.mp4` is absent, contributions are incomplete, and the remote release branch/tag status is unverified. See `context/baseline/issues.md` and `context/final_metrics.md` for evidence and open items.
 
-Role short names used below: **DE** Data and Evaluation Owner, **BO** Baseline and Operating-Point Owner, **NM** Neural Model Owner, **PF** Product and Field Owner. A team of three spreads PF's tasks as the brief's team-of-three table says.
+Role short names used below: **DE** Data and Evaluation Owner, **BO** Baseline and Operating-Point Owner, **NM** Neural Model Owner, **PF** Product and Field Owner. The repository lists four owners; the historical task checklists below preserve the original work plan.
 
 ## The daily stand-up (10 minutes, every day including the improvement week)
 

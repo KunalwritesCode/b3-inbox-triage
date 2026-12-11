@@ -1,6 +1,6 @@
 # Source code in the current checkout
 
-This inventory describes `baseline_owner_rohit` as of 11 Dec 2026. The neural implementation is on `feat/neural-model` and is not merged here. The root README has the runnable commands and current verdicts.
+This inventory describes the merged `baseline_owner_rohit` checkout at `f644460` on 11 Dec 2026. PR #35 added the neural implementation; the root README has runnable commands and current verdicts.
 
 | Module | Current purpose |
 |---|---|
@@ -16,6 +16,6 @@ This inventory describes `baseline_owner_rohit` as of 11 Dec 2026. The neural im
 | `field_b.py` | Score field sample B with the saved baseline; does not retrain |
 | `final.py` | Write frozen-test predictions; `client/accept.py test` records an official run |
 | `train_metrics.py` | Write training-set metrics for the keyword router and baseline |
-| `neural.py` | Not present on this branch; implementation and results remain on `feat/neural-model` |
+| `neural.py` | Train, score and chart the selected two-seed neural ensemble; routing blends its scores with the saved TF-IDF model |
 
-All reported acceptance numbers come from `client/accept.py`. `src/settings.py` holds settings that affect the baseline result. Use the root README for setup and execution commands.
+All reported acceptance numbers come from `client/accept.py`. `src/settings.py` holds settings for the baseline and neural operating points. The neural result JSONs are stamped `9855f60`; it has validation and field A/B results but no frozen-test result. Use the root README for setup and execution commands.

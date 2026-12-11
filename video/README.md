@@ -19,14 +19,12 @@ Every member has a chapter and explains their own part: what they built, one dec
 
 | Chapter | Content | Rough length |
 |---|---|---|
-| 1 | The client's problem in its money: the five terms and what a fraud message in a wrong queue costs | 1 min |
-| 2 | Data, split and the leak check | 1 to 2 min |
-| 3 | Keyword router and baseline, and how the operating point was chosen | 1 to 2 min |
-| 4 | The neural model, its loss curve and stopping rule, and how it compares at its own threshold | 1 to 2 min |
-| 5 | Field samples A and B, the labellers' agreement, and what the samples say about the client's third claim | 1 to 2 min |
-| 6 | Where you stand against the terms on validation, what the misroutes read so far suggest, and the change you plan for Thursday | 1 min |
+| 1 | Client problem, costs, five terms, and whether the field evidence supports the client's claims | 2 min |
+| 2 | Data sources, split, leak check, field labels and frozen-test discipline | 2 min |
+| 3 | Keyword router, DEC-014 TF-IDF baseline and why the operating point was chosen | 2 to 3 min |
+| 4 | Selected neural ensemble, loss curve, stopping rule, validation and field results, limitations and current recommendation | 2 to 3 min |
 
-Assign chapters to members to match their roles; a team of three merges two chapters. Each member can record their own chapter as soon as their part is merged, and one member joins the chapters into one file.
+Assign one chapter to each of the four listed members, matched to their roles. Each member can record their chapter as soon as their part is merged, then one member joins the chapters into one file.
 
 ## The top-up video
 

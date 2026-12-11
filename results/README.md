@@ -2,7 +2,7 @@
 
 Every number you report comes from a file in this folder, written by `client/accept.py`. Never edit these files by hand; your git history shows every change.
 
-Current freeze record, 11 Dec 2026: `keyword` and `baseline` each have one frozen-test result at commit `7925890`, and the local `v1-freeze` tag points there. The unmerged neural model has no frozen-test result. The log marks both recorded runs dirty because of cached line endings; the frozen-test file matched the committed bytes. Remote tag publication could not be verified from this checkout.
+Current freeze record, 11 Dec 2026: `keyword` and `baseline` each have one frozen-test result at commit `7925890`, and the local `v1-freeze` tag points there. The neural ensemble was merged afterward and has validation and field A/B results, but no frozen-test result. The log marks both recorded runs dirty because of cached line endings; the frozen-test file matched the committed bytes. Remote tag publication could not be verified from this checkout.
 
 Two kinds of file here are written by project scripts instead: the operating-point sweep (`val/baseline_sweep.csv`, by `src/sweep.py`) and the grid (`val/grid/models.csv` and `points.csv`, by `src/grid.py`). Both import the client's `metrics()` from `client/accept.py` unchanged, and the grid's pass or fail agrees with the client's `verdicts()` on all 11,844 points.
 

@@ -16,13 +16,13 @@
 3. **Commit your split at Stage 1** (Mon 7 Dec, 23:59 IST) and do not change it after the Stage 2 gate (Tue 8 Dec, 23:59 IST). Requirement R1 checks this from your history.
 4. **Do not edit the built files.** If `client/build_data.py` reports a mismatch, rebuild; if it still fails, tell your TA.
 
-Current frozen-test status, 11 Dec 2026: the keyword router and baseline each have one recorded run at commit `7925890`; the local `v1-freeze` tag points to that commit. The neural model has no frozen-test run. Remote tag publication could not be verified from this checkout.
+Current frozen-test status, 11 Dec 2026: the keyword router and baseline each have one recorded run at commit `7925890`; the local `v1-freeze` tag points to that commit. The neural ensemble was merged and scored on validation and field samples A and B afterward, but has no frozen-test run. Remote tag publication could not be verified from this checkout.
 
 ## Field sample B
 
 Field sample B tests the client's third claim with real people's writing. It is never used for training.
 
-- **Size:** the collection target was 40 messages (30 for a team of three); the committed `data/field_b.csv` has 43 messages.
+- **Size:** the collection target was 40 messages; the committed `data/field_b.csv` has 43 messages.
 - **Who writes them:** people outside your team, such as family, friends or people in other cohorts. Ask each person to write the message they would send their bank's support about a real kind of problem. Indian context is welcome: UPI, rupees, KYC, Hinglish.
 - **Privacy:** remove names, phone numbers, account or card numbers and any other personal detail before a message enters the file. Ask writers to invent details.
 - **Labelling:** two members label every message independently against `client/queues.md`, without seeing each other's labels. Labels are one of the seven queues or OUT_OF_SCOPE.

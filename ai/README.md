@@ -2,7 +2,7 @@
 
 AI use is open in this build. This folder shows how you used it. Keep every chat that shaped a decision or produced code you merged.
 
-Current contents: one session, by the Baseline and Operating-Point Owner, dated 11 Dec 2026. Other members' sessions are not recorded in this checkout.
+Current contents: two sessions dated 11 Dec 2026: the Baseline and Operating-Point Owner's Claude Code session and the Neural Model Owner's Codex session. Other members' sessions are not recorded in this checkout.
 
 ## One file per chat
 

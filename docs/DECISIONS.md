@@ -25,7 +25,7 @@ Rules:
 | DEC-015 | 11 Dec 2026 | Compare hidden depth and dropout | Neural Model Owner | Pending |
 | DEC-016 | 11 Dec 2026 | Select the queue-and-intent ensemble | Neural Model Owner | Pending |
 
-Current review status, 11 Dec: DEC-014 remains open for teammate review. Its field B trigger has been met: 2 of 12 auto-routed messages are misrouted (16.7%) against 1.32% on validation. No follow-up decision is recorded yet; see `context/baseline/issues.md` N3.
+Current review status, 11 Dec: DEC-014 remains open for teammate review. Its field B trigger has been met: 2 of 12 auto-routed messages are misrouted (16.7%) against 1.32% on validation. DEC-016 now records the merged ensemble's lower validation cost and field A/B results; the team has not recorded a follow-up decision replacing or revising DEC-014. See `context/baseline/issues.md` N3 and `context/final_metrics.md`.
 
 Numbering: DEC-002 to DEC-006 were never used. DEC-009 to DEC-012 record the current neural rebuild. DEC-013 remains reserved from the earlier neural work in pull request #19.
 

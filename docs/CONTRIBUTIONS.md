@@ -1,6 +1,6 @@
 # Who did what
 
-As of 11 Dec 2026, Rohit and Kunal have partial contribution records; Nitya's and Mohit's activity details, reviewer records, and all video chapter times are not recorded in this checkout. `context/baseline/issues.md` tracks the remaining gaps. "Not recorded" means the repository does not establish the detail; it is not a claim that the work was not done.
+As of 11 Dec 2026, Rohit, Mohit and Kunal have partial contribution records; Nitya's activity details, reviewer records, and all video chapter times are not recorded in this checkout. `context/baseline/issues.md` tracks the remaining gaps. "Not recorded" means the repository does not establish the detail; it is not a claim that the work was not done.
 
 Marks are individual. Each member's marks rest on that member's own commits, reviews, answers and chapter in the main video. A member whose contribution is thin can score lower than the team. This file is the map that points to that evidence; the evidence itself is the git history.
 
@@ -21,7 +21,7 @@ Marks are individual. Each member's marks rest on that member's own commits, rev
 | Neural Model Owner | `src/neural.py`, the loss log and curve | The stopping rule and the model choice |
 | Product and Field Owner | `src/predict.py`, field sample B scoring, the cost chart, `docs/PRD.md` | Whether to ship, in the client's money |
 
-Team of three: there is no Product and Field Owner. The PRD goes to the Data Owner, `src/predict.py` to the Baseline Owner and the cost chart to the Neural Owner, and all three gather field sample B, which has 30 messages.
+The team has four listed owners. Field sample B's original collection target was 40 messages; the committed file contains 43. Individual review and chapter details remain unrecorded where noted below.
 
 ## Members
 
@@ -56,11 +56,11 @@ There is one block per member. Each member should complete their own missing det
 | Field | Entry |
 |---|---|
 | Role | Neural Model Owner |
-| Files I own | Neural model, loss log and curve (implementation is on unmerged `feat/neural-model`) |
-| Pull requests I authored | PR #19 (`feat/neural-model`) |
+| Files I own | `src/neural.py`, `models/neural.pt`, neural training log, loss curve, and experiment record |
+| Pull requests I authored | PR #19 (initial neural work); PR #35 (merged neural implementation) |
 | Pull requests I reviewed | Not recorded in this checkout |
-| Decisions I own | Neural model and stopping rule; DEC-009 to DEC-013 on the neural branch |
-| The one number I will defend, and its file | Rs 1,878 per 1,000 on validation, `results/val/neural.json` on the branch; comparison against DEC-014 remains open |
+| Decisions I own | Neural model and stopping rule; DEC-009 to DEC-016 |
+| The one number I will defend, and its file | Rs 1,881.90 per 1,000 on validation for the selected ensemble, `results/val/neural.json` (stamp `9855f60`) |
 | My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |
 
 ### Kunal Pidiha (KunalwritesCode)
