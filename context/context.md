@@ -12,7 +12,7 @@ How it was checked: every number marked **verified** was rerun from a clean copy
 
 ## 1. Summary
 
-- **The baseline is strong and reproducible.** The keyword router, TF-IDF plus logistic regression, the threshold sweep, the chart and a 94-model grid all rerun and give the committed results. 198 tests pass.
+- **The baseline is strong and reproducible.** The keyword router, TF-IDF plus logistic regression, the threshold sweep, the chart and a 94-model grid all rerun and give the committed results. 225 tests pass.
 - **The baseline decision is still open.** The code ships the original setting (Rs 2,448 per 1,000). The docs recommend a cheaper one (Rs 2,046 or Rs 1,943). DEC-007 is still a draft.
 - **The system fails on other people's wording.** On validation the baseline passes all five client terms. On field sample A it fails four of five: 46% auto-routed, 9.0% misroutes, 5 of 90 fraud missed, Rs 35,911 per 1,000.
 - **There is no neural model.** No `src/neural.py`, no checkpoint and no loss log exist, so the three-system comparison cannot be built yet.
@@ -104,7 +104,7 @@ He is the only member who has delivered every Stage 1 and Stage 2 item his role 
 | `python src/baseline.py` (about 9 s) | Predictions identical byte for byte. Probabilities differ by at most 1.8e-10. Intent accuracy 88.2%. |
 | `python src/sweep.py` | `baseline_sweep.csv` identical. The current setting gives 83.1% auto-routed, 1.26% misroutes, 0 of 160 fraud missed, 5 of 100 out-of-scope auto-routed, Rs 2,447.62. |
 | `python src/chart.py` | Rewrites `results/val/tradeoff.png` with one command (demo step D5 works). |
-| `pytest tests` | 198 passed in 45 s |
+| `pytest tests` | 225 passed in 47 s |
 | `--preset grid_pick` | Validation Rs 2,045.71, 24 of 1,822 misrouted, 4 of 100 out-of-scope. Field A Rs 23,644, 3 of 90 fraud missed. Matches his docs. |
 | `--preset grid_alt` | Validation Rs 1,942.86, 15 of 1,810 misrouted, 4 of 100 out-of-scope. Field A Rs 23,622, 3 of 90 fraud missed. Matches his docs. |
 

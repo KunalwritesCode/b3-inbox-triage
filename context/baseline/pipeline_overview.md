@@ -549,7 +549,7 @@ flowchart LR
 | **Field A fraud (of 90)** | 5 | **3** | 3 | **16** · rejected |
 | Field A auto / cost | 46.1% / Rs 35,911 | 53.9% / Rs 23,644 | 52.2% / Rs 23,622 | 68.9% / Rs 96,511 |
 
-**Field A is not an independent test of the pick.** It rejected 71 of 94 models and filtered the stage 2 seeds, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+**Field A is not an independent test of the pick.** It rejected 71 of 94 models at run 1's limit of 5 (87 of 94 at the DEC-014 limit of 3) and filtered the stage 2 seeds, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ---
 
@@ -644,7 +644,7 @@ From `issues.md`, in the suggested order.
 flowchart TD
     A1["A1. One field A fraud limit<br/>bank 1 · PRD 2 · grid 5"] --> A2["A2. Pick vs closest alternative"]
     A2 --> A3["A3. Supersede draft DEC-007<br/>new entry from baseline_grid §9.8"]
-    A2 --> C1["C1. Switch settings.py and rerun<br/>(code done, 198 tests pass)"]
+    A2 --> C1["C1. Switch settings.py and rerun<br/>(code done, 225 tests pass)"]
     A3 --> DOC["B1–B9. One documentation pass<br/>PRD, DEC-008, stale counts and commits"]
     C1 --> D2["D2. src/predict.py<br/>with C2 confidence fix"]
     C3["C3. Freeze-account gap<br/>change request + guard to HUMAN"] --> D2
