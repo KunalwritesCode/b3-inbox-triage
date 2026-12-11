@@ -1,5 +1,7 @@
 # Team review: where Build 3 stands (Thu 10 Dec 2026)
 
+> **Historical snapshot.** Written on 10 Dec and kept as written. Much of it has changed since: DEC-014 is the baseline, field B is scored and the keyword router and baseline have been run on the frozen test. For the current state see `context/baseline/issues.md` and `context/final_metrics.md`.
+
 Reviewer: Kunal Pidiha (Product and Field Owner). Reviewed: branch `dev` at `c728c37`, all 16 pull requests, `Build_3_Milestone_Tracker.xlsx`.
 
 **Update, 10 Dec evening:** §7 answers Rohit's question about where `context/baseline/issues.md` has been addressed. It checks every issue against `dev` at `c4852a4` and the open neural PR #19.

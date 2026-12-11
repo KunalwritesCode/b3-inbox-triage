@@ -28,8 +28,8 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 
 | # | Issue | Owner |
 |---|---|---|
-| N6 | `frozen_test.csv` line endings: fixed in this checkout on 11 Dec; other Windows checkouts will still convert it, so add a `.gitattributes` rule | Data |
-| N7 | Frozen test run for keyword and baseline on 11 Dec (baseline passes all five terms). Still open: no `v1-freeze` tag, no neural run, and the error-sheet change was not made first | Data |
+| N6 | Done 11 Dec: `.gitattributes` keeps `frozen_test.csv` line endings | Data |
+| N7 | Frozen test run for keyword and baseline on 11 Dec; local tag `v1-freeze` at `7925890`, not pushed. No neural run, and the error-sheet change was not made first | Data |
 | N8 | The neural model is not merged into `dev`. It merges without conflicts | Neural |
 | N9 | `main` holds no code or results, so no gate counts yet | Team |
 | N10 | No three-system comparison table against the DEC-014 baseline on `dev` | Baseline, Neural |
@@ -39,12 +39,12 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 | # | Issue | Owner |
 |---|---|---|
 | N11 | Neural model has no field B result, and its branch last held the 40-message file; score it on the 43-message one | Neural |
-| N12 | `docs/ERROR_SHEET.csv` is a header only on `dev` (30 rows on the neural branch). The one change from the errors is not recorded | Baseline, Neural |
+| N12 | `docs/ERROR_SHEET.csv` holds all 24 baseline validation misroutes (there are not 30), untagged. Two reviewers must tag them; the one change is not made. The neural branch has its own 30-row sheet, so the merge needs a choice | Baseline, Neural |
 | N13 | README: product name, summary, frozen-test verdict table, architecture, decisions, AI use and video chapters are still blank | Product, all |
 | N14 | No `video/main.mp4` | Data, all |
 | N15 | `docs/CONTRIBUTIONS.md` still has its TEMPLATE line and unfilled blocks; so do `docs/SCRUM_PLAN.md` and `docs/FEEDBACK_LOG.md` (TEMPLATE line) | All |
 | N16 | Decision entries have no named reviewer or pull request number | All |
-| N17 | No saved AI chats in `ai/` on `dev` | All |
+| N17 | Partly done: Baseline Owner's session recorded in `ai/`; others to add theirs | All |
 
 ### Code, data and documents
 
@@ -52,11 +52,11 @@ Checked against `baseline_owner_rohit` at `0b4cf57` and `origin/feat/neural-mode
 |---|---|---|
 | N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
 | N19 | Field B is small (5 fraud, 12 auto-routed by the baseline), so its rates are weak evidence | Known limitation |
-| N20 | `results/val/baseline.json` and `results/field/a_baseline.json` are stamped `7b03258`, older than the DEC-014 code. Rerun `src/baseline.py` | Baseline |
-| N21 | Stale text: `docs/PRD.md` risk row ("0 of 40 collected"), `context/context.md` (dated 10 Dec), `context/baseline/grid_run_1.md` ("field_b.csv is still empty"), `context/final_metrics.md` (neural rows show PR #19's earlier models) | Product, Baseline |
+| N20 | Done 11 Dec: baseline results re-stamped `0516186`, values unchanged | Baseline |
+| N21 | Done 11 Dec: PRD risk row, `context.md`, `grid_run_1.md` and the neural rows of `final_metrics.md` updated | Product, Baseline |
 | N22 | 19 training texts also appear in the frozen test (DEC-001) | Known limitation |
-| N23 | C3 ("freeze my account"), C4 (variant comparison script) and C5 (grid trimming, stricter out-of-scope rule) are still open | Baseline |
-| N24 | `git fetch` fails from this machine's shell ("Repository not found") | Baseline |
+| N23 | C4 closed (variant table marked exploratory; cite the grid). C5: duplicate runs now skipped; the stricter out-of-scope rule is still a decision. C3 open | Baseline |
+| N24 | `git fetch` fails in the shell because it signs in as a different GitHub account; run `git credential-manager github login` as `rohitpandeyecon-del` | Baseline |
 
 ---
 

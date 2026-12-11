@@ -14,7 +14,7 @@ As of Fri 11 Dec 2026, branch `baseline_owner_rohit`. Every number below is copi
 | `results/final/*` | `python src/final.py`, scored by `client/accept.py test` | `7925890`, marked "dirty" (line-ending cache only) |
 | `results/val/baseline_sweep.csv` | `python src/sweep.py`, using the client's `metrics()` | None (no stamp field) |
 | `results/val/grid/models.csv` | `python src/grid.py`, using the client's `metrics()` | None; committed at `2c8da9c`, refitted at `3e7882c` |
-| Neural: `results/val/neural/*`, `results/neural/*` | `src/neural.py` on branch `feat/neural-model` (pull request #19, **not merged**) | `3819914` |
+| Neural: `results/val/neural.json`, `results/val/neural/*`, `results/field/a_neural.json` | `src/neural.py` on `feat/neural-model` at `b2c11d0` (**not merged**) | `197a340` |
 | First setting (DEC-007) | `results/val/baseline.json`, `results/field/a_baseline.json` **as committed at `7b03258`** | `bd643c3` |
 
 ---
@@ -81,17 +81,17 @@ Queue mix:
 | | Field A | **5 of 90** | — | **15 of 166 (9.0%)** | **46.1%** | 194 | **Rs 35,911** | Fail (T1, T3, T4, T5) | `results/field/a_baseline.json` at `7b03258` |
 | Closest alternative (word 1-grams + char 2–5-grams, C = 3, 0.55, `to_human` 0.2) | Validation | 0 of 160 | 4 of 100 | 0.83% | 86.2% | — | Rs 1,943 | Pass | `results/val/grid/models.csv` |
 | | Field A | **3 of 90** | — | **5.9%** | **52.2%** | — | **Rs 23,622** | Fail (all four) | same |
-| Neural `mean_oos` (mean of word embeddings plus an out-of-scope class, threshold 0.95, no fraud rule), PR #19 | Validation | 0 of 160 | 6 of 100 | 12 of 1,532 (0.78%) | 73.0% | 568 | Rs 3,474 | Pass | `results/val/neural/mean_oos/score.json` (branch) |
-| Neural `mean` (no out-of-scope class, threshold 0.95), PR #19 | Validation | 1 of 160 | 10 of 100 (at the limit) | 16 of 1,590 (1.01%) | 75.7% | 510 | Rs 4,171 | Pass | `results/val/neural/mean/score.json` (branch) |
+| Neural, selected model (word and character, with an out-of-scope class, threshold 0.65, `to_human` 0.05, account guard), not merged | Validation | 0 of 160 | 4 of 100 | 38 of 1,898 (2.0%) | 90.4% | 202 | Rs 1,878 | Pass | `results/val/neural.json` (branch) |
+| | Field A | **9 of 90** | — | **31 of 283 (11.0%)** | 78.6% | 77 | **Rs 56,011** | Fail (T1, T3, T5) | `results/field/a_neural.json` (branch) |
 
 **Against the PRD's targets on validation:**
-- **Pass:** the DEC-014 baseline, the first setting, the closest alternative and neural `mean_oos` (72.95% auto-routed against a target of 72.5%).
-- **Fail:** neural `mean` (10 out-of-scope messages against a target of 8) and the keyword router.
+- **Pass:** the DEC-014 baseline, the first setting, the closest alternative and the selected neural model.
+- **Fail:** the keyword router.
 
 **What the table says:**
 
 - **On the frozen test, the one that counts, the baseline passes all five terms** and the keyword router fails three. The baseline costs Rs 2,560 per 1,000 against Rs 2,046 on validation, and auto-routes 22 of 300 out-of-scope messages (7.3%, against 4% on validation).
-- **On validation the DEC-014 baseline is the cheapest system that has been scored and reviewed.** It costs Rs 2,046 per 1,000, against Rs 3,474 for the best neural model and Rs 70,693 for the bank's keyword router.
+- **On validation the unmerged neural model is cheaper than the DEC-014 baseline** (Rs 1,878 against Rs 2,046), but on field A it misses 9 of 90 fraud messages against 3. Its account guard was informed by field A.
 - **Nothing passes on field A.** Every system fails at least the fraud, misroute and cost terms. All 3 of the baseline's fraud misses are CLINC150 `freeze_account` messages: "i want my account locked out" → ACCOUNT, "block my american saving bank for now" → CARDS, "i need to put a stop on my bank account" → TRANSFERS (`results/field/a_baseline.csv`).
 - **Field B (people outside the team):** the baseline hands 31 of 43 messages to a person and misroutes 2 of the 12 it routes. Its one fraud miss (B40, sent to CARDS) is Rs 46,512 of the Rs 57,023. The misroute rate is 12.7 times validation's, so PRD evidence rule 3 applies: the client's third claim is not supported.
 - **Training against validation:**
@@ -135,6 +135,8 @@ Four setups compared:
 The mean training accuracy rises with C, from 98.8% at C = 3 to 99.95% at C = 80, while validation stays between 89.4% and 89.8%. A higher C fits the training data more closely and does not help on held-out messages.
 
 ### 4.3 Neural models (PR #19, not merged)
+
+**Superseded:** these are the earlier mean-embedding models. The branch now selects a different model (section 3).
 
 Sources: `results/neural/{mean,mean_oos}/run.json` and `loss.csv` on `feat/neural-model`.
 
@@ -364,9 +366,8 @@ Source: `results/field/b_keyword_confusion.csv`.
 | Metric | Why not | When |
 |---|---|---|
 | Neural model on the frozen test | `feat/neural-model` is not merged | Stage 4 |
-| Neural model on field B | `feat/neural-model` is not merged and has no field B result | After it merges |
-| Neural models on field A | PR #19 writes field A results only in its archive folders | After #19 merges |
-| Neural against the DEC-014 baseline | PR #19 compares against the first setting (Rs 2,448), not Rs 2,046 | After #19 merges |
+| Neural model on field B | No result committed on the branch | After it merges |
+| Three-system comparison on `dev` | The neural branch is not merged | After it merges |
 | Error bars | One split and one seed. Setups within about Rs 100 per 1,000 of each other are tied, and 4 of 100 out-of-scope on validation is consistent with about 5 to 30 of 300 on the frozen test | — |
 
 ## 9. Reproduce

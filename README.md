@@ -1,6 +1,6 @@
-# <Product name>: support inbox triage for an Indian digital bank
+# TRIAGE: support inbox triage for an Indian digital bank
 
-<One paragraph, three sentences at most. Who uses this, what it decides for every message, and what it saves the bank, in the client's money. Write it last, when you have the numbers.>
+TRIAGE reads each message sent to the bank's support team and either routes it to one of seven queues or hands it to a person. It is for the bank's support operations team, which today reads every message at Rs 12,000 per 1,000. On the frozen test the TF-IDF baseline brought that to Rs 2,560 per 1,000, a saving of Rs 9,440, and passed all five of the bank's terms (`results/final/baseline.json`).
 
 Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineering. The client and every business figure are invented for teaching. Freshworks and Freshdesk are named to make the scenario concrete; Freshworks did not supply this project or its data.
 
@@ -14,7 +14,7 @@ Frozen-test runs at commit `7925890`, written by `client/accept.py test` (`resul
 | TF-IDF plus logistic regression | 0 | 22 | 1.6% | 83.1% | Rs 2,560 | **Pass** (all five) |
 | PyTorch model | | | | | | |
 
-<One sentence: which system you recommend the bank ships, and the single number that decides it.>
+Of the two systems run on the frozen test we recommend the TF-IDF baseline over the keyword router, decided by fraud: it sent 0 of 240 fraud messages to a wrong queue against the router's 84. This comes with a warning: it fails on both field samples, so it is not yet shown to work on your customers' own wording.
 
 ## How to run it
 
@@ -32,17 +32,32 @@ Measured on a laptop on Thu 10 Dec, not yet on a 2-core Codespace: `predict.py` 
 
 ## Architecture
 
-<Replace this paragraph with your own diagram, as an image in `docs/` or a Mermaid block: every component from an incoming message to a queue or a person, the saved models, the settings file and the scorer. Then explain in two or three sentences how a message flows through it.>
+```mermaid
+flowchart LR
+    M[Incoming message] --> E{Empty or blank?}
+    E -- yes --> H[HUMAN]
+    E -- no --> V["TF-IDF, character 2 to 5 grams"]
+    V --> L["Logistic regression, 77 intents<br/>models/baseline.pkl"]
+    L --> Q["Sum intent probabilities into 7 queues<br/>client/intent_to_queue.csv"]
+    S["src/settings.py<br/>threshold 0.50, to_human 0.1"] --> R
+    Q --> R{"FRAUD at least 0.1 but not the top queue,<br/>or top queue below 0.50?"}
+    R -- yes --> H
+    R -- no --> A[One of the seven queues]
+    A --> C[client/accept.py scores the predictions]
+    H --> C
+```
+
+The model gives a probability for each of 77 intents, and these are added up into the seven queues. A message goes to its top queue only if that queue is confident enough and fraud has not been flagged elsewhere; otherwise a person reads it. The operating point is saved inside the model file, so `src/predict.py` needs no retraining.
 
 ## Decisions that shaped the system
 
 | Decision | Alternatives eliminated, with numbers | Entry |
 |---|---|---|
-| <operating point for the baseline> | | `docs/DECISIONS.md` DEC-00n |
-| <operating point for the neural model> | | |
-| <the one change from the error sheet> | | |
+| Baseline: character 2 to 5 grams, C = 5, threshold 0.50, `to_human` 0.1 | Word 1 + character 2 to 5 grams: Rs 1,943 on validation but needs a second vectorizer. Word 1 to 2 + character 2 to 5, C = 80: Rs 1,659 but 16 of 90 fraud missed on field A. Balanced class weights: 9 to 13 of 90 fraud missed on field A | `docs/DECISIONS.md` DEC-014 |
+| Neural: threshold 0.65, `to_human` 0.05 (on `feat/neural-model`, not merged) | Word-only model: Rs 2,400, 10 of 100 out-of-scope. Character-only: Rs 2,543. Higher dropout: Rs 2,027. Chosen: Rs 1,878 | `docs/DECISIONS.md` DEC-009 to DEC-013 on that branch |
+| The one change from the error sheet: not made yet | The 24 baseline validation misroutes are listed in `docs/ERROR_SHEET.csv`, still untagged | |
 
-**Stopping rule for the neural model:** <the rule, and the epoch where it stopped>.
+**Stopping rule for the neural model:** stop after five epochs without a cumulative validation cross-entropy improvement of 0.001, or after 45 epochs. The selected run stopped at epoch 14 and restored epoch 9 (branch `feat/neural-model`, not merged).
 
 ## Field samples
 
@@ -86,7 +101,7 @@ Top-up video, `video/topup.mp4`, <length>. Changes shown, each with its commits:
 
 ## How we used AI
 
-<Three or four sentences: which tools, for what, what you rejected, and where the chats are kept (`ai/`).>
+The Baseline and Operating-Point Owner used Claude Code (Claude) to write and run baseline code, score the field samples and the frozen test, and draft documentation. Numbers come from files written by the scorer or by committed scripts, and reruns were checked against earlier predictions. What was rejected, and the checks made, are recorded in `ai/`. Other members: add your own tools and use here.
 
 ## Data sources and licences
 

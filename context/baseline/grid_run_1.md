@@ -80,8 +80,8 @@ Stage 1 searched features and C, stage 2 refined the best 3, and stage 3 tried c
 | "About one message in five lands in the wrong queue" | Client's claim 1 | Not a grid question: answered by the keyword router, 22.5% misroutes (`context/baseline/keyword_router.md`) |
 | "A vendor quoted 93% accuracy on the 77 intents" | Client's claim 2 | **Not used for ranking** (finding 11 explains why). Measured for four setups: 88.2% to 90.1%; none reaches 93%. |
 | "Our customers write the same way as the messages in your data" | Client's claim 3 | **Field A automation**, about 54% for the best setups against 83–87% on validation: evidence against the claim (finding 12) |
-| Field sample B: labeller agreement (%) and kappa | Requirement R6 | **Not available yet.** `data/field_b.csv` is still empty. |
-| Frozen-test terms | Requirement R8 | **Not run, by design.** Once per system at `v1-freeze`. |
+| Field sample B: labeller agreement (%) and kappa | Requirement R6 | 30 of 43 (70%), kappa 0.64 (added 11 Dec) |
+| Frozen-test terms | Requirement R8 | Run once for the keyword router and the baseline on 11 Dec; see `results/final/` |
 | Training and validation loss per epoch, stopping rule | Requirement R3 | Neural model only; does not apply to logistic regression |
 | Ten requirements (R1–R10) and six demo steps (D1–D6) | Rubric | Pass or fail for the project, not measures for choosing a model. The grid serves R4 (operating point with at least three alternatives) and R2 (baseline scored on validation). |
 
