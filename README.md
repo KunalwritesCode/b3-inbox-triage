@@ -1,5 +1,7 @@
 # TRIAGE: support inbox triage for an Indian digital bank
 
+![Build 3](https://img.shields.io/badge/Build%203-IIT%20Gandhinagar%20PG%20Diploma-14171F) ![Frozen test](https://img.shields.io/badge/Frozen%20test-passes%20all%205%20terms-1E8E63) ![Cost per 1,000](https://img.shields.io/badge/Cost%20per%201%2C000-Rs%202%2C560-2440F0)
+
 TRIAGE reads each message sent to the bank's support team and either routes it to one of seven queues or hands it to a person. It is for the bank's support operations team, which today reads every message at Rs 12,000 per 1,000. On the frozen test the TF-IDF baseline brought that to Rs 2,560 per 1,000, a saving of Rs 9,440, and passed all five of the bank's terms (`results/final/baseline.json`).
 
 Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineering. The client and every business figure are invented for teaching. Freshworks and Freshdesk are named to make the scenario concrete; Freshworks did not supply this project or its data.
@@ -35,6 +37,11 @@ Reported timings: measured on a laptop on Thu 10 Dec; the DEC-014 baseline was r
 
 ## Architecture
 
+![Animated diagram of the TRIAGE routing pipeline: a message is vectorized, classified into 77 intents, summed into 7 queues, and either sent to a queue or handed to a person, before being scored by client/accept.py](docs/architecture.svg)
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     M[Incoming message] --> E{Empty or blank?}
@@ -49,6 +56,8 @@ flowchart LR
     A --> C[client/accept.py scores the predictions]
     H --> C
 ```
+
+</details>
 
 The model gives a probability for each of 77 intents, and these are added up into the seven queues. A message goes to its top queue only if that queue is confident enough and fraud has not been flagged elsewhere; otherwise a person reads it. The operating point is saved inside the model file, so `src/predict.py` needs no retraining.
 
@@ -121,12 +130,6 @@ Earlier neural Field B scores use the 40-message sample and are recorded in the 
 | Kunal Pidiha | KunalwritesCode | Product and Field Owner | Not recorded; no main video in this checkout |
 
 Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`.
-
-## Videos
-
-`video/main.mp4` is not present in this checkout. Its scheduled 9 Dec deadline has passed; chapter start times are not recorded.
-
-`video/topup.mp4` is not present in this checkout; its scheduled deadline is Sun 13 Dec 2026. No top-up changes or commit list are recorded.
 
 ## How we used AI
 
