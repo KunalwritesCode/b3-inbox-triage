@@ -1,0 +1,18 @@
+{
+  "source": "data/splits/train.csv",
+  "source_sha256": "a92c167c0f57f4d1d92bc1ab0559a503eb42df8f499c6ab3db7c361befd94752",
+  "seed": 42,
+  "sampling": "Python random.Random(42).sample over CSV row order; 50 rows without replacement",
+  "sample_size": 50,
+  "status": "both human reviews completed; second review completion confirmed by user; second-review answers not supplied in workspace",
+  "reviewers": "First human reviewer: user; second human review: completed per user confirmation, identity and answers not supplied; AI assistant: discussion support, not an independent human reviewer",
+  "review_completed_date": "2026-12-09",
+  "initial_choices": "Reconstructed from conversation and stored separately from final choices",
+  "second_review": {
+    "completion": "confirmed by user",
+    "reviewer_identity": null,
+    "per_message_results_supplied": false,
+    "adjudication_results_supplied": false
+  },
+  "counts_scope": "first human review only"
+}

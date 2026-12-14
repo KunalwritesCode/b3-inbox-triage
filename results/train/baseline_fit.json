@@ -1,0 +1,24 @@
+{
+  "setup": {
+    "prep": "none",
+    "feat": "char25",
+    "C": 5,
+    "labels": "intent",
+    "cw": "none",
+    "min_df": 1,
+    "cal": "none",
+    "threshold": 0.5,
+    "fraud_rule": "to_human",
+    "fraud_rule_p": 0.1
+  },
+  "train": {
+    "n": 8003,
+    "intent_accuracy_pct": 98.4,
+    "log_loss": 0.2794
+  },
+  "val_banking77": {
+    "n": 2000,
+    "intent_accuracy_pct": 89.25,
+    "log_loss": 0.5646
+  }
+}

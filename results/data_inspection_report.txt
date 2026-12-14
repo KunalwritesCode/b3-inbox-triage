@@ -1,0 +1,382 @@
+
+======================================================================
+DATASET: banking77_train.csv
+======================================================================
+
+Rows: 10003
+Columns: 2
+
+Column names:
+['text', 'category']
+
+Data types:
+text        str
+category    str
+
+Missing values:
+text        0
+category    0
+
+Duplicate rows: 0
+
+First five rows:
+                                                        text     category
+                              I am still waiting on my card? card_arrival
+What can I do if my card still hasn't arrived after 2 weeks? card_arrival
+  I have been waiting over a week. Is the card still coming? card_arrival
+ Can I track my card while it is in the process of delivery? card_arrival
+      How do I know if I will get my card, or if it is lost? card_arrival
+
+======================================================================
+DATASET: banking77_test.csv
+======================================================================
+
+Rows: 3080
+Columns: 2
+
+Column names:
+['text', 'category']
+
+Data types:
+text        str
+category    str
+
+Missing values:
+text        0
+category    0
+
+Duplicate rows: 0
+
+First five rows:
+                                                             text     category
+                                         How do I locate my card? card_arrival
+I still have not received my new card, I ordered over a week ago. card_arrival
+            I ordered a card but it has not arrived. Help please! card_arrival
+                 Is there a way to know when my card will arrive? card_arrival
+                                     My card has not arrived yet. card_arrival
+
+======================================================================
+DATASET: field_a.csv
+======================================================================
+
+Rows: 360
+Columns: 5
+
+Column names:
+['id', 'text', 'queue', 'intent', 'source']
+
+Data types:
+id        str
+text      str
+queue     str
+intent    str
+source    str
+
+Missing values:
+id        0
+text      0
+queue     0
+intent    0
+source    0
+
+Duplicate rows: 0
+
+First five rows:
+  id                                                                                  text     queue   intent        source
+A001 can you please provide me with assistance in moving money from one account to another TRANSFERS transfer clinc150_test
+A002                                       i would like help moving money between accounts TRANSFERS transfer clinc150_test
+A003                         can you assist me in moving money from one account to another TRANSFERS transfer clinc150_test
+A004                            i would like help moving money from one account to another TRANSFERS transfer clinc150_test
+A005                      i would like assistance moving money from one account to another TRANSFERS transfer clinc150_test
+
+======================================================================
+DATASET: frozen_test.csv
+======================================================================
+
+Rows: 3380
+Columns: 5
+
+Column names:
+['id', 'text', 'queue', 'intent', 'source']
+
+Data types:
+id        str
+text      str
+queue     str
+intent    str
+source    str
+
+Missing values:
+id        0
+text      0
+queue     0
+intent    0
+source    0
+
+Duplicate rows: 0
+
+First five rows:
+   id                                                           text        queue                                           intent            source
+T0001                        Once my card expires, what should I do?        CARDS                             card_about_to_expire    banking77_test
+T0002                            Is there a limit to top-up amounts?       TOPUPS                                    top_up_limits    banking77_test
+T0003          I deposited a check but my balance is still the same.       TOPUPS balance_not_updated_after_cheque_or_cash_deposit    banking77_test
+T0004      HOw do I get my card back after the ATM has pulled it in?         CASH                                   card_swallowed    banking77_test
+T0005 can you give me suggestions for a professional suit under $200 OUT_OF_SCOPE                                     out_of_scope clinc150_oos_test
+
+======================================================================
+DATASET: oos_train.csv
+======================================================================
+
+Rows: 100
+Columns: 2
+
+Column names:
+['text', 'queue']
+
+Data types:
+text     str
+queue    str
+
+Missing values:
+text     0
+queue    0
+
+Duplicate rows: 0
+
+First five rows:
+                                                                        text        queue
+                                       how much is an overdraft fee for bank OUT_OF_SCOPE
+why are exponents preformed before multiplication in the order of operations OUT_OF_SCOPE
+                                         what size wipers does this car take OUT_OF_SCOPE
+                                                       where is the dipstick OUT_OF_SCOPE
+                                                 how much is 1 share of aapl OUT_OF_SCOPE
+
+======================================================================
+DATASET: oos_val.csv
+======================================================================
+
+Rows: 100
+Columns: 2
+
+Column names:
+['text', 'queue']
+
+Data types:
+text     str
+queue    str
+
+Missing values:
+text     0
+queue    0
+
+Duplicate rows: 0
+
+First five rows:
+                                                     text        queue
+set a warning for when my bank account starts running low OUT_OF_SCOPE
+                                       a show on broadway OUT_OF_SCOPE
+                       who has the best record in the nfl OUT_OF_SCOPE
+                       how do i find the area of a circle OUT_OF_SCOPE
+                        how many onions do i have on hand OUT_OF_SCOPE
+
+======================================================================
+DATASET: clinc150_data_full.json
+======================================================================
+
+Top-level data type: dict
+Top-level keys: ['oos_val', 'val', 'train', 'oos_test', 'test', 'oos_train']
+
+Section: oos_val
+Data type: list
+Number of records: 100
+First five records: [['set a warning for when my bank account starts running low', 'oos'], ['a show on broadway', 'oos'], ['who has the best record in the nfl', 'oos'], ['how do i find the area of a circle', 'oos'], ['how many onions do i have on hand', 'oos']]
+
+Section: val
+Data type: list
+Number of records: 3000
+First five records: [['in spanish, meet me tomorrow is said how', 'translate'], ['in french, how do i say, see you later', 'translate'], ['how do you say hello in japanese', 'translate'], ['how do i ask about the weather in chinese', 'translate'], ['how can i say "cancel my order" in french', 'translate']]
+
+Section: train
+Data type: list
+Number of records: 15000
+First five records: [['what expression would i use to say i love you if i were an italian', 'translate'], ["can you tell me how to say 'i do not speak much spanish', in spanish", 'translate'], ["what is the equivalent of, 'life is good' in french", 'translate'], ["tell me how to say, 'it is a beautiful morning' in italian", 'translate'], ['if i were mongolian, how would i say that i am a tourist', 'translate']]
+
+Section: oos_test
+Data type: list
+Number of records: 1000
+First five records: [['how much has the dow changed today', 'oos'], ['how many prime numbers are there between 0 and 100', 'oos'], ['can you tell me how to solve simple algebraic equations with one variable', 'oos'], ['can you dim the brightness of my screen', 'oos'], ['what is the account number to the internet service i have', 'oos']]
+
+Section: test
+Data type: list
+Number of records: 4500
+First five records: [['how would you say fly in italian', 'translate'], ["what's the spanish word for pasta", 'translate'], ['how would they say butter in zambia', 'translate'], ['how do you say fast in spanish', 'translate'], ["what's the word for trees in norway", 'translate']]
+
+Section: oos_train
+Data type: list
+Number of records: 100
+First five records: [['how much is an overdraft fee for bank', 'oos'], ['why are exponents preformed before multiplication in the order of operations', 'oos'], ['what size wipers does this car take', 'oos'], ['where is the dipstick', 'oos'], ['how much is 1 share of aapl', 'oos']]
+
+======================================================================
+BANKING77 TRAINING: MESSAGE COUNTS BY INTENT
+======================================================================
+                                          intent  message_count     queue
+                        card_payment_fee_charged            187   CHARGES
+             direct_debit_payment_not_recognised            182     FRAUD
+balance_not_updated_after_cheque_or_cash_deposit            181    TOPUPS
+                   wrong_amount_of_cash_received            180      CASH
+                          cash_withdrawal_charge            177   CHARGES
+                       transaction_charged_twice            175   CHARGES
+                        declined_cash_withdrawal            173      CASH
+                            transfer_fee_charged            172   CHARGES
+              transfer_not_received_by_recipient            171 TRANSFERS
+         balance_not_updated_after_bank_transfer            171 TRANSFERS
+                                  request_refund            169   CHARGES
+                     card_payment_not_recognised            168     FRAUD
+                card_payment_wrong_exchange_rate            167   CHARGES
+                       extra_charge_on_statement            166   CHARGES
+         wrong_exchange_rate_for_cash_withdrawal            163   CHARGES
+                           Refund_not_showing_up            162   CHARGES
+                          reverted_card_payment?            161   CHARGES
+                  cash_withdrawal_not_recognised            160     FRAUD
+                            pending_card_payment            159   CHARGES
+                                activate_my_card            159     CARDS
+                                 cancel_transfer            157 TRANSFERS
+                         beneficiary_not_allowed            156 TRANSFERS
+                                    card_arrival            153     CARDS
+                           declined_card_payment            153     CARDS
+                                  pending_top_up            149    TOPUPS
+                                pending_transfer            148 TRANSFERS
+                                 top_up_reverted            146    TOPUPS
+                                   top_up_failed            145    TOPUPS
+                         pending_cash_withdrawal            143      CASH
+                                    card_linking            139     CARDS
+                                 failed_transfer            137 TRANSFERS
+                              visa_or_mastercard            135     CARDS
+                               declined_transfer            133 TRANSFERS
+                  supported_cards_and_currencies            129     CARDS
+                              getting_spare_card            129     CARDS
+                            card_about_to_expire            129     CARDS
+                                 country_support            129   ACCOUNT
+                                 transfer_timing            128 TRANSFERS
+                                automatic_top_up            127    TOPUPS
+                           fiat_currency_support            126   CHARGES
+                                   verify_top_up            126    TOPUPS
+                         apple_pay_or_google_pay            126     CARDS
+                                      change_pin            122     CARDS
+                           edit_personal_details            121   ACCOUNT
+                             why_verify_identity            121   ACCOUNT
+                          disposable_card_limits            121     CARDS
+                            lost_or_stolen_phone            121     FRAUD
+                                 exchange_charge            121   CHARGES
+                             order_physical_card            120     CARDS
+                                exchange_via_app            118   CHARGES
+                                     pin_blocked            115     CARDS
+                        top_up_by_cash_or_cheque            114    TOPUPS
+                           top_up_by_card_charge            114   CHARGES
+                          verify_source_of_funds            113   ACCOUNT
+                           transfer_into_account            113 TRANSFERS
+                                   exchange_rate            112   CHARGES
+                          card_delivery_estimate            112     CARDS
+                                card_not_working            112     CARDS
+                  top_up_by_bank_transfer_charge            111   CHARGES
+                                       age_limit            110   ACCOUNT
+                               terminate_account            108   ACCOUNT
+                               get_physical_card            106     CARDS
+                              passcode_forgotten            105   ACCOUNT
+                              verify_my_identity            104   ACCOUNT
+                              topping_up_by_card            103    TOPUPS
+                       unable_to_verify_identity            102   ACCOUNT
+                            getting_virtual_card             98     CARDS
+                                   top_up_limits             97    TOPUPS
+                     get_disposable_virtual_card             97     CARDS
+                                 receiving_money             95 TRANSFERS
+                                     atm_support             87      CASH
+                                compromised_card             86     FRAUD
+                             lost_or_stolen_card             82     FRAUD
+                                  card_swallowed             61      CASH
+                                 card_acceptance             59     CARDS
+                        virtual_card_not_working             41     CARDS
+                         contactless_not_working             35     CARDS
+
+======================================================================
+BANKING77 TRAINING: MESSAGE COUNTS BY QUEUE
+======================================================================
+queue
+CHARGES      2560
+CARDS        2390
+TRANSFERS    1409
+TOPUPS       1188
+ACCOUNT      1013
+FRAUD         799
+CASH          644
+
+FIVE SMALLEST INTENTS:
+                  intent  message_count queue
+ contactless_not_working             35 CARDS
+virtual_card_not_working             41 CARDS
+         card_acceptance             59 CARDS
+          card_swallowed             61  CASH
+     lost_or_stolen_card             82 FRAUD
+
+FIVE LARGEST INTENTS:
+                                          intent  message_count   queue
+                        card_payment_fee_charged            187 CHARGES
+             direct_debit_payment_not_recognised            182   FRAUD
+balance_not_updated_after_cheque_or_cash_deposit            181  TOPUPS
+                   wrong_amount_of_cash_received            180    CASH
+                          cash_withdrawal_charge            177 CHARGES
+
+======================================================================
+FROZEN TEST: MESSAGE COUNTS BY QUEUE
+======================================================================
+queue
+ACCOUNT         360
+CARDS           840
+CASH            200
+CHARGES         680
+FRAUD           240
+OUT_OF_SCOPE    300
+TOPUPS          360
+TRANSFERS       400
+
+QUEUE MIX: TRAINING VS FROZEN TEST
+              training_count  frozen_test_count  training_pct  frozen_test_pct
+queue                                                                         
+ACCOUNT                 1013                360         10.13            10.65
+CARDS                   2390                840         23.89            24.85
+CASH                     644                200          6.44             5.92
+CHARGES                 2560                680         25.59            20.12
+FRAUD                    799                240          7.99             7.10
+OUT_OF_SCOPE               0                300          0.00             8.88
+TOPUPS                  1188                360         11.88            10.65
+TRANSFERS               1409                400         14.09            11.83
+
+
+MESSAGE LENGTH ANALYSIS
+=======================
+Shortest message: 2 words
+Median message: 10.0 words
+95th percentile: 29.0 words
+Longest message: 79 words
+
+FIVE SHORTEST MESSAGES
+2 words | cancel_transfer | Cancel Transaction
+2 words | passcode_forgotten | passcode retrieval
+2 words | passcode_forgotten | Lost password
+2 words | pending_card_payment | pending transaction?
+2 words | declined_transfer | Transfer declined.
+
+FIVE LONGEST MESSAGES
+79 words | unable_to_verify_identity | Hearing back from us regarding your important verification results may take 10 minutes to one hour time.  If verification results do fail, double-check to make sure all of your images are clear --  make sure your photos have no glare or blurring. Note: These photos need to be readable as well.  You also need to be 18 years of age or older.  You must be a resident of Switzerland or the European Economic Area to open a new account.
+78 words | transfer_fee_charged | Hi! I'm a university student studying abroad and I noticed that when I was trying to cross-reference my budget for this month that there were extra fees I was not expecting. Why is that? I've had this account for years and I haven't had any trouble so far, it might not even be on your all's end since I'm still new to international travel and finance, but I wanted to double check in case a mistake was made!
+75 words | unable_to_verify_identity | Hearing about your verification results from us may take anywhere from 10 minutes to approximately one hour.  If this verification has in fact, failed, double-check to make sure that your images are clear.  Also make sure that your document photos have no blur or glare. They need to be readable.  You must also be 18 years of age or older and be a resident of Switzerland or the European Economic Area to open an account.
+70 words | unable_to_verify_identity | You will hear back from us about your verification results in 10 minutes to a one hour timeframe.  If these verification results do fail, please double-check to make sure your images are clear and have no glare or blur; your photos need to be fully readable.  You need to be 18 years of age or older and a resident of Switzerland or the European Economic Area to create an account.
+70 words | unable_to_verify_identity | It can take between 10 minutes to an hour before you hear back from us about the verification result.  Please try again if your verification fails.  Make sure you double check that images are clear and all document photos are readable without blur or glare. You have to be 18 or older and live in the European Economic area or live in Switzerland to be able to open an account.
+
+
+REPEATED MESSAGES AND CONFLICTING LABELS
+========================================
+Normalization: lowercase, remove punctuation, collapse repeated spaces, trim leading/trailing spaces.
+Rows belonging to repeated message groups: 20
+Unique normalized messages that repeat: 10
+Messages with conflicting intents: 0

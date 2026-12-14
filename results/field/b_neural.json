@@ -1,0 +1,22 @@
+{
+  "gold": "data/field_b.csv",
+  "pred": "results/field/b_neural.csv",
+  "commit": "9855f60",
+  "n": 43,
+  "auto": 16,
+  "mis": 2,
+  "fraud": 5,
+  "fraud_missed": 1,
+  "oos": 5,
+  "oos_auto": 0,
+  "humans": 27,
+  "cost": 55906.98,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": false,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": false,
+    "Messages auto-routed": false,
+    "Cost per 1,000 messages": false
+  },
+  "all_terms_pass": false
+}

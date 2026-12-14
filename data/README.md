@@ -16,13 +16,17 @@
 3. **Commit your split at Stage 1** (Mon 7 Dec, 23:59 IST) and do not change it after the Stage 2 gate (Tue 8 Dec, 23:59 IST). Requirement R1 checks this from your history.
 4. **Do not edit the built files.** If `client/build_data.py` reports a mismatch, rebuild; if it still fails, tell your TA.
 
+Current frozen-test status, 11 Dec 2026: the keyword router and baseline each have one recorded run at commit `7925890`; the local `v1-freeze` tag points to that commit. The neural ensemble was merged and scored on validation and field samples A and B afterward, but has no frozen-test run. Remote tag publication could not be verified from this checkout.
+
 ## Field sample B
 
 Field sample B tests the client's third claim with real people's writing. It is never used for training.
 
-- **Size:** 40 messages (30 for a team of three); each member gathers 10.
+- **Size:** the collection target was 40 messages; the committed `data/field_b.csv` has 43 messages.
 - **Who writes them:** people outside your team, such as family, friends or people in other cohorts. Ask each person to write the message they would send their bank's support about a real kind of problem. Indian context is welcome: UPI, rupees, KYC, Hinglish.
 - **Privacy:** remove names, phone numbers, account or card numbers and any other personal detail before a message enters the file. Ask writers to invent details.
 - **Labelling:** two members label every message independently against `client/queues.md`, without seeing each other's labels. Labels are one of the seven queues or OUT_OF_SCOPE.
 - **File format:** `id,text,label_1,label_2,queue` with ids `B01`, `B02` and so on. The `queue` column holds the label you settle on; write in your README how you settled disagreements.
 - **Agreement:** `python client/accept.py agree --file data/field_b.csv`.
+
+Current scoring status: the baseline and keyword router have been scored on all 43 messages. Agreement is 30 of 43 (70%; kappa 0.64). The 13 disagreements' resolution process is not recorded; see the README and `context/baseline/issues.md` N18.
