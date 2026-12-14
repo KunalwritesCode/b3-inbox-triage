@@ -109,6 +109,7 @@ Earlier neural Field B scores use the 40-message sample and are recorded in the 
 - No Indian context in training: 0 of 8,003 messages mention UPI, KYC, rupees, NEFT or IMPS; Hinglish is absent (`docs/PRD.md`).
 - 19 training texts also appear in the frozen test, one with a conflicting label (`docs/DECISIONS.md` DEC-001).
 - The grid baseline exceeds the bank's fraud rate on Field A: it misses 3 of 90, above the limit of 1 of 90 (`docs/DECISIONS.md` DEC-014).
+- Validation cost alone cannot separate safe grid models from unsafe ones: all 72 Stage 1 models pass the bank's five validation terms, but only 19 hold Field A fraud misses to 5 of 90 or fewer, and only 6 to 3 of 90 or fewer; the single cheapest model (Rs 1,659) misses 16 of 90 (`results/val/grid/models.csv`).
 
 ## Team and roles
 
