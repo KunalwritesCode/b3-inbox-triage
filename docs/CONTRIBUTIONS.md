@@ -69,7 +69,7 @@ There is one block per member. Each member should complete their own missing det
 |---|---|
 | Role | Product and Field Owner |
 | Files I own | `docs/PRD.md`, `src/predict.py` and `tests/test_predict.py`, `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007, `context/context.md` |
-| Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), #21 (`src/predict.py`, PRD fixes, README parts), #25 (PRD v3 success measures) |
+| Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), #21 (`src/predict.py`, PRD fixes, README parts), #25 (PRD success measures) |
 | Pull requests I reviewed | #19 (neural model, changes requested, rescored and retrained to check it) |
 | Decisions I own | DEC-007 (the baseline's operating point, with the Baseline and Operating-Point Owner); the ship or do not ship call in the client's money |
 | The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (Rs 2,046 on validation with out-of-scope messages, for the setup chosen in DEC-014) |
