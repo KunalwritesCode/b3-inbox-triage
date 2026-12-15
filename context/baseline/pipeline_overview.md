@@ -105,7 +105,7 @@ flowchart LR
 2. "A vendor quoted 93% accuracy on the 77 intents." → Block 10, finding 11.
 3. "Our customers write the same way as your data." → Block 10, finding 12.
 
-The PRD sets stricter team targets on validation (≤ 1 of 160 fraud, ≤ 7 of 100 out-of-scope, ≤ 2% misroutes, ≥ 75% auto, ≤ Rs 6,000), but the code checks the bank's limits. See `metrics.md` §4 and §8.
+The PRD sets stricter team targets on validation (≤ 2 of 160 fraud, ≤ 8 of 100 out-of-scope, ≤ 2.5% misroutes, ≥ 72.5% auto, ≤ Rs 10,000), but the code checks the bank's limits. See `metrics.md` §4 and §8.
 
 ---
 

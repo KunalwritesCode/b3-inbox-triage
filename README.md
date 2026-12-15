@@ -1,5 +1,7 @@
 # TRIAGE: support inbox triage for an Indian digital bank
 
+![Build 3](https://img.shields.io/badge/Build%203-IIT%20Gandhinagar%20PG%20Diploma-14171F) ![Frozen test](https://img.shields.io/badge/Frozen%20test-passes%20all%205%20terms-1E8E63) ![Cost per 1,000](https://img.shields.io/badge/Cost%20per%201%2C000-Rs%202%2C560-2440F0)
+
 TRIAGE reads each message sent to the bank's support team and either routes it to one of seven queues or hands it to a person. It is for the bank's support operations team, which today reads every message at Rs 12,000 per 1,000. On the frozen test the TF-IDF baseline brought that to Rs 2,560 per 1,000, a saving of Rs 9,440, and passed all five of the bank's terms (`results/final/baseline.json`).
 
 Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineering. The client and every business figure are invented for teaching. Freshworks and Freshdesk are named to make the scenario concrete; Freshworks did not supply this project or its data.
@@ -35,6 +37,11 @@ Reported timings: measured on a laptop on Thu 10 Dec; the DEC-014 baseline was r
 
 ## Architecture
 
+![Animated diagram of the TRIAGE routing pipeline: a message is vectorized, classified into 77 intents, summed into 7 queues, and either sent to a queue or handed to a person, before being scored by client/accept.py](docs/architecture.svg)
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     M[Incoming message] --> E{Empty or blank?}
@@ -49,6 +56,8 @@ flowchart LR
     A --> C[client/accept.py scores the predictions]
     H --> C
 ```
+
+</details>
 
 The model gives a probability for each of 77 intents, and these are added up into the seven queues. A message goes to its top queue only if that queue is confident enough and fraud has not been flagged elsewhere; otherwise a person reads it. The operating point is saved inside the model file, so `src/predict.py` needs no retraining.
 
@@ -92,7 +101,7 @@ The [neural experiment record](context/Neural/README.md) contains the architectu
 
 Field samples A and B both say the baseline's validation pass does not carry over to other people's wording. On B it hands 31 of 43 messages to a person, and its misroute rate among auto-routed messages is 16.7% against 1.32% on validation, more than double, so we do not claim the client's third claim (`docs/PRD.md`, evidence rule 3). B is small (12 auto-routed messages), so this is a warning rather than proof. B was scored once with the saved model and nothing was tuned on it.
 
-The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13. The disagreement-resolution process was not recorded.
+The two labellers disagreed on 13 of the 43 messages; the final label matches the first labeller's (`label_1`) on all 13. The disagreements were settled by Kunal and Mohit, who reviewed Nitya's labels and agreed the final label.
 
 The neural ensemble passed the Field A fraud and cost terms and failed automation and misroute rate. It misrouted zero fraud messages and made 17 errors across 244 automated routes. On field B it missed one of five fraud messages and failed misroute, automation, and cost terms. See the [neural field scorer outputs](results/field/a_neural.json) and [field B scorer output](results/field/b_neural.json).
 
@@ -109,6 +118,7 @@ Earlier neural Field B scores use the 40-message sample and are recorded in the 
 - No Indian context in training: 0 of 8,003 messages mention UPI, KYC, rupees, NEFT or IMPS; Hinglish is absent (`docs/PRD.md`).
 - 19 training texts also appear in the frozen test, one with a conflicting label (`docs/DECISIONS.md` DEC-001).
 - The grid baseline exceeds the bank's fraud rate on Field A: it misses 3 of 90, above the limit of 1 of 90 (`docs/DECISIONS.md` DEC-014).
+- Validation cost alone cannot separate safe grid models from unsafe ones: all 72 Stage 1 models pass the bank's five validation terms, but only 19 hold Field A fraud misses to 5 of 90 or fewer, and only 6 to 3 of 90 or fewer; the single cheapest model (Rs 1,659) misses 16 of 90 (`results/val/grid/models.csv`).
 
 ## Team and roles
 
@@ -120,12 +130,6 @@ Earlier neural Field B scores use the 40-message sample and are recorded in the 
 | Kunal Pidiha | KunalwritesCode | Product and Field Owner | Not recorded; no main video in this checkout |
 
 Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`.
-
-## Videos
-
-`video/main.mp4` is not present in this checkout. Its scheduled 9 Dec deadline has passed; chapter start times are not recorded.
-
-`video/topup.mp4` is not present in this checkout; its scheduled deadline is Sun 13 Dec 2026. No top-up changes or commit list are recorded.
 
 ## How we used AI
 

@@ -47,7 +47,7 @@ PR #35 merged `src/neural.py`, `models/neural.pt`, and the selected ensemble in 
 | N13 | README records that video files/chapter times are absent and that two members' AI sessions are unrecorded; update when evidence is supplied | Product, all |
 | N15 | `docs/CONTRIBUTIONS.md` has four blocks, with Nitya's details still unrecorded; `docs/FEEDBACK_LOG.md` has no feedback entries | All |
 | N17 | Two sessions are recorded in `ai/` (baseline owner Claude Code and neural owner Codex); the other members' AI use is not recorded | All |
-| N18 | Field B: all 13 labeller disagreements ended on `label_1`, and how they were settled is not recorded | Product |
+| N18 | Closed: Field B's 13 labeller disagreements were settled by Kunal and Mohit, who reviewed Nitya's labels; the settled label (`queue`) matches `label_1` on all 13 | Product |
 
 ### Code and environment
 
