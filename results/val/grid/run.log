@@ -1,0 +1,123 @@
+Lemmatized texts read from results\val\grid\cache_lemma.csv
+Stage 1: 72 models
+  0 already done, 72 to train
+  [1/72] s1|none|word11|C=3|intent|cw=none|min_df=1|cal=none  4.4s  val Rs 2293.33  field A fraud missed 9
+  [2/72] s1|none|word11|C=5|intent|cw=none|min_df=1|cal=none  4.7s  val Rs 2047.62  field A fraud missed 12
+  [3/72] s1|none|word11|C=10|intent|cw=none|min_df=1|cal=none  6.2s  val Rs 2045.71  field A fraud missed 9
+  [4/72] s1|none|word11|C=20|intent|cw=none|min_df=1|cal=none  7.1s  val Rs 2219.05  field A fraud missed 8
+  [5/72] s1|none|word11|C=40|intent|cw=none|min_df=1|cal=none  7.5s  val Rs 2289.52  field A fraud missed 7
+  [6/72] s1|none|word11|C=80|intent|cw=none|min_df=1|cal=none  6.6s  val Rs 2527.62  field A fraud missed 7
+  [7/72] s1|none|word12|C=5|intent|cw=none|min_df=1|cal=none  19.4s  val Rs 2478.1  field A fraud missed 7
+  [8/72] s1|none|word12|C=3|intent|cw=none|min_df=1|cal=none  21.8s  val Rs 2550.48  field A fraud missed 7
+  [9/72] s1|none|word12|C=10|intent|cw=none|min_df=1|cal=none  28.5s  val Rs 2384.76  field A fraud missed 4
+  [10/72] s1|none|word12|C=20|intent|cw=none|min_df=1|cal=none  26.0s  val Rs 2236.19  field A fraud missed 7
+  [11/72] s1|none|word12|C=40|intent|cw=none|min_df=1|cal=none  25.3s  val Rs 2156.19  field A fraud missed 10
+  [12/72] s1|none|word12|C=80|intent|cw=none|min_df=1|cal=none  25.3s  val Rs 2026.67  field A fraud missed 14
+  [13/72] s1|none|char25|C=3|intent|cw=none|min_df=1|cal=none  27.6s  val Rs 2152.38  field A fraud missed 3
+  [14/72] s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none  35.6s  val Rs 2045.71  field A fraud missed 3
+  [15/72] s1|none|char25|C=10|intent|cw=none|min_df=1|cal=none  39.0s  val Rs 1986.67  field A fraud missed 6
+  [16/72] s1|none|char25|C=20|intent|cw=none|min_df=1|cal=none  39.7s  val Rs 2920.0  field A fraud missed 6
+  [17/72] s1|none|char25|C=40|intent|cw=none|min_df=1|cal=none  39.1s  val Rs 2862.86  field A fraud missed 10
+  [18/72] s1|none|char25|C=80|intent|cw=none|min_df=1|cal=none  39.7s  val Rs 2963.81  field A fraud missed 10
+  [19/72] s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none  27.5s  val Rs 1942.86  field A fraud missed 3
+  [20/72] s1|none|word11+char25|C=5|intent|cw=none|min_df=1|cal=none  30.6s  val Rs 1950.48  field A fraud missed 6
+  [21/72] s1|none|word11+char25|C=10|intent|cw=none|min_df=1|cal=none  31.1s  val Rs 1874.29  field A fraud missed 6
+  [22/72] s1|none|word11+char25|C=20|intent|cw=none|min_df=1|cal=none  33.2s  val Rs 1807.62  field A fraud missed 7
+  [23/72] s1|none|word11+char25|C=40|intent|cw=none|min_df=1|cal=none  36.9s  val Rs 1994.29  field A fraud missed 5
+  [24/72] s1|none|word11+char25|C=80|intent|cw=none|min_df=1|cal=none  32.5s  val Rs 2074.29  field A fraud missed 7
+  [25/72] s1|none|word12+char25|C=3|intent|cw=none|min_df=1|cal=none  48.0s  val Rs 1834.29  field A fraud missed 12
+  [26/72] s1|none|word12+char25|C=5|intent|cw=none|min_df=1|cal=none  42.6s  val Rs 1777.14  field A fraud missed 16
+  [27/72] s1|none|word12+char25|C=10|intent|cw=none|min_df=1|cal=none  44.6s  val Rs 1746.67  field A fraud missed 16
+  [28/72] s1|none|word12+char25|C=20|intent|cw=none|min_df=1|cal=none  50.0s  val Rs 1710.48  field A fraud missed 16
+  [29/72] s1|none|word12+char25|C=40|intent|cw=none|min_df=1|cal=none  50.5s  val Rs 1699.05  field A fraud missed 16
+  [30/72] s1|none|word12+char25|C=80|intent|cw=none|min_df=1|cal=none  52.5s  val Rs 1659.05  field A fraud missed 16
+  [31/72] s1|none|word12+char35|C=3|intent|cw=none|min_df=1|cal=none  34.1s  val Rs 1859.05  field A fraud missed 10
+  [32/72] s1|none|word12+char35|C=5|intent|cw=none|min_df=1|cal=none  38.1s  val Rs 1811.43  field A fraud missed 15
+  [33/72] s1|none|word12+char35|C=10|intent|cw=none|min_df=1|cal=none  41.0s  val Rs 1798.1  field A fraud missed 15
+  [34/72] s1|none|word12+char35|C=20|intent|cw=none|min_df=1|cal=none  42.9s  val Rs 1710.48  field A fraud missed 16
+  [35/72] s1|lemma|word11|C=3|intent|cw=none|min_df=1|cal=none  3.7s  val Rs 2470.48  field A fraud missed 4
+  [36/72] s1|lemma|word11|C=5|intent|cw=none|min_df=1|cal=none  3.5s  val Rs 2207.62  field A fraud missed 6
+  [37/72] s1|lemma|word11|C=10|intent|cw=none|min_df=1|cal=none  4.4s  val Rs 2996.19  field A fraud missed 7
+  [38/72] s1|lemma|word11|C=20|intent|cw=none|min_df=1|cal=none  5.1s  val Rs 3047.62  field A fraud missed 8
+  [39/72] s1|none|word12+char35|C=40|intent|cw=none|min_df=1|cal=none  47.1s  val Rs 1718.1  field A fraud missed 17
+  [40/72] s1|lemma|word11|C=40|intent|cw=none|min_df=1|cal=none  5.9s  val Rs 3280.0  field A fraud missed 4
+  [41/72] s1|lemma|word11|C=80|intent|cw=none|min_df=1|cal=none  6.0s  val Rs 3620.95  field A fraud missed 2
+  [42/72] s1|none|word12+char35|C=80|intent|cw=none|min_df=1|cal=none  46.2s  val Rs 1710.48  field A fraud missed 20
+  [43/72] s1|lemma|word12|C=3|intent|cw=none|min_df=1|cal=none  18.6s  val Rs 2630.48  field A fraud missed 4
+  [44/72] s1|lemma|word12|C=5|intent|cw=none|min_df=1|cal=none  23.5s  val Rs 3318.1  field A fraud missed 5
+  [45/72] s1|lemma|word12|C=10|intent|cw=none|min_df=1|cal=none  28.2s  val Rs 3249.52  field A fraud missed 6
+  [46/72] s1|lemma|word12|C=20|intent|cw=none|min_df=1|cal=none  22.4s  val Rs 3144.76  field A fraud missed 7
+  [47/72] s1|lemma|word12|C=40|intent|cw=none|min_df=1|cal=none  23.2s  val Rs 2409.52  field A fraud missed 4
+  [48/72] s1|lemma|word12|C=80|intent|cw=none|min_df=1|cal=none  27.1s  val Rs 3194.29  field A fraud missed 8
+  [49/72] s1|lemma|char25|C=3|intent|cw=none|min_df=1|cal=none  30.3s  val Rs 2152.38  field A fraud missed 3
+  [50/72] s1|lemma|char25|C=5|intent|cw=none|min_df=1|cal=none  39.3s  val Rs 2045.71  field A fraud missed 3
+  [51/72] s1|lemma|char25|C=10|intent|cw=none|min_df=1|cal=none  42.4s  val Rs 1986.67  field A fraud missed 6
+  [52/72] s1|lemma|char25|C=20|intent|cw=none|min_df=1|cal=none  43.9s  val Rs 2920.0  field A fraud missed 6
+  [53/72] s1|lemma|char25|C=40|intent|cw=none|min_df=1|cal=none  43.4s  val Rs 2862.86  field A fraud missed 10
+  [54/72] s1|lemma|word11+char25|C=3|intent|cw=none|min_df=1|cal=none  32.5s  val Rs 2053.33  field A fraud missed 6
+  [55/72] s1|lemma|char25|C=80|intent|cw=none|min_df=1|cal=none  46.8s  val Rs 2963.81  field A fraud missed 10
+  [56/72] s1|lemma|word11+char25|C=5|intent|cw=none|min_df=1|cal=none  38.6s  val Rs 2030.48  field A fraud missed 4
+  [57/72] s1|lemma|word11+char25|C=10|intent|cw=none|min_df=1|cal=none  38.0s  val Rs 2739.05  field A fraud missed 11
+  [58/72] s1|lemma|word11+char25|C=20|intent|cw=none|min_df=1|cal=none  42.3s  val Rs 2824.76  field A fraud missed 8
+  [59/72] s1|lemma|word11+char25|C=40|intent|cw=none|min_df=1|cal=none  38.9s  val Rs 3078.1  field A fraud missed 5
+  [60/72] s1|lemma|word11+char25|C=80|intent|cw=none|min_df=1|cal=none  39.9s  val Rs 3080.0  field A fraud missed 5
+  [61/72] s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none  49.8s  val Rs 1960.0  field A fraud missed 4
+  [62/72] s1|lemma|word12+char25|C=5|intent|cw=none|min_df=1|cal=none  45.4s  val Rs 1838.1  field A fraud missed 11
+  [63/72] s1|lemma|word12+char25|C=10|intent|cw=none|min_df=1|cal=none  49.1s  val Rs 1796.19  field A fraud missed 11
+  [64/72] s1|lemma|word12+char25|C=20|intent|cw=none|min_df=1|cal=none  60.3s  val Rs 1807.62  field A fraud missed 8
+  [65/72] s1|lemma|word12+char25|C=40|intent|cw=none|min_df=1|cal=none  58.0s  val Rs 1803.81  field A fraud missed 10
+  [66/72] s1|lemma|word12+char25|C=80|intent|cw=none|min_df=1|cal=none  57.1s  val Rs 1748.57  field A fraud missed 13
+  [67/72] s1|lemma|word12+char35|C=3|intent|cw=none|min_df=1|cal=none  42.9s  val Rs 1960.0  field A fraud missed 4
+  [68/72] s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none  39.9s  val Rs 1954.29  field A fraud missed 5
+  [69/72] s1|lemma|word12+char35|C=10|intent|cw=none|min_df=1|cal=none  43.1s  val Rs 1826.67  field A fraud missed 13
+  [70/72] s1|lemma|word12+char35|C=20|intent|cw=none|min_df=1|cal=none  45.2s  val Rs 1840.0  field A fraud missed 9
+  [71/72] s1|lemma|word12+char35|C=40|intent|cw=none|min_df=1|cal=none  43.0s  val Rs 1780.95  field A fraud missed 13
+  [72/72] s1|lemma|word12+char35|C=80|intent|cw=none|min_df=1|cal=none  38.6s  val Rs 1826.67  field A fraud missed 15
+Stage 2 starts from:
+                                                        key  val_cost  fa_fraud_missed
+ s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none   1942.86                3
+s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none   1954.29                5
+s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none   1960.00                4
+Stage 2: 21 models
+  0 already done, 21 to train
+  [1/21] s2|none|word11+char25|C=3|intent|cw=balanced|min_df=2|cal=none  20.4s  val Rs 1914.29  field A fraud missed 10
+  [2/21] s2|none|word11+char25|C=3|intent|cw=none|min_df=2|cal=none  23.5s  val Rs 1900.95  field A fraud missed 10
+  [3/21] s2|none|word11+char25|C=3|intent|cw=balanced|min_df=1|cal=none  26.5s  val Rs 1872.38  field A fraud missed 10
+  [4/21] s2|none|word11+char25|C=3|intent_oos|cw=none|min_df=2|cal=none  25.0s  val Rs 1914.29  field A fraud missed 10
+  [5/21] s2|none|word11+char25|C=3|intent_oos|cw=none|min_df=1|cal=none  31.8s  val Rs 1996.19  field A fraud missed 6
+  [6/21] s2|none|word11+char25|C=3|intent_oos|cw=balanced|min_df=1|cal=none  30.2s  val Rs 1860.95  field A fraud missed 10
+  [7/21] s2|none|word11+char25|C=3|intent_oos|cw=balanced|min_df=2|cal=none  21.9s  val Rs 1899.05  field A fraud missed 10
+  [8/21] s2|lemma|word12+char35|C=5|intent|cw=none|min_df=2|cal=none  23.6s  val Rs 1952.38  field A fraud missed 5
+  [9/21] s2|lemma|word12+char35|C=5|intent|cw=balanced|min_df=1|cal=none  31.5s  val Rs 1887.62  field A fraud missed 13
+  [10/21] s2|lemma|word12+char35|C=5|intent|cw=balanced|min_df=2|cal=none  23.7s  val Rs 1847.62  field A fraud missed 10
+  [11/21] s2|lemma|word12+char35|C=5|intent_oos|cw=none|min_df=1|cal=none  35.1s  val Rs 1834.29  field A fraud missed 7
+  [12/21] s2|lemma|word12+char35|C=5|intent_oos|cw=none|min_df=2|cal=none  24.5s  val Rs 1889.52  field A fraud missed 6
+  [13/21] s2|lemma|word12+char35|C=5|intent_oos|cw=balanced|min_df=1|cal=none  33.1s  val Rs 1895.24  field A fraud missed 12
+  [14/21] s2|lemma|word12+char35|C=5|intent_oos|cw=balanced|min_df=2|cal=none  22.6s  val Rs 1822.86  field A fraud missed 13
+  [15/21] s2|lemma|word12+char25|C=3|intent|cw=none|min_df=2|cal=none  26.6s  val Rs 1982.86  field A fraud missed 5
+  [16/21] s2|lemma|word12+char25|C=3|intent|cw=balanced|min_df=2|cal=none  24.0s  val Rs 1948.57  field A fraud missed 10
+  [17/21] s2|lemma|word12+char25|C=3|intent|cw=balanced|min_df=1|cal=none  35.6s  val Rs 1929.52  field A fraud missed 9
+  [18/21] s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=1|cal=none  35.6s  val Rs 1965.71  field A fraud missed 3
+  [19/21] s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=2|cal=none  28.0s  val Rs 1980.95  field A fraud missed 5
+  [20/21] s2|lemma|word12+char25|C=3|intent_oos|cw=balanced|min_df=1|cal=none  30.2s  val Rs 1906.67  field A fraud missed 9
+  [21/21] s2|lemma|word12+char25|C=3|intent_oos|cw=balanced|min_df=2|cal=none  20.0s  val Rs 1925.71  field A fraud missed 10
+Stage 3 starts from: s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none
+  0 already done, 1 to train
+  [1/1] s3|none|char25|C=5|intent|cw=none|min_df=1|cal=sigmoid  46.9s  val Rs 2407.62  field A fraud missed 8
+
+Models trained: 94 | pass on validation: 94 | also pass the field A check: 23
+Top 10:
+                                                            key  best_threshold best_rule  best_rule_p  val_auto_pct  val_mis_pct  val_fraud_missed  val_oos_auto  val_cost  fa_auto_pct  fa_fraud_missed  fa_cost
+     s1|none|word11+char25|C=3|intent|cw=none|min_df=1|cal=none            0.55  to_human          0.2         86.19         0.83                 0             4   1942.86        52.22                3 23622.22
+    s2|lemma|word12+char35|C=5|intent|cw=none|min_df=2|cal=none            0.50  to_human          0.1         88.81         1.72                 0            10   1952.38        59.72                5 35166.67
+    s1|lemma|word12+char35|C=5|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.1         88.48         1.61                 0             8   1954.29        58.33                5 35222.22
+    s1|lemma|word12+char35|C=3|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.2         87.00         1.15                 0             4   1960.00        53.33                4 29600.00
+    s1|lemma|word12+char25|C=3|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.2         87.00         1.15                 0             4   1960.00        54.17                4 29500.00
+s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=1|cal=none            0.50  to_human          0.2         86.48         0.99                 0             3   1965.71        50.83                3 24122.22
+s2|lemma|word12+char25|C=3|intent_oos|cw=none|min_df=2|cal=none            0.40  to_human          0.1         90.48         2.32                 0             9   1980.95        64.44                5 34822.22
+    s2|lemma|word12+char25|C=3|intent|cw=none|min_df=2|cal=none            0.40  to_human          0.1         90.62         2.36                 0             9   1982.86        64.72                5 34788.89
+    s1|none|word11+char25|C=40|intent|cw=none|min_df=1|cal=none            0.75  to_human          0.1         87.19         1.31                 0             8   1994.29        56.11                5 35155.56
+    s1|lemma|word11+char25|C=5|intent|cw=none|min_df=1|cal=none            0.50  to_human          0.1         89.43         2.13                 0            10   2030.48        62.22                4 29088.89
+
+Pick (cheapest, ties within Rs 200 broken by simplicity): s1|none|char25|C=5|intent|cw=none|min_df=1|cal=none
+Total time this run: 17.5 min

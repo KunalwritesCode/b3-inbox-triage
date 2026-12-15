@@ -1,10 +1,12 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Rough plan for the week
 
 A starting plan, rough on purpose. Adjust the tasks, keep the gates. Durations are estimates for planning; write your own beside them and compare at the end of each day. Every gate closes at 23:59 IST and is checked by the strict PM the next morning.
 
-Role short names used below: **DE** Data and Evaluation Owner, **BO** Baseline and Operating-Point Owner, **NM** Neural Model Owner, **PF** Product and Field Owner. A team of three spreads PF's tasks as the brief's team-of-three table says.
+## Status as of Fri 11 Dec 2026
+
+This plan's past-gate checklists describe the original requirements; they are not a current completion record. The keyword router and baseline have validation, field A/B, and frozen-test results. The selected neural ensemble was merged in PR #35 and has validation and field A/B scores. The local `v1-freeze` tag points to `7925890`; only the keyword router and baseline were scored on the frozen test. `src/predict.py` exists. The 24-row error sheet is untagged and no change was made before the freeze. `video/main.mp4` is absent, contributions are incomplete, and the remote release branch/tag status is unverified. See `context/baseline/issues.md` and `context/final_metrics.md` for evidence and open items.
+
+Role short names used below: **DE** Data and Evaluation Owner, **BO** Baseline and Operating-Point Owner, **NM** Neural Model Owner, **PF** Product and Field Owner. The repository lists four owners; the historical task checklists below preserve the original work plan.
 
 ## The daily stand-up (10 minutes, every day including the improvement week)
 
@@ -20,7 +22,7 @@ Note blockers and owners in the stand-up issue or a comment on the PM review iss
 
 | Who | Task | Rough duration |
 |---|---|---|
-| All | First hour from `README_FIRST.md`; assign roles; PRD sections T and R together | 90 min |
+| All | First hour from the course starter note (`README_FIRST.md`, supplied separately); assign roles; PRD sections T and R together | 90 min |
 | DE | Data audit sections 1 to 5; build the split with a fixed seed; leak check passing; commit the split | 2 h 30 min |
 | BO | Implement the keyword router from `client/keyword_rules.csv`; score it on validation; write what it says about the client's first claim | 2 h |
 | NM | Data audit section 6 with DE (the 50-message read); plan tokenisation and the vocabulary for the neural model | 1 h 30 min |

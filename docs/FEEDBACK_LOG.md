@@ -1,6 +1,6 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Feedback log
+
+No presentation feedback or growth-move entries are recorded in this checkout as of 11 Dec 2026. Add each item after the feedback is received; do not infer or reconstruct wording.
 
 Write down every piece of feedback within an hour of your presentation, word for word, before memory softens it. Number each entry by project and kind: `B3-F1`, `B3-F2` for Build 3 feedback, `B2-G1` for a Build 2 growth move, `B1-G1` for a Build 1 growth move. Then address it in commits whose messages start with that number, for example `B3-F2: re-choose the neural threshold on validation`. The improved submission is read from your git history after the feedback date, so an item counts only when a commit shows it.
 
@@ -10,10 +10,6 @@ Improved submission: tag `v2-improved` by Sun 20 Dec 2026, 23:59 IST (proposed).
 
 | # | Feedback or growth move, word for word | Source and date | Project (Build 3, 2 or 1) | What we changed, and why | Commit hashes | Number before and after, with file | Owner |
 |---|---|---|---|---|---|---|---|
-| B3-F1 | | | Build 3 | | | | |
-| B3-F2 | | | Build 3 | | | | |
-| B3-F3 | | | Build 3 | | | | |
-| B2-G1 | | | Build 2 | | | | |
 
 Before you tag `v2-improved`, the owner of each entry should be able to explain it without notes: what changed, why, and which number moved.
 
