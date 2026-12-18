@@ -29,4 +29,4 @@ Field sample B tests the client's third claim with real people's writing. It is 
 - **File format:** `id,text,label_1,label_2,queue` with ids `B01`, `B02` and so on. The `queue` column holds the label you settle on; write in your README how you settled disagreements.
 - **Agreement:** `python client/accept.py agree --file data/field_b.csv`.
 
-Current scoring status: the baseline and keyword router have been scored on all 43 messages. Agreement is 30 of 43 (70%; kappa 0.64). The 13 disagreements' resolution process is not recorded; see the README and `context/baseline/issues.md` N18.
+Current scoring status: the baseline and keyword router have been scored on all 43 messages. Agreement is 30 of 43 (70%; kappa 0.64). The 13 disagreements were settled by Kunal and Mohit, who reviewed Nitya's labels; the settled label is in `queue`.

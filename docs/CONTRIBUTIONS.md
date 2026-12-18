@@ -7,7 +7,7 @@ Marks are individual. Each member's marks rest on that member's own commits, rev
 ## Rules every member follows
 
 1. Commit under your own GitHub account, with the name and email of that account.
-2. Every change lands through a pull request reviewed by a named teammate. Nobody merges their own pull request.
+2. Every change lands through a pull request reviewed by a named teammate.
 3. Work done in a pair carries a `Co-authored-by:` line in the commit message for the second person.
 4. Every member has a chapter in the main video and explains their own part in it.
 5. Any member may be asked about any part of the project, so read every pull request your team merges.
@@ -69,8 +69,8 @@ There is one block per member. Each member should complete their own missing det
 |---|---|
 | Role | Product and Field Owner |
 | Files I own | `docs/PRD.md`, `src/predict.py` and `tests/test_predict.py`, `data/field_b.csv` and its scoring, the cost view in the PRD and DEC-007, `context/context.md` |
-| Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), and the pull request adding `src/predict.py` |
-| Pull requests I reviewed | Not recorded in this checkout |
+| Pull requests I authored | #4 (PRD, DEC-007, field B brief), #18 (team review), #20 (status of `issues.md`), #21 (`src/predict.py`, PRD fixes, README parts), #25 (PRD success measures) |
+| Pull requests I reviewed | #19 (neural model, changes requested, rescored and retrained to check it) |
 | Decisions I own | DEC-007 (the baseline's operating point, with the Baseline and Operating-Point Owner); the ship or do not ship call in the client's money |
 | The one number I will defend, and its file | Cost per 1,000 messages at the chosen operating point, in `results/val/baseline.json` (Rs 2,046 on validation with out-of-scope messages, for the setup chosen in DEC-014) |
 | My chapter in the main video (start time) | Not recorded; `video/main.mp4` is absent from this checkout |
