@@ -1,0 +1,22 @@
+{
+  "gold": "data/frozen_test.csv",
+  "pred": "results/inference/neural.csv",
+  "commit": "4eb50eb",
+  "n": 3380,
+  "auto": 2894,
+  "mis": 65,
+  "fraud": 240,
+  "fraud_missed": 2,
+  "oos": 300,
+  "oos_auto": 30,
+  "humans": 486,
+  "cost": 3678.11,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": true,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": true
+}
