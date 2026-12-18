@@ -15,6 +15,7 @@ __pycache__/
 
 # Evidence bundle from tools/snapshot.py: regenerate it, do not commit it
 snapshot.md
+ppt.md
 
 # Local course files: do not commit
 private/
