@@ -114,7 +114,7 @@ Field A has 360 messages and 90 fraud, so the bank's fraud limit scales to **at 
 - **Misroutes:** field A's wording is unfamiliar, so even the confident answers are wrong more often: 5.9% to 18% of auto-routed messages, against 0.8% to 2.4% on validation.
 - **Cost: the fraud misses drive it.** For the pick, 3 fraud misses cost Rs 6,000 of a Rs 8,512 total (70%). The 13 misroutes cost Rs 520 and the 166 hand-overs Rs 1,992. **Without the 3 fraud misses, its field A cost would be about Rs 6,978, under the limit.** Field A is also 25% fraud, against 7% in the frozen test, so each miss weighs about three times more there.
 - **Automation:** see finding 12. No setup reaches 70% without missing 10 or more fraud messages.
-- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models at run 1's limit of 5 (87 of 94 at the DEC-014 limit of 3) and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 **What this means for the principles:**
 
@@ -205,7 +205,7 @@ The out-of-scope term (at most 30 of 300 on the frozen test) is the one term fie
 | Features | 20,754 | 18,966 | 21,095 | 39,720 |
 
 - **94 of 94** models pass all five terms on validation. **23** also pass the field A check.
-- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+- **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models at run 1's limit of 5 (87 of 94 at the DEC-014 limit of 3) and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 - **Stage 1** (72 models): the pick and the alternative both come from here.
 - **Stage 2** (21 models): only 4 of 21 pass the field A check, and none beats stage 1 by more than the tie band.
 - **Stage 3** (sigmoid calibration on the pick): worse on every count, and rejected.
@@ -377,7 +377,7 @@ The pick's confidence drops sharply on unfamiliar text (0.81 → 0.57), so it ha
 
 **Closest alternative:** word (1,1) + character (2,5), C = 3. It is Rs 103 cheaper on validation (inside the noise), has the same 3 fraud misses on field A, has lower misroutes (0.8%) and the highest intent accuracy among qualifying setups (90.0%). It costs a second vectorizer. Either is defensible: the simplicity rule picks the first, and a preference for the lowest misroute rate would pick the second. **This choice is the Baseline Owner's to make and record.**
 
-**Against today's baseline:** Rs 402 per 1,000 cheaper on validation, about a third cheaper on field A (Rs 23,644 against Rs 35,911), and 2 fewer fraud misses on other people's wording. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
+**Against today's baseline:** Rs 402 per 1,000 cheaper on validation, about a third cheaper on field A (Rs 23,644 against Rs 35,911), and 2 fewer fraud misses on other people's wording. **Field A is not an independent test of the pick.** The grid used it to reject 71 of 94 models at run 1's limit of 5 (87 of 94 at the DEC-014 limit of 3) and to decide which stage 1 setups went on to stage 2, so the pick's field A numbers are somewhat optimistic. Field sample B is the next honest check.
 
 ---
 
